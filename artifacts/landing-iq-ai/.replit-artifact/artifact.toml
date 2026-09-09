@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "LANDING IQ AI"
+description = "A polished Arabic RTL SaaS marketing website for Algerian merchants to create AI-powered landing pages and online stores."
+version = "1.0.0"
+id = "artifacts/landing-iq-ai"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23283
+
+[services.development]
+run = "pnpm --filter @workspace/landing-iq-ai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/landing-iq-ai", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/landing-iq-ai/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23283"
+BASE_PATH = "/"

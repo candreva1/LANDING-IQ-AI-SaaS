@@ -1,6 +1,6 @@
-# [Project name]
+# LANDING IQ AI
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Arabic RTL SaaS platform for Algerian merchants to create AI-powered landing pages and online stores.
 
 ## Run & Operate
 
@@ -22,15 +22,22 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/landing-iq-ai` — deployable React/Vite marketing site and first product surface.
+- `artifacts/api-server` — shared API service reserved for merchant/admin functionality.
+- `lib/api-spec/openapi.yaml` — API contract source of truth when backend features are added.
+- `lib/db/src/schema` — Drizzle schema source of truth when persistence is added.
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- The marketing site is a standalone React/Vite artifact at the root preview path.
+- Arabic copy and RTL layout are first-class product requirements, not a later localization pass.
+- The supplied LANDING IQ AI reference image is the visual source of truth for the marketing surface.
+- Backend, merchant dashboard, and admin dashboard remain separate concerns for later implementation.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- The first release surface introduces LANDING IQ AI to Algerian merchants with AI landing-page generation, store creation, templates, publishing, and wallet-based pricing.
+- The initial web slice includes the Arabic marketing landing page, feature positioning, workflow explanation, pricing direction, and responsive CTA interactions.
 
 ## User preferences
 
