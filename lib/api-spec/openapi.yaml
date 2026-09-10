@@ -1,22 +1,40 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: LANDING IQ AI merchant platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: account
+    description: Merchant account operations
+  - name: dashboard
+    description: Merchant dashboard summaries
+  - name: landing-pages
+    description: Landing page management
+  - name: stores
+    description: Store management
+  - name: products
+    description: Product management
+  - name: orders
+    description: Order management
+  - name: customers
+    description: Customer management
+  - name: wallet
+    description: Wallet and ledger operations
+  - name: pixel
+    description: Meta Pixel configuration
+  - name: domains
+    description: Custom domain management
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +42,554 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /me:
+    get:
+      operationId: getMe
+      tags: [account]
+      summary: Get the current merchant profile
+      responses:
+        "200":
+          description: Current merchant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Merchant"
+    patch:
+      operationId: updateMe
+      tags: [account]
+      summary: Update the current merchant profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MerchantUpdate"
+      responses:
+        "200":
+          description: Updated merchant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Merchant"
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get the current merchant dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+  /landing-pages:
+    get:
+      operationId: listLandingPages
+      tags: [landing-pages]
+      summary: List the current merchant landing pages
+      responses:
+        "200":
+          description: Landing pages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LandingPage"
+    post:
+      operationId: createLandingPage
+      tags: [landing-pages]
+      summary: Create a landing page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LandingPageInput"
+      responses:
+        "201":
+          description: Created landing page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LandingPage"
+  /landing-pages/{id}:
+    patch:
+      operationId: updateLandingPage
+      tags: [landing-pages]
+      summary: Update a landing page
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LandingPageUpdate"
+      responses:
+        "200":
+          description: Updated landing page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LandingPage"
+    delete:
+      operationId: deleteLandingPage
+      tags: [landing-pages]
+      summary: Delete a landing page
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Deleted
+  /stores:
+    get:
+      operationId: listStores
+      tags: [stores]
+      summary: List the current merchant stores
+      responses:
+        "200":
+          description: Stores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Store"
+    post:
+      operationId: createStore
+      tags: [stores]
+      summary: Create a store
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoreInput"
+      responses:
+        "201":
+          description: Created store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Store"
+  /stores/{id}:
+    patch:
+      operationId: updateStore
+      tags: [stores]
+      summary: Update a store
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoreUpdate"
+      responses:
+        "200":
+          description: Updated store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Store"
+    delete:
+      operationId: deleteStore
+      tags: [stores]
+      summary: Delete a store
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Deleted
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List the current merchant products
+      responses:
+        "200":
+          description: Products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+  /products/{id}:
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Deleted
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List the current merchant orders
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: List the current merchant customers
+      responses:
+        "200":
+          description: Customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+  /wallet:
+    get:
+      operationId: getWallet
+      tags: [wallet]
+      summary: Get the current merchant wallet and ledger
+      responses:
+        "200":
+          description: Wallet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletSummary"
+  /pixel:
+    get:
+      operationId: getPixel
+      tags: [pixel]
+      summary: Get Meta Pixel settings
+      responses:
+        "200":
+          description: Pixel settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pixel"
+    put:
+      operationId: updatePixel
+      tags: [pixel]
+      summary: Update Meta Pixel settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PixelInput"
+      responses:
+        "200":
+          description: Updated Pixel settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pixel"
+  /domains:
+    get:
+      operationId: listDomains
+      tags: [domains]
+      summary: List the current merchant domains
+      responses:
+        "200":
+          description: Domains
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Domain"
+    post:
+      operationId: createDomain
+      tags: [domains]
+      summary: Add a domain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DomainInput"
+      responses:
+        "201":
+          description: Created domain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Domain"
+  /domains/{id}:
+    delete:
+      operationId: deleteDomain
+      tags: [domains]
+      summary: Delete a domain
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Deleted
 components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
   schemas:
     HealthStatus:
       type: object
       properties:
         status:
           type: string
-      required:
-        - status
-
+      required: [status]
+    Merchant:
+      type: object
+      properties:
+        id: { type: integer }
+        clerkUserId: { type: string }
+        fullName: { type: string }
+        email: { type: ["string", "null"] }
+        companyName: { type: ["string", "null"] }
+        walletBalance: { type: number }
+        createdAt: { type: string, format: date-time }
+      required: [id, clerkUserId, fullName, email, companyName, walletBalance, createdAt]
+    MerchantUpdate:
+      type: object
+      properties:
+        fullName: { type: string, minLength: 1 }
+        companyName: { type: string }
+    DashboardStats:
+      type: object
+      properties:
+        landingPages: { type: integer }
+        stores: { type: integer }
+        products: { type: integer }
+        orders: { type: integer }
+        customers: { type: integer }
+        walletBalance: { type: number }
+      required: [landingPages, stores, products, orders, customers, walletBalance]
+    Activity:
+      type: object
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        title: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, type, title, createdAt]
+    DashboardSummary:
+      type: object
+      properties:
+        merchant:
+          $ref: "#/components/schemas/Merchant"
+        stats:
+          $ref: "#/components/schemas/DashboardStats"
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/Activity"
+      required: [merchant, stats, recentActivity]
+    LandingPage:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        title: { type: string }
+        slug: { type: string }
+        status: { type: string, enum: [draft, published, paused] }
+        views: { type: integer }
+        orders: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, name, title, slug, status, views, orders, createdAt, updatedAt]
+    LandingPageInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1 }
+        status: { type: string, enum: [draft, published, paused] }
+      required: [name, title, slug]
+    LandingPageUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1 }
+        status: { type: string, enum: [draft, published, paused] }
+    Store:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        status: { type: string, enum: [draft, published, paused] }
+        productsCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, name, slug, status, productsCount, createdAt, updatedAt]
+    StoreInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1 }
+        status: { type: string, enum: [draft, published, paused] }
+      required: [name, slug]
+    StoreUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1 }
+        status: { type: string, enum: [draft, published, paused] }
+    Product:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        price: { type: number }
+        inventory: { type: integer }
+        storeId: { type: ["integer", "null"] }
+        storeName: { type: ["string", "null"] }
+        status: { type: string, enum: [active, draft, archived] }
+        imageUrl: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, price, inventory, storeId, storeName, status, imageUrl, createdAt]
+    ProductInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        price: { type: number, minimum: 0 }
+        inventory: { type: integer, minimum: 0 }
+        storeId: { type: ["integer", "null"] }
+        status: { type: string, enum: [active, draft, archived] }
+        imageUrl: { type: string }
+      required: [name, price, inventory]
+    ProductUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        price: { type: number, minimum: 0 }
+        inventory: { type: integer, minimum: 0 }
+        storeId: { type: ["integer", "null"] }
+        status: { type: string, enum: [active, draft, archived] }
+        imageUrl: { type: string }
+    Order:
+      type: object
+      properties:
+        id: { type: integer }
+        customerName: { type: string }
+        phone: { type: string }
+        total: { type: number }
+        status: { type: string, enum: [pending, confirmed, shipped, delivered, cancelled] }
+        source: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, customerName, phone, total, status, source, createdAt]
+    Customer:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        phone: { type: string }
+        ordersCount: { type: integer }
+        totalSpent: { type: number }
+        lastOrderAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, phone, ordersCount, totalSpent, lastOrderAt, createdAt]
+    WalletTransaction:
+      type: object
+      properties:
+        id: { type: integer }
+        type: { type: string, enum: [credit, debit] }
+        amount: { type: number }
+        description: { type: string }
+        reference: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, type, amount, description, reference, createdAt]
+    WalletSummary:
+      type: object
+      properties:
+        balance: { type: number }
+        totalCredits: { type: number }
+        totalDebits: { type: number }
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/WalletTransaction"
+      required: [balance, totalCredits, totalDebits, transactions]
+    Pixel:
+      type: object
+      properties:
+        id: { type: ["integer", "null"] }
+        pixelId: { type: ["string", "null"] }
+        enabled: { type: boolean }
+        accessTokenConfigured: { type: boolean }
+      required: [id, pixelId, enabled, accessTokenConfigured]
+    PixelInput:
+      type: object
+      properties:
+        pixelId: { type: string }
+        enabled: { type: boolean }
+      required: [pixelId, enabled]
+    Domain:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        status: { type: string, enum: [pending, connected, failed] }
+        landingPageId: { type: ["integer", "null"] }
+        storeId: { type: ["integer", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, status, landingPageId, storeId, createdAt]
+    DomainInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        landingPageId: { type: ["integer", "null"] }
+        storeId: { type: ["integer", "null"] }
+      required: [name]

@@ -1,0 +1,7 @@
+<svg width="128" height="36" viewBox="0 0 128 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="30" height="30" rx="8" fill="url(#g)"/>
+  <path d="M18.8 4H24L20.1 13.2H24.8L13 26.6L15.8 17.7H11L18.8 4Z" fill="white"/>
+  <text x="38" y="16" fill="#EEF1FF" font-family="Arial,sans-serif" font-size="13" font-weight="700">LANDING</text>
+  <text x="38" y="29" fill="#9B7BFF" font-family="Arial,sans-serif" font-size="13" font-weight="700">IQ AI</text>
+  <defs><linearGradient id="g" x1="2" y1="2" x2="28" y2="28"><stop stop-color="#A14BFF"/><stop offset="1" stop-color="#4387F7"/></linearGradient></defs>
+</svg>

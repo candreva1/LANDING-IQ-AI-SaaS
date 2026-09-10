@@ -31,6 +31,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+import { ClerkProvider, SignIn, SignUp, useAuth } from '@clerk/react';
+import { publishableKeyFromHost } from '@clerk/react/internal';
+import { DashboardApp } from '@/dashboard';
 
 const queryClient = new QueryClient();
 
@@ -212,36 +215,21 @@ function Pricing({ onStart }: { onStart: () => void }) {
   );
 }
 
-function StartModal({ kind, onClose }: { kind: ModalKind; onClose: () => void }) {
-  const isLogin = kind === 'login';
-  if (!kind) return null;
-  return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="modal-card">
-        <div className="modal-head"><h2>{isLogin ? 'مرحباً بعودتك' : 'ابدأ مشروعك اليوم'}</h2><button onClick={onClose} data-testid="button-close-modal" aria-label="إغلاق"><X size={17} /></button></div>
-        <p>{isLogin ? 'سجّل الدخول للعودة إلى لوحة التحكم وإدارة متجرك.' : 'أنشئ حسابك المجاني، اختر ما تريد بيعه، ودعنا نساعدك على إطلاقه.'}</p>
-        <div className="modal-field"><label htmlFor="modal-email">البريد الإلكتروني</label><input id="modal-email" type="email" placeholder="name@business.dz" data-testid="input-email" /></div>
-        <div className="modal-field"><label htmlFor="modal-phone">رقم الهاتف</label><input id="modal-phone" type="tel" placeholder="05 50 00 00 00" data-testid="input-phone" /></div>
-        <button className="primary-button" onClick={onClose} data-testid="button-modal-submit">{isLogin ? 'تسجيل الدخول' : 'إنشاء حسابي الآن'} <ArrowLeft size={16} /></button>
-      </div>
-    </div>
-  );
-}
-
 function Home() {
-  const [modal, setModal] = useState<ModalKind>(null);
-  const [location] = useLocation();
-  useEffect(() => { if (location !== '/') window.history.replaceState({}, '', '/'); }, [location]);
+  const [, setLocation] = useLocation();
+  const goToAuth = (kind: ModalKind) => {
+    if (kind) setLocation(kind === 'login' ? '/sign-in' : '/sign-up');
+  };
   return (
     <div className="iq-page" dir="rtl" id="top">
       <div className="hero-surface">
-        <Header onModal={setModal} />
+        <Header onModal={goToAuth} />
         <main className="iq-shell hero-grid">
           <div className="hero-copy">
             <span className="eyebrow"><span className="eyebrow-dot" /> منصة صناعة المتاجر والمواقع الذكية</span>
             <h1 className="hero-title">أنشئ متجرك الإلكتروني<br />أو صفحتك التسويقية <strong>بسهولة</strong></h1>
             <p className="hero-lede">مع LANDING IQ AI، يمكنك إنشاء متجر إلكتروني أو صفحة هبوط احترافية لمنتجك، باستخدام قوالب جاهزة وأدوات ذكية، بدون خبرة تقنية.</p>
-            <div className="hero-actions"><button className="primary-button" onClick={() => setModal('start')} data-testid="button-hero-start">ابدأ الآن <ArrowLeft size={17} /></button><button className="ghost-button" onClick={() => scrollToSection('how-it-works')} data-testid="button-hero-how"><Play size={15} /> كيف تعمل المنصة؟</button></div>
+            <div className="hero-actions"><button className="primary-button" onClick={() => goToAuth('start')} data-testid="button-hero-start">ابدأ الآن <ArrowLeft size={17} /></button><button className="ghost-button" onClick={() => scrollToSection('how-it-works')} data-testid="button-hero-how"><Play size={15} /> كيف تعمل المنصة؟</button></div>
             <div className="trust-row"><span><Check size={15} /> بدون تعقيد</span><span><Check size={15} /> تصاميم عصرية</span><span><Check size={15} /> دعم مستمر</span></div>
           </div>
           <ProductMockup />
@@ -251,19 +239,40 @@ function Home() {
       <Features />
       <Steps />
       <Showcase />
-      <Pricing onStart={() => setModal('start')} />
-      <footer className="footer"><div className="iq-shell footer-main"><div><div className="footer-brand"><span>ϟ</span> LANDING IQ AI</div><p className="footer-copy">أدوات ذكية تساعد التاجر الجزائري على البيع أكثر.</p></div><ul className="footer-links"><li><button onClick={() => scrollToSection('features')} data-testid="footer-features">المميزات</button></li><li><button onClick={() => scrollToSection('showcase')} data-testid="footer-showcase">كيف نساعدك</button></li><li><button onClick={() => setModal('login')} data-testid="footer-login">دخول التجار</button></li><li><button onClick={() => setModal('start')} data-testid="footer-contact">ابدأ الآن</button></li></ul><span className="font-latin" style={{ fontSize: 11, color: '#697891' }}>© 2025 LANDING IQ AI</span></div></footer>
-      <StartModal kind={modal} onClose={() => setModal(null)} />
+      <Pricing onStart={() => goToAuth('start')} />
+      <footer className="footer"><div className="iq-shell footer-main"><div><div className="footer-brand"><span>ϟ</span> LANDING IQ AI</div><p className="footer-copy">أدوات ذكية تساعد التاجر الجزائري على البيع أكثر.</p></div><ul className="footer-links"><li><button onClick={() => scrollToSection('features')} data-testid="footer-features">المميزات</button></li><li><button onClick={() => scrollToSection('showcase')} data-testid="footer-showcase">كيف نساعدك</button></li><li><button onClick={() => goToAuth('login')} data-testid="footer-login">دخول التجار</button></li><li><button onClick={() => goToAuth('start')} data-testid="footer-contact">ابدأ الآن</button></li></ul><span className="font-latin" style={{ fontSize: 11, color: '#697891' }}>© 2025 LANDING IQ AI</span></div></footer>
     </div>
   );
 }
 
 function Router() {
-  return <ErrorBoundary resetKey={useLocation()[0]}><Switch><Route path="/" component={Home} /><Route component={NotFound} /></Switch></ErrorBoundary>;
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const [location, setLocation] = useLocation();
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded) return <div className="auth-loading"><div className="auth-loading-mark">ϟ</div><span>جارٍ تجهيز مساحة العمل...</span></div>;
+  return <ErrorBoundary resetKey={location}><Switch>
+    <Route path="/" component={() => isSignedIn ? <DashboardApp /> : <Home />} />
+    <Route path="/sign-in/*?" component={() => <div className="auth-page"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} forceRedirectUrl={`${basePath}/dashboard`} /></div>} />
+    <Route path="/sign-up/*?" component={() => <div className="auth-page"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} forceRedirectUrl={`${basePath}/dashboard`} /></div>} />
+    <Route path="/dashboard" component={() => isSignedIn ? <DashboardApp /> : <SignInRedirect setLocation={setLocation} />} />
+    <Route path="/dashboard/:rest*" component={() => isSignedIn ? <DashboardApp /> : <SignInRedirect setLocation={setLocation} />} />
+    <Route component={NotFound} />
+  </Switch></ErrorBoundary>;
+}
+
+function SignInRedirect({ setLocation }: { setLocation: (to: string) => void }) {
+  useEffect(() => { setLocation('/sign-in'); }, [setLocation]);
+  return <div className="auth-loading"><div className="auth-loading-mark">ϟ</div><span>يتم تحويلك إلى تسجيل الدخول...</span></div>;
 }
 
 function App() {
-  return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter><Toaster /></TooltipProvider></QueryClientProvider>;
+  const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+  const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return <ClerkProvider publishableKey={clerkPubKey} proxyUrl={clerkProxyUrl} signInUrl={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} appearance={{
+    variables: { colorPrimary: '#7659dc', colorBackground: '#111d36', colorForeground: '#eef1ff', colorMutedForeground: '#9da9c2', colorInput: '#0b162c', colorInputForeground: '#eef1ff', colorNeutral: '#35466a', fontFamily: 'Tajawal, sans-serif', borderRadius: '0.7rem' },
+    elements: { cardBox: 'bg-[#111d36] rounded-2xl w-[440px] max-w-full overflow-hidden', card: '!shadow-none !border-0 !bg-transparent', footer: '!shadow-none !border-0 !bg-transparent', headerTitle: 'text-white', headerSubtitle: 'text-[#a7b3c9]', formFieldLabel: 'text-[#cbd3e4]', footerActionLink: 'text-[#a984ff]', footerActionText: 'text-[#9da9c2]', dividerText: 'text-[#9da9c2]', formButtonPrimary: 'bg-[#7659dc] hover:bg-[#876be8]', formFieldInput: 'bg-[#0b162c] text-white border-[#35466a]', socialButtonsBlockButton: 'bg-[#182644] border-[#35466a] text-white' },
+  }}><QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={basePath}><Router /></WouterRouter><Toaster /></TooltipProvider></QueryClientProvider></ClerkProvider>;
 }
 
 export default App;
