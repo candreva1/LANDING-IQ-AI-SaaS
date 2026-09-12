@@ -267,7 +267,7 @@
 .dashboard-bar { height: 19px; display: flex; align-items: center; gap: 5px; padding: 0 7px; }
 .dashboard-bar i { width: 6px; height: 6px; border-radius: 50%; background: #eb6f87; }
 .dashboard-bar i:nth-child(2) { background: #ffc267; }.dashboard-bar i:nth-child(3) { background: #64d8a4; }
-.dashboard-content { display: grid; grid-template-columns: 44px 1fr; gap: 11px; height: 290px; }
+.dashboard-art .dashboard-content { display: grid; grid-template-columns: 44px 1fr; gap: 11px; height: 290px; }
 .dashboard-side { border-radius: 6px; background: #0e1a33; padding-top: 13px; }
 .dashboard-side span { display: block; width: 20px; height: 5px; margin: 0 auto 14px; border-radius: 4px; background: #27385b; }
 .dashboard-side span:first-child { background: #8c62ed; height: 18px; width: 22px; }
