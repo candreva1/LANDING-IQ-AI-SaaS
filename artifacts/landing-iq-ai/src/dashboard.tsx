@@ -177,7 +177,7 @@ function DashboardHome() {
     { label: 'رصيد المحفظة', value: money(stats?.walletBalance), note: 'الرصيد المتاح', icon: WalletCards, tint: 'amber' },
   ];
   return <>
-    <PageHead eyebrow="الأحد، ٢٢ يونيو ٢٠٢٥" title={`صباح الخير، ${summary.data?.merchant.fullName?.split(' ')[0] ?? 'يا تاجر'}`} description="إليك ملخص ما يحدث في متجرك اليوم." action={<Button onClick={() => window.location.assign('/dashboard/landing-pages')}><Plus size={16} /> إنشاء صفحة هبوط</Button>} />
+    <PageHead eyebrow="الأحد، ٢٢ يونيو ٢٠٢٥" title={`صباح الخير، ${summary.data?.merchant?.fullName?.split(' ')[0] ?? 'يا تاجر'}`} description="إليك ملخص ما يحدث في متجرك اليوم." action={<Button onClick={() => window.location.assign('/dashboard/landing-pages')}><Plus size={16} /> إنشاء صفحة هبوط</Button>} />
     <QueryState loading={summary.isLoading} error={summary.isError}>
       <div className="stat-grid">
         {cards.map(({ label, value, note, icon: Icon, tint }) => <article className="stat-card" key={label}><div className={`stat-card-icon ${tint}`}><Icon size={19} /></div><div className="stat-card-copy"><span>{label}</span><strong data-testid={`value-${label}`}>{value}</strong><small>{note}</small></div><MoreHorizontal size={17} className="card-more" /></article>)}
