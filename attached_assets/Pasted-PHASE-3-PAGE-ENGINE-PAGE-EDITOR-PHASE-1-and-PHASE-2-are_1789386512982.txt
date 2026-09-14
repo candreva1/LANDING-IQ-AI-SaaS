@@ -1,0 +1,1049 @@
+PHASE 3 — PAGE ENGINE + PAGE EDITOR
+
+PHASE 1 and PHASE 2 are APPROVED and COMPLETED.
+
+Start PHASE 3 only.
+
+IMPORTANT:
+- Continue from the exact current project state.
+- Do NOT rebuild the project.
+- Do NOT rewrite Phase 1 or Phase 2.
+- Preserve all existing data and functionality.
+- Do NOT start Phase 4 Orders.
+- Do NOT start Phase 5 AI.
+- Do NOT start subscriptions/trials.
+- Do NOT build Admin features unrelated to Page Editor.
+- Do NOT introduce the rejected Custom Template SDK architecture.
+- Continue using the approved architecture:
+
+Versioned JSON Template Bundle
++
+Template Manifest
++
+Sections
++
+Assets
++
+Theme Tokens
++
+Store Configuration
++
+Page Revisions
+
+The goal of this phase is to build the REAL page engine and visual page editor on top of the existing Store Builder.
+
+==================================================
+PHASE 3 GOAL
+==================================================
+
+Turn the stores created in Phase 2 into editable real storefront pages.
+
+The merchant must be able to:
+
+Store
+→ Pages
+→ Open Page Editor
+→ Edit sections
+→ Add sections
+→ Remove sections
+→ Reorder sections
+→ Edit section content
+→ Edit images
+→ Edit theme values
+→ Preview Desktop/Mobile
+→ Save Draft
+→ Preview Draft
+→ Publish
+→ Public page displays ONLY the published revision
+
+The result must be a real functional page editor, not a mockup.
+
+==================================================
+1. PAGE ENGINE ARCHITECTURE
+==================================================
+
+Build the page engine using the existing template system.
+
+A page should consist of ordered sections.
+
+Example:
+
+Page
+ ├── navigation
+ ├── hero
+ ├── product
+ ├── benefits
+ ├── features
+ ├── gallery
+ ├── testimonials
+ ├── faq
+ ├── cta
+ ├── order-form
+ └── footer
+
+Use the existing approved section types.
+
+The renderer must remain safe.
+
+NEVER execute:
+
+- arbitrary HTML
+- arbitrary JavaScript
+- arbitrary React code
+- arbitrary CSS
+- arbitrary component code
+
+All rendering must be based on validated JSON data and approved components.
+
+Reuse the existing shared TemplateRenderer.
+
+Do NOT create a second independent renderer.
+
+==================================================
+2. PAGE REVISIONS
+==================================================
+
+Implement proper Draft / Published revision architecture.
+
+A page must support:
+
+- current draft
+- published revision
+- revision history if practical within this phase
+
+IMPORTANT:
+
+Editing a page must NOT immediately change the public page.
+
+Workflow:
+
+Draft
+→ Save
+→ Preview
+→ Publish
+→ Published Revision
+
+Public visitors must always receive the published revision.
+
+If the merchant edits the draft after publishing:
+
+PUBLIC PAGE MUST REMAIN UNCHANGED
+
+until the merchant publishes again.
+
+This behavior must be enforced server-side.
+
+Do not rely only on frontend state.
+
+==================================================
+3. DATABASE
+==================================================
+
+Use the existing Store Builder database structure.
+
+Add or extend tables only where required.
+
+Recommended architecture:
+
+store_pages
+
+page_revisions
+
+page_sections
+
+or an equivalent normalized structure compatible with the existing Phase 2 implementation.
+
+Each page revision should contain enough information to reproduce the page exactly.
+
+A revision should have:
+
+- id
+- page_id
+- revision number
+- status
+- sections/configuration
+- created_by
+- created_at
+- updated_at
+- published_at if applicable
+
+Statuses may include:
+
+DRAFT
+PUBLISHED
+ARCHIVED
+
+Do not destroy the currently published revision when creating a new draft.
+
+==================================================
+4. SECTION DATA MODEL
+==================================================
+
+Use the existing shared template schema.
+
+Every section must have a stable ID.
+
+Example:
+
+{
+  "id": "hero-main",
+  "type": "hero",
+  "props": {
+    ...
+  }
+}
+
+IMPORTANT:
+
+Use:
+
+section.props
+
+NOT:
+
+section.data
+
+Maintain compatibility with Phase 1 and Phase 2.
+
+Validate section props with the shared Zod schemas.
+
+Reject invalid section types.
+
+Reject unknown unsafe properties.
+
+==================================================
+5. PAGE EDITOR UI
+==================================================
+
+Create:
+
+/dashboard/pages/:pageId/editor
+
+or an equivalent route consistent with the existing router.
+
+The editor should be a professional visual editor.
+
+Recommended layout:
+
+--------------------------------------------------
+
+TOP BAR
+
+[← Back]
+Store Name / Page Name
+
+[Desktop] [Mobile]
+
+[Preview]
+
+[Save Draft]
+
+[Publish]
+
+--------------------------------------------------
+
+LEFT PANEL
+
+Sections
+
++ Add Section
+
+Navigation
+Hero
+Products
+Benefits
+Features
+Gallery
+Testimonials
+FAQ
+CTA
+Order Form
+Footer
+
+--------------------------------------------------
+
+CENTER
+
+Live page preview
+
+--------------------------------------------------
+
+RIGHT PANEL
+
+Selected section settings
+
+Content
+Images
+Buttons
+Layout
+Theme
+Spacing
+
+--------------------------------------------------
+
+Do not make it look like a generic CRUD form.
+
+It should feel like a real store/page builder.
+
+==================================================
+6. SECTION MANAGEMENT
+==================================================
+
+Merchant must be able to:
+
+- select a section
+- add a section
+- duplicate a section if practical
+- delete a section
+- reorder sections
+- edit section
+- restore default section values if practical
+
+Use drag-and-drop if stable.
+
+If drag-and-drop introduces unnecessary complexity, implement reliable move up/down controls first.
+
+Do NOT sacrifice stability for animation.
+
+Every section must have stable ordering.
+
+==================================================
+7. ADD SECTION
+==================================================
+
+When merchant clicks:
+
+"+ Add Section"
+
+show available section types:
+
+- Hero
+- Product
+- Benefits
+- Features
+- Gallery
+- Testimonials
+- FAQ
+- CTA
+- Order Form
+- Navigation
+- Footer
+
+Each new section must be initialized using safe default props.
+
+Do not create invalid empty sections.
+
+Validate before saving.
+
+==================================================
+8. HERO EDITOR
+==================================================
+
+Provide practical editing controls:
+
+- title
+- subtitle
+- description
+- CTA text
+- CTA link/action where supported
+- image
+- alignment
+- optional badge
+- visibility of individual elements
+
+Do not allow arbitrary HTML.
+
+==================================================
+9. PRODUCT SECTION
+==================================================
+
+Allow merchant to configure:
+
+- selected products
+- product order
+- number of products
+- heading
+- description
+- display mode where supported
+
+Use existing store products.
+
+Do not create a separate fake product database.
+
+Do not break existing product management.
+
+==================================================
+10. BENEFITS / FEATURES
+==================================================
+
+Allow editing:
+
+- heading
+- description
+- items
+- icon/image
+- title
+- text
+
+Support adding/removing items where safe.
+
+==================================================
+11. GALLERY
+==================================================
+
+Allow:
+
+- image selection
+- image order
+- captions if supported
+- add/remove images
+
+Use approved store/template assets.
+
+Do not allow arbitrary remote unsafe resources.
+
+==================================================
+12. TESTIMONIALS
+==================================================
+
+Allow:
+
+- customer name
+- testimonial
+- rating
+- avatar/image where supported
+
+This is presentation data only.
+
+Do not pretend testimonials are verified real customers.
+
+==================================================
+13. FAQ
+==================================================
+
+Allow:
+
+- question
+- answer
+- add FAQ
+- delete FAQ
+- reorder FAQ
+
+Sanitize/validate content.
+
+No HTML/JS injection.
+
+==================================================
+14. CTA
+==================================================
+
+Allow:
+
+- heading
+- description
+- button text
+- safe action/link
+- background/image if supported
+
+==================================================
+15. ORDER FORM
+==================================================
+
+IMPORTANT:
+
+Phase 3 should only build the VISUAL/CONFIGURATION part of the order-form.
+
+Do NOT implement the full Orders system in this phase.
+
+The section should allow configuration of presentation fields such as:
+
+- title
+- description
+- CTA
+- quantity visibility
+- notes visibility
+- phone/address labels
+
+The actual order persistence belongs to PHASE 4.
+
+If the existing renderer already shows the order form disabled, keep it disabled for now.
+
+Do not create a second order implementation.
+
+==================================================
+16. NAVIGATION / FOOTER
+==================================================
+
+Allow safe configuration of:
+
+Navigation:
+
+- logo/store name
+- menu items
+- links to internal store pages
+
+Footer:
+
+- store description
+- links
+- contact information
+- social placeholders
+- copyright
+
+Internal links must use store/page identifiers or validated slugs.
+
+Do not allow arbitrary JavaScript URLs.
+
+Reject:
+
+javascript:
+data:
+vbscript:
+
+and other unsafe URL schemes.
+
+==================================================
+17. IMAGE MANAGEMENT
+==================================================
+
+Reuse the existing App Storage / template asset infrastructure.
+
+The editor should allow the merchant to select/upload images where supported.
+
+Validate:
+
+- MIME type
+- file size
+- extension
+- storage path
+- ownership
+
+Do not trust frontend MIME values.
+
+Prevent:
+
+- SVG containing executable scripts
+- HTML
+- JavaScript
+- executables
+- unsafe file types
+
+Use safe image formats consistent with Phase 1.
+
+==================================================
+18. THEME EDITOR
+==================================================
+
+Reuse Phase 2 theme overrides.
+
+Allow editing of approved theme tokens:
+
+- primaryColor
+- secondaryColor
+- backgroundColor
+- surfaceColor
+- textColor
+- mutedTextColor
+- borderColor
+- radius
+- spacing
+- typography where supported
+
+Do NOT allow:
+
+- arbitrary CSS
+- style injection
+- JavaScript
+- HTML
+
+Validate all theme changes using shared schemas.
+
+Theme changes must be previewable before publishing.
+
+==================================================
+19. DESKTOP / MOBILE PREVIEW
+==================================================
+
+Add:
+
+Desktop
+Mobile
+
+preview modes.
+
+The preview must use the SAME renderer as the public page.
+
+Do NOT build a separate fake preview renderer.
+
+The goal is:
+
+Editor Preview
+=
+Public Renderer
+
+with draft data.
+
+Mobile preview should represent a realistic mobile viewport.
+
+==================================================
+20. AUTOSAVE
+==================================================
+
+Do NOT implement aggressive autosave if it risks corrupting drafts.
+
+At minimum:
+
+[Save Draft]
+
+must reliably persist the current draft.
+
+If autosave is implemented:
+
+- debounce requests
+- handle race conditions
+- show save status
+- never overwrite newer data with an older request
+
+Display:
+
+Saved
+Saving...
+Unsaved changes
+Save failed
+
+==================================================
+21. UNSAVED CHANGES
+==================================================
+
+If merchant modifies a page and attempts to leave:
+
+show a warning when there are unsaved changes.
+
+Do not block normal navigation when there are no changes.
+
+==================================================
+22. PUBLISHING
+==================================================
+
+Publishing must be server-side.
+
+When merchant clicks:
+
+Publish
+
+backend must:
+
+1. validate the entire draft
+2. validate all sections
+3. validate theme
+4. validate asset references
+5. ensure merchant owns the page/store
+6. create/update the published revision atomically
+7. mark previous published revision archived if appropriate
+
+If validation fails:
+
+DO NOT publish partially.
+
+Return useful validation errors.
+
+==================================================
+23. PUBLIC PAGE ROUTES
+==================================================
+
+Implement or extend the public page route, for example:
+
+/p/:slug
+
+or the architecture established previously.
+
+Public renderer must:
+
+- resolve the published page
+- resolve the published revision
+- resolve store configuration
+- resolve theme
+- resolve assets
+- render using TemplateRenderer
+
+IMPORTANT:
+
+Public users must NEVER receive the merchant's draft.
+
+If no published revision exists:
+
+return a safe unpublished/not-found state.
+
+Do not expose draft data.
+
+==================================================
+24. PREVIEW ROUTE
+==================================================
+
+Create a preview mechanism for authenticated merchants.
+
+Example:
+
+/preview/:slug
+
+or equivalent.
+
+Preview should display the current draft revision.
+
+It must verify:
+
+- authentication
+- merchant ownership
+- page ownership
+
+Never allow one merchant to preview another merchant's draft.
+
+==================================================
+25. API CONTRACTS
+==================================================
+
+Add/update OpenAPI contracts for Page Engine.
+
+Possible endpoints:
+
+GET    /api/pages/:pageId
+GET    /api/pages/:pageId/revisions
+GET    /api/pages/:pageId/draft
+PUT    /api/pages/:pageId/draft
+POST   /api/pages/:pageId/publish
+POST   /api/pages/:pageId/preview
+
+Section operations may use:
+
+PUT /api/pages/:pageId/draft
+
+with the complete validated draft document.
+
+Prefer fewer atomic APIs over many fragile endpoints if the architecture is cleaner.
+
+All contracts must use generated clients.
+
+Update:
+
+- OpenAPI
+- generated React Query hooks
+- Zod schemas
+
+Do not bypass backend validation.
+
+==================================================
+26. SECURITY / OWNERSHIP
+==================================================
+
+Every editor API must enforce:
+
+- Clerk authentication
+- user/merchant resolution server-side
+- store ownership
+- page ownership
+- revision ownership through page/store relationship
+
+Never trust:
+
+merchantId
+userId
+storeId ownership
+
+from the browser alone.
+
+Prevent IDOR attacks.
+
+Test:
+
+User A cannot:
+
+- read User B page
+- edit User B page
+- preview User B draft
+- publish User B page
+- modify User B assets
+
+==================================================
+27. VERSION / REVISION SAFETY
+==================================================
+
+Critical test:
+
+Published Revision V1:
+
+Hero:
+"Welcome"
+
+Merchant edits draft:
+
+Hero:
+"New Welcome"
+
+Before publish:
+
+PUBLIC PAGE MUST STILL SHOW:
+
+"Welcome"
+
+Preview must show:
+
+"New Welcome"
+
+After publish:
+
+PUBLIC PAGE MUST SHOW:
+
+"New Welcome"
+
+This must be tested.
+
+==================================================
+28. TEMPLATE IMMUTABILITY
+==================================================
+
+Existing Phase 1 template version immutability must remain intact.
+
+Existing stores must continue using their selected template version.
+
+Editing a page must NOT modify the original template version.
+
+Do not write merchant edits back into:
+
+templates
+template_versions
+
+unless explicitly intended by Admin template management.
+
+Merchant customization belongs to store/page data.
+
+==================================================
+29. EXISTING FUNCTIONALITY REGRESSION TESTS
+==================================================
+
+Verify that Phase 1 and Phase 2 continue working:
+
+- Admin Template Manager
+- template validation
+- template publishing
+- template immutability
+- merchant template library
+- create store
+- store settings
+- store theme
+- store preview
+- products
+- landing pages
+- dashboard
+- authentication
+
+Do not break existing routes.
+
+==================================================
+30. TESTING
+==================================================
+
+Add automated tests for at least:
+
+1. Page ownership isolation
+2. Draft creation
+3. Draft update
+4. Invalid section rejection
+5. Invalid section props rejection
+6. Unsafe URL rejection
+7. Unsafe HTML rejection
+8. Invalid theme rejection
+9. Missing asset rejection
+10. Published revision isolation
+11. Draft does not affect public page
+12. Publish changes public page
+13. Previous published revision archived
+14. Template version remains immutable
+15. User A cannot modify User B page
+16. Preview only accessible to owner
+17. Public endpoint never returns draft
+18. Section ordering is preserved
+19. Page deletion rules work correctly
+20. Existing Phase 1/2 tests still pass
+
+Target:
+
+ALL TESTS PASS.
+
+Do not weaken validation just to make tests pass.
+
+==================================================
+31. AUTHENTICATED BROWSER TEST
+==================================================
+
+The previous Phase 2 report noted that an authenticated Clerk browser session was unavailable.
+
+For Phase 3, if an authenticated browser session can be established safely, perform an actual end-to-end smoke test:
+
+LOGIN
+→ Dashboard
+→ Stores
+→ Open Store
+→ Pages
+→ Open Editor
+→ Select Hero
+→ Change text
+→ Save Draft
+→ Preview
+→ Verify draft
+→ Publish
+→ Open public page
+→ Verify published content
+
+Also verify Mobile preview.
+
+If an authenticated browser session is genuinely unavailable, do NOT fake the result.
+
+Report it as:
+
+AUTHENTICATED BROWSER E2E NOT EXECUTED
+
+and rely on server-side tests plus available runtime checks.
+
+==================================================
+32. UI QUALITY
+==================================================
+
+The editor must feel like a real SaaS product.
+
+Use:
+
+- clean Arabic RTL interface
+- clear panels
+- responsive layout
+- loading states
+- empty states
+- error states
+- success feedback
+- save state
+- publish confirmation
+- disabled states while saving/publishing
+
+Do not leave placeholder buttons that do nothing.
+
+Every visible editor action must either work or not be displayed.
+
+==================================================
+33. PERFORMANCE
+==================================================
+
+Avoid rendering the entire application unnecessarily on every small edit.
+
+Use sensible state management.
+
+Debounce where appropriate.
+
+Avoid unnecessary API requests.
+
+Do not introduce a huge editor dependency unless necessary.
+
+Keep bundle size under control where practical.
+
+==================================================
+34. ACCESSIBILITY
+==================================================
+
+Implement:
+
+- keyboard-accessible controls
+- labels for inputs
+- accessible buttons
+- visible focus states
+- appropriate aria labels where needed
+- sufficient contrast
+
+RTL must be correctly implemented.
+
+==================================================
+35. MIGRATIONS
+==================================================
+
+Use the project's migration system.
+
+Do NOT rely on undocumented manual DB changes.
+
+Create a proper migration for Phase 3.
+
+Verify the migration against the development database.
+
+Do not delete existing production-like data.
+
+==================================================
+36. FINAL BUILD / RUNTIME VERIFICATION
+==================================================
+
+Before declaring Phase 3 complete:
+
+Run:
+
+pnpm run typecheck
+
+API tests
+
+Frontend build
+
+API build
+
+Restart workflows
+
+Verify:
+
+GET /api/healthz → 200
+
+Verify authenticated endpoints reject unauthenticated users with 401.
+
+Check browser console.
+
+Check server logs.
+
+Verify existing merchant endpoints continue returning successfully.
+
+==================================================
+37. FINAL REPORT
+==================================================
+
+When everything is complete, STOP.
+
+Do NOT start Phase 4.
+
+Report exactly:
+
+# PHASE 3 COMPLETED
+
+Include:
+
+1. Page Engine architecture
+2. Database/migrations
+3. Draft/Published revision system
+4. Page Editor UI
+5. Section editing
+6. Section ordering
+7. Theme editing
+8. Image handling
+9. Desktop/Mobile preview
+10. Public rendering
+11. Publishing workflow
+12. API/OpenAPI changes
+13. Security/ownership verification
+14. Automated tests with exact results
+15. Authenticated browser E2E result
+16. Build/typecheck result
+17. Runtime/health result
+18. Existing functionality regression result
+19. Known limitations
+
+If ANY important item remains incomplete, do NOT claim Phase 3 completed.
+
+Report:
+
+PHASE 3 INCOMPLETE
+
+and clearly explain what remains.
+
+STOP after the report.
+
+Do NOT start Phase 4 until I explicitly approve it.
