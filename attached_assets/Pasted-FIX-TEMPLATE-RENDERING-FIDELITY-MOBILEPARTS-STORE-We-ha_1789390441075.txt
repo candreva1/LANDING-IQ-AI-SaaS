@@ -1,0 +1,302 @@
+FIX TEMPLATE RENDERING FIDELITY — MOBILEPARTS STORE
+
+We have a serious template rendering problem.
+
+The MobileParts Store template was created in a separate frontend project and originally had a complete professional ecommerce design.
+
+The template was then exported into the existing SaaS Template Manifest Schema and successfully uploaded, validated, published, and used to create a store.
+
+However, the resulting store does NOT visually match the original MobileParts Store design. Some sections/components are missing or rendered incorrectly.
+
+The Admin template Preview also does not faithfully represent the original template design.
+
+IMPORTANT:
+This is NOT a schema validation problem.
+The bundle is already valid.
+
+The problem is TEMPLATE RENDERING FIDELITY.
+
+Do NOT simply make the JSON pass validation.
+Do NOT replace the template with a generic layout.
+Do NOT redesign the SaaS.
+Do NOT delete existing stores/templates/pages.
+Do NOT rebuild the project from scratch.
+Do NOT introduce a Custom Template SDK.
+Do NOT allow arbitrary HTML/JS/React execution.
+
+Use the EXISTING approved architecture:
+- Versioned JSON Template Bundle
+- Template Manifest Schema
+- TemplateRenderer
+- Safe sections
+- App Storage assets
+- theme tokens
+- merchant isolation
+- published template versions
+
+GOAL:
+
+Make the MobileParts Store render as close as possible to its original design while keeping the existing safe JSON template architecture.
+
+FIRST INVESTIGATE:
+
+1. Locate the current TemplateRenderer.
+2. Locate all section renderers.
+3. Locate the MobileParts Store template.json currently stored in the database/storage.
+4. Inspect the published MobileParts Store version.
+5. Inspect how assets are resolved in:
+   - Admin template preview
+   - Store preview
+   - Public published store
+6. Compare the current rendered store against the original MobileParts Store frontend design.
+7. Identify exactly which visual sections/content are lost during export/rendering.
+8. Check whether the problem is caused by:
+   - unsupported section types
+   - insufficient section props
+   - renderer limitations
+   - missing assets
+   - incorrect asset URLs
+   - incorrect theme mapping
+   - missing responsive behavior
+   - missing RTL handling
+   - CSS/layout assumptions
+   - data mapping
+
+DO NOT MODIFY THE DATABASE YET.
+
+FIRST produce a short diagnosis listing the rendering gaps.
+
+THEN implement the smallest safe architectural fix.
+
+RENDERING REQUIREMENTS:
+
+The existing safe section system must remain.
+
+Improve the existing supported section renderers and/or their allowed structured props where necessary so they can express richer ecommerce layouts without arbitrary HTML/JS.
+
+The MobileParts Store should preserve as much of the original design as possible, including:
+
+- Arabic RTL
+- professional navy/blue ecommerce header
+- announcement/promotion area where possible
+- responsive navigation
+- store branding
+- search area
+- account/cart UI presentation
+- hero banner
+- product presentation
+- category presentation
+- product catalog
+- product cards
+- filtering presentation
+- benefits
+- features
+- gallery
+- best sellers
+- brands
+- CTA
+- order form
+- footer
+- responsive desktop layout
+- responsive mobile layout
+- Algerian Dinar pricing
+- visual hierarchy
+- spacing
+- cards
+- borders
+- radius
+- typography
+- theme colors
+
+IMPORTANT:
+
+Do NOT add arbitrary "html", "css", "javascript", "react", or "componentCode" fields.
+
+If the current schema cannot represent a required visual concept, extend the SAFE structured schema in a backwards-compatible way.
+
+For example, if a product section needs structured fields such as:
+
+- products
+- price
+- oldPrice
+- badge
+- image
+- rating
+- stock
+- category
+- buttonLabel
+
+these must be represented as validated structured JSON, not HTML.
+
+Likewise, if a category section is needed, add a SAFE structured section type such as "categories" only if necessary, with a strict Zod schema.
+
+If a brands section is needed, it can similarly be a structured "brands" section.
+
+If an announcement bar is needed, it can be a structured "announcement" section.
+
+These are examples only.
+
+Do NOT blindly add section types.
+First determine what is actually required to faithfully render the existing MobileParts Store.
+
+BACKWARD COMPATIBILITY:
+
+Existing templates must continue to work.
+
+Existing supported sections:
+navigation
+hero
+product
+benefits
+features
+gallery
+testimonials
+faq
+cta
+order-form
+footer
+
+must continue rendering correctly.
+
+Do not break Phase 1, Phase 2, or Phase 3.
+
+ADMIN PREVIEW:
+
+Fix the Admin template Preview flow so it uses the exact same TemplateRenderer and asset resolution logic as the actual store renderer.
+
+The following must use the same rendering engine:
+
+1. Admin template preview
+2. Store Builder preview
+3. Page Editor preview
+4. Published storefront
+
+They may differ in data/source, but the rendering components must be shared.
+
+TEMPLATE PREVIEW MUST:
+
+- render the selected template version
+- render all sections
+- render all template assets
+- preserve RTL
+- preserve theme
+- work for draft and published versions
+- not publish anything
+- remain protected
+
+STORE CREATION:
+
+When a merchant creates a store from MobileParts Store:
+
+- snapshot the selected published template version
+- preserve the complete template manifest
+- preserve assets
+- preserve theme
+- preserve sections
+- render the same design shown in template preview
+
+Do not substitute a generic storefront.
+
+ASSET HANDLING:
+
+Verify every:
+
+asset://assets/...
+
+reference resolves correctly.
+
+Check that:
+
+- assets exist
+- assets are available to the renderer
+- no broken image URLs occur
+- public storefront can access published template assets safely
+- merchant/template isolation is preserved
+
+RESPONSIVE DESIGN:
+
+The renderer must support desktop and mobile layouts.
+
+Do not rely on the standalone React application's CSS being available.
+
+All required visual behavior must be implemented inside the SaaS renderer's safe components/styles.
+
+IMPORTANT:
+
+The original MobileParts Store project must be treated as the visual reference.
+
+Do NOT modify the standalone template project in this task.
+
+Do NOT modify the existing template bundle just to hide the problem.
+
+The MAIN SaaS renderer must correctly interpret the structured template.
+
+TESTING:
+
+Create/update automated tests covering:
+
+1. MobileParts Store manifest validation.
+2. All MobileParts Store section types render.
+3. Asset resolution.
+4. RTL rendering configuration.
+5. Theme token application.
+6. Product structured data.
+7. Mobile/desktop renderer behavior.
+8. Admin template preview.
+9. Store preview.
+10. Published storefront.
+11. Existing templates regression.
+12. Unauthorized preview access.
+13. Merchant ownership isolation.
+
+Then run:
+
+pnpm run typecheck
+
+frontend build
+
+API build
+
+API tests
+
+health check
+
+template rendering tests
+
+Do not claim visual success from code tests alone.
+
+Use the existing preview/browser tooling to visually inspect:
+
+- Admin template preview
+- Store preview
+- Published MobileParts Store
+
+Compare them with the original MobileParts Store design.
+
+FINAL REPORT:
+
+TEMPLATE RENDERING FIX: COMPLETED
+
+or
+
+TEMPLATE RENDERING FIX: INCOMPLETE
+
+Report:
+
+- root cause
+- exact rendering gaps found
+- files changed
+- schema changes, if any
+- renderer changes
+- asset changes
+- tests
+- build results
+- whether Admin Preview works
+- whether Store Preview works
+- whether Published Store matches the original design
+
+IMPORTANT:
+STOP after this task.
+Do not start AI Landing Pages.
+Do not start subscriptions.
+Do not start unrelated Admin Dashboard work.
