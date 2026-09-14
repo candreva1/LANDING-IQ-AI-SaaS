@@ -642,7 +642,7 @@ function PreviewModal({ templateId, versionId, onClose }: { templateId: number, 
 
 // ----- TEMPLATE RENDERER -----
 
-function TemplateRenderer({ manifest, assets }: { manifest: unknown, assets: TemplateAsset[] }) {
+export function TemplateRenderer({ manifest, assets }: { manifest: unknown, assets: TemplateAsset[] }) {
   const parsed = templateManifestSchema.safeParse(manifest);
   if (!parsed.success) return <div className="p-8 text-center text-gray-500">بيانات القالب غير صالحة للمعاينة.</div>;
   const validatedManifest = parsed.data;

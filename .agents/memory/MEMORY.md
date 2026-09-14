@@ -1,0 +1,1 @@
+- [Template system verification](template-system-verification.md) — source-exported workspace packages need relinking/restart; native TS tests need explicit import compatibility.
