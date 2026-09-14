@@ -1,0 +1,391 @@
+PHASE 1 APPROVED.
+
+Start PHASE 2 — STORE BUILDER only.
+
+IMPORTANT:
+- Do NOT rebuild or rewrite Phase 1.
+- Preserve all existing functionality and data.
+- Do NOT start AI Landing Page generation yet.
+- Do NOT start subscription/trial work yet.
+- Do NOT redesign Orders beyond what is strictly required for Store Builder.
+- Use the existing approved architecture:
+  Versioned JSON Template Bundle + Sections + Assets + Versioning.
+- Reuse the existing shared TemplateRenderer and shared template schema.
+- Continue one phase at a time.
+
+Before changing anything:
+
+1. Inspect the current git diff and current database schema.
+2. Verify the existing Phase 1 implementation is present.
+3. Perform the outstanding authenticated ADMIN smoke test if possible:
+   upload template → validate → preview → publish → unpublish.
+   If an authenticated ADMIN session is not available, document this and continue Phase 2 without weakening security.
+
+PHASE 2 GOAL
+
+Build the real Store Builder flow:
+
+Template Library
+→ Choose Template
+→ Create Store from Template Version
+→ Store Dashboard
+→ Store Pages
+→ Theme / Store Settings
+→ Preview Store
+
+Do NOT build the full Page Editor yet.
+
+--------------------------------------------------
+
+1. DATABASE / DOMAIN MODEL
+
+Extend the existing store architecture safely.
+
+Stores must reference a specific immutable template version.
+
+Add or extend fields/tables as required for:
+
+stores
+- id
+- merchant/user ownership
+- name
+- slug
+- template_version_id
+- status
+- theme/config JSONB if needed
+- created_at
+- updated_at
+
+store_pages
+- id
+- store_id
+- title
+- slug
+- page_type
+- position
+- status
+- created_at
+- updated_at
+
+Use the existing Phase 1 template version records.
+
+IMPORTANT:
+When Store A is created from Template Version 1,
+future Template Version 2 must NOT automatically modify Store A.
+
+Store creation must snapshot/copy the required template configuration or otherwise guarantee this behavior.
+
+Preserve merchant isolation.
+
+--------------------------------------------------
+
+2. TEMPLATE LIBRARY FOR MERCHANTS
+
+Build merchant-facing template browsing.
+
+Add a flow such as:
+
+/dashboard/stores/new
+
+or equivalent.
+
+The merchant should see only templates/versions that are available for use and published.
+
+Display:
+
+- template name
+- category
+- description
+- preview image
+- preview action
+- choose/use template action
+
+Do NOT expose draft templates to normal users.
+
+--------------------------------------------------
+
+3. CREATE STORE FROM TEMPLATE
+
+When merchant selects a template:
+
+Ask for:
+- store name
+- store slug
+
+Validate on backend.
+
+Create a real Store associated with the selected published Template Version.
+
+Initialize required store pages/configuration from the template manifest.
+
+The operation should be transactional:
+if initialization fails, do not leave a half-created store.
+
+Prevent duplicate slugs according to the existing platform rules.
+
+Never trust merchant/user IDs supplied by the frontend.
+Derive ownership from authenticated Clerk user/backend context.
+
+--------------------------------------------------
+
+4. STORE DASHBOARD
+
+Implement the missing route:
+
+/dashboard/stores/:storeId
+
+The page should be a real store management screen, not just a placeholder.
+
+Show:
+
+- store name
+- status
+- selected template
+- preview
+- pages
+- products
+- orders shortcut
+- settings
+- theme
+- publish status if applicable
+
+Add navigation to:
+
+/dashboard/stores/:storeId/settings
+
+/dashboard/stores/:storeId/theme
+
+Do not build advanced Page Editor in this phase.
+
+--------------------------------------------------
+
+5. STORE PAGES
+
+Create the basic store page management layer.
+
+Store pages should be generated from the template structure where appropriate.
+
+Support at minimum:
+
+- list store pages
+- create a basic page if architecture requires it
+- rename page
+- update slug
+- reorder if supported by current schema
+- delete only when safe
+- identify homepage/default page
+
+Do NOT build the advanced section editor yet.
+
+--------------------------------------------------
+
+6. STORE SETTINGS
+
+Build:
+
+/dashboard/stores/:storeId/settings
+
+Support practical settings such as:
+
+- store name
+- store slug
+- store status
+- basic metadata/title/description if already compatible with architecture
+
+All updates must validate ownership server-side.
+
+--------------------------------------------------
+
+7. STORE THEME
+
+Build:
+
+/dashboard/stores/:storeId/theme
+
+Use only approved theme tokens from the template system.
+
+Allow merchant to override safe design values such as:
+
+- primary color
+- secondary/accent color
+- background
+- text color
+- heading/body font choice if supported safely
+- border radius
+- spacing values only if compatible with schema
+
+Do NOT allow arbitrary CSS, HTML, JavaScript, or React code.
+
+Theme overrides should be validated with Zod/shared schema.
+
+--------------------------------------------------
+
+8. STORE PREVIEW
+
+Build a real preview route for stores.
+
+Use an appropriate route such as:
+
+/preview/store/:storeId
+
+or another safe route consistent with the existing router.
+
+Preview must use:
+
+- the store's selected template version
+- store configuration
+- theme overrides
+- store pages
+- template assets
+
+Reuse the shared TemplateRenderer from Phase 1.
+
+Do not duplicate rendering logic.
+
+The renderer must continue using:
+
+section.props
+
+and correct asset path resolution.
+
+No arbitrary HTML/JS execution.
+
+--------------------------------------------------
+
+9. API CONTRACTS
+
+Add OpenAPI endpoints for Store Builder, following existing project patterns.
+
+Examples:
+
+GET    /api/templates/available
+
+POST   /api/stores/from-template
+
+GET    /api/stores/:id
+
+PATCH  /api/stores/:id
+
+GET    /api/stores/:id/pages
+
+POST   /api/stores/:id/pages
+
+PATCH  /api/store-pages/:id
+
+DELETE /api/store-pages/:id
+
+GET    /api/stores/:id/theme
+
+PUT    /api/stores/:id/theme
+
+GET    /api/stores/:id/preview
+
+Exact routes can be adjusted to match the current architecture.
+
+Regenerate:
+- OpenAPI
+- React Query client
+- Zod schemas
+
+Do not bypass generated contracts with ad-hoc fetch calls unless technically necessary.
+
+--------------------------------------------------
+
+10. SECURITY
+
+Verify:
+
+- Authentication required for merchant operations
+- Merchant ownership on every store/page request
+- USER cannot access another merchant's stores
+- ADMIN access remains separate
+- Draft/admin templates cannot be selected by normal merchants
+- Only published template versions can create stores
+- Backend validates template_version_id
+- No frontend-supplied merchantId is trusted
+- Safe slug validation
+- No arbitrary code execution
+- Existing RBAC remains intact
+
+--------------------------------------------------
+
+11. TESTS
+
+Add tests for:
+
+A. Merchant isolation
+- User A cannot read/update/delete User B store
+- User A cannot modify User B store pages/theme
+
+B. Template restrictions
+- USER can list published templates
+- USER cannot use draft template/version
+- invalid template_version_id rejected
+
+C. Store creation
+- valid template creates store successfully
+- pages/config initialized
+- failed initialization rolls back transaction
+- v2 template publication does not modify store created from v1
+
+D. Theme
+- valid safe theme accepted
+- arbitrary CSS/HTML/JS rejected
+
+E. Existing functionality
+- dashboard still works
+- landing pages still work
+- products still work
+- orders still work
+- Phase 1 admin templates still work
+
+--------------------------------------------------
+
+12. FINAL VERIFICATION
+
+Before reporting completion:
+
+- run DB migration
+- run typecheck
+- run backend tests
+- run frontend/API build
+- restart runtime
+- verify /api/healthz
+- verify merchant dashboard
+- verify template library
+- verify create-store flow
+- verify store detail page
+- verify settings
+- verify theme
+- verify preview
+- check browser console
+- ensure no existing merchant functionality is broken
+
+Do not hide failing tests.
+
+--------------------------------------------------
+
+WHEN FINISHED
+
+Stop and report exactly:
+
+PHASE 2 COMPLETED
+
+Include:
+
+- database changes
+- API changes
+- frontend routes added
+- store creation flow
+- template-version binding behavior
+- page initialization behavior
+- settings/theme implementation
+- preview implementation
+- security verification
+- tests and exact results
+- build/runtime verification
+- known remaining issues
+
+Then STOP.
+
+Do NOT start Phase 3 until I explicitly approve it.
