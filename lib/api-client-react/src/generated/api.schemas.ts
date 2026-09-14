@@ -455,6 +455,12 @@ export type StoreThemeColors = {
   /** @pattern ^#[0-9a-fA-F]{6}$ */
   background?: string;
   /** @pattern ^#[0-9a-fA-F]{6}$ */
+  surface?: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  muted?: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  border?: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
   text?: string;
 };
 
@@ -534,6 +540,101 @@ export interface StorePreview {
   manifest: StorePreviewManifest;
   assets: TemplateAsset[];
   pages: StorePage[];
+  theme: StoreTheme;
+}
+
+export type PageSectionType = typeof PageSectionType[keyof typeof PageSectionType];
+
+
+export const PageSectionType = {
+  navigation: 'navigation',
+  hero: 'hero',
+  product: 'product',
+  benefits: 'benefits',
+  features: 'features',
+  gallery: 'gallery',
+  testimonials: 'testimonials',
+  faq: 'faq',
+  cta: 'cta',
+  'order-form': 'order-form',
+  footer: 'footer',
+} as const;
+
+export type PageSectionProps = { [key: string]: unknown };
+
+export type PageSectionBindings = {[key: string]: string};
+
+export interface PageSection {
+  /** @pattern ^[a-z][a-z0-9-]{0,63}$ */
+  id: string;
+  type: PageSectionType;
+  enabled: boolean;
+  props: PageSectionProps;
+  bindings?: PageSectionBindings;
+}
+
+export type PageDocumentSchemaVersion = typeof PageDocumentSchemaVersion[keyof typeof PageDocumentSchemaVersion];
+
+
+export const PageDocumentSchemaVersion = {
+  '10': '1.0',
+} as const;
+
+export interface PageDocument {
+  schemaVersion: PageDocumentSchemaVersion;
+  /**
+     * @minItems 1
+     * @maxItems 40
+     */
+  sections: PageSection[];
+}
+
+export type PageRevisionStatus = typeof PageRevisionStatus[keyof typeof PageRevisionStatus];
+
+
+export const PageRevisionStatus = {
+  draft: 'draft',
+  published: 'published',
+  archived: 'archived',
+} as const;
+
+export interface PageRevision {
+  id: number;
+  pageId: number;
+  revision: number;
+  status: PageRevisionStatus;
+  document: PageDocument;
+  createdBy: number;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  publishedAt: string | null;
+}
+
+export interface PageDraftUpdate {
+  document: PageDocument;
+}
+
+export type PageEditorManifest = { [key: string]: unknown };
+
+export interface PageEditor {
+  page: StorePage;
+  store: StoreDetail;
+  manifest: PageEditorManifest;
+  assets: TemplateAsset[];
+  theme: StoreTheme;
+  draft: PageRevision | null;
+  published: PageRevision | null;
+}
+
+export type PublicPageManifest = { [key: string]: unknown };
+
+export interface PublicPage {
+  store: Store;
+  page: StorePage;
+  revision: PageRevision;
+  manifest: PublicPageManifest;
+  assets: TemplateAsset[];
   theme: StoreTheme;
 }
 

@@ -36,6 +36,7 @@ import { publishableKeyFromHost } from '@clerk/react/internal';
 import { DashboardApp } from '@/dashboard';
 import { AdminApp } from '@/admin';
 import { StoreBuilderApp, StorePreviewPage } from '@/store-builder';
+import { DraftPagePreview, PublicStorePage, StorePageEditor } from '@/page-editor';
 
 const queryClient = new QueryClient();
 
@@ -256,12 +257,15 @@ function Router() {
     <Route path="/" component={() => isSignedIn ? <DashboardApp /> : <Home />} />
     <Route path="/sign-in/*?" component={() => <div className="auth-page"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} forceRedirectUrl={`${basePath}/dashboard`} /></div>} />
     <Route path="/sign-up/*?" component={() => <div className="auth-page"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} forceRedirectUrl={`${basePath}/dashboard`} /></div>} />
+    <Route path="/p/:storeSlug/:pageSlug?" component={() => <PublicStorePage />} />
     <Route path="/preview/store/:storeId" component={() => isSignedIn ? <StorePreviewPage /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard/stores/new" component={() => isSignedIn ? <StoreBuilderApp /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard/stores/:storeId/settings" component={() => isSignedIn ? <StoreBuilderApp /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard/stores/:storeId/theme" component={() => isSignedIn ? <StoreBuilderApp /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard/stores/:storeId" component={() => isSignedIn ? <StoreBuilderApp /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard/stores" component={() => isSignedIn ? <StoreBuilderApp /> : <SignInRedirect setLocation={setLocation} />} />
+    <Route path="/dashboard/pages/:pageId/preview" component={() => isSignedIn ? <DraftPagePreview /> : <SignInRedirect setLocation={setLocation} />} />
+    <Route path="/dashboard/pages/:pageId/editor" component={() => isSignedIn ? <StorePageEditor /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard" component={() => isSignedIn ? <DashboardApp /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard/:rest*" component={() => isSignedIn ? <DashboardApp /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/admin/templates" component={() => isSignedIn ? <AdminApp /> : <SignInRedirect setLocation={setLocation} />} />

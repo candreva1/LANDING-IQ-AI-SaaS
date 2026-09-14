@@ -247,6 +247,9 @@ export const CreateStoreFromTemplateBody = zod.object({
 export const createStoreFromTemplateResponseTwoThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const createStoreFromTemplateResponseTwoThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const createStoreFromTemplateResponseTwoThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const createStoreFromTemplateResponseTwoThemeColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const createStoreFromTemplateResponseTwoThemeColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const createStoreFromTemplateResponseTwoThemeColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const createStoreFromTemplateResponseTwoThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 
 
@@ -270,6 +273,9 @@ export const CreateStoreFromTemplateResponse = zod.object({
   "primary": zod.string().regex(createStoreFromTemplateResponseTwoThemeColorsPrimaryRegExp).optional(),
   "secondary": zod.string().regex(createStoreFromTemplateResponseTwoThemeColorsSecondaryRegExp).optional(),
   "background": zod.string().regex(createStoreFromTemplateResponseTwoThemeColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(createStoreFromTemplateResponseTwoThemeColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(createStoreFromTemplateResponseTwoThemeColorsMutedRegExp).optional(),
+  "border": zod.string().regex(createStoreFromTemplateResponseTwoThemeColorsBorderRegExp).optional(),
   "text": zod.string().regex(createStoreFromTemplateResponseTwoThemeColorsTextRegExp).optional()
 }).optional(),
   "typography": zod.object({
@@ -351,6 +357,9 @@ export const GetStoreParams = zod.object({
 export const getStoreResponseTwoThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStoreResponseTwoThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStoreResponseTwoThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStoreResponseTwoThemeColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStoreResponseTwoThemeColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStoreResponseTwoThemeColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStoreResponseTwoThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 
 
@@ -374,6 +383,9 @@ export const GetStoreResponse = zod.object({
   "primary": zod.string().regex(getStoreResponseTwoThemeColorsPrimaryRegExp).optional(),
   "secondary": zod.string().regex(getStoreResponseTwoThemeColorsSecondaryRegExp).optional(),
   "background": zod.string().regex(getStoreResponseTwoThemeColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(getStoreResponseTwoThemeColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(getStoreResponseTwoThemeColorsMutedRegExp).optional(),
+  "border": zod.string().regex(getStoreResponseTwoThemeColorsBorderRegExp).optional(),
   "text": zod.string().regex(getStoreResponseTwoThemeColorsTextRegExp).optional()
 }).optional(),
   "typography": zod.object({
@@ -584,6 +596,9 @@ export const GetStoreThemeParams = zod.object({
 export const getStoreThemeResponseColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStoreThemeResponseColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStoreThemeResponseColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStoreThemeResponseColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStoreThemeResponseColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStoreThemeResponseColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStoreThemeResponseColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 
 
@@ -592,6 +607,9 @@ export const GetStoreThemeResponse = zod.object({
   "primary": zod.string().regex(getStoreThemeResponseColorsPrimaryRegExp).optional(),
   "secondary": zod.string().regex(getStoreThemeResponseColorsSecondaryRegExp).optional(),
   "background": zod.string().regex(getStoreThemeResponseColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(getStoreThemeResponseColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(getStoreThemeResponseColorsMutedRegExp).optional(),
+  "border": zod.string().regex(getStoreThemeResponseColorsBorderRegExp).optional(),
   "text": zod.string().regex(getStoreThemeResponseColorsTextRegExp).optional()
 }).optional(),
   "typography": zod.object({
@@ -616,6 +634,9 @@ export const UpdateStoreThemeParams = zod.object({
 export const updateStoreThemeBodyColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const updateStoreThemeBodyColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const updateStoreThemeBodyColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const updateStoreThemeBodyColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const updateStoreThemeBodyColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const updateStoreThemeBodyColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const updateStoreThemeBodyColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 
 
@@ -624,6 +645,9 @@ export const UpdateStoreThemeBody = zod.object({
   "primary": zod.string().regex(updateStoreThemeBodyColorsPrimaryRegExp).optional(),
   "secondary": zod.string().regex(updateStoreThemeBodyColorsSecondaryRegExp).optional(),
   "background": zod.string().regex(updateStoreThemeBodyColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(updateStoreThemeBodyColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(updateStoreThemeBodyColorsMutedRegExp).optional(),
+  "border": zod.string().regex(updateStoreThemeBodyColorsBorderRegExp).optional(),
   "text": zod.string().regex(updateStoreThemeBodyColorsTextRegExp).optional()
 }).optional(),
   "typography": zod.object({
@@ -637,6 +661,9 @@ export const UpdateStoreThemeBody = zod.object({
 export const updateStoreThemeResponseColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const updateStoreThemeResponseColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const updateStoreThemeResponseColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const updateStoreThemeResponseColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const updateStoreThemeResponseColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const updateStoreThemeResponseColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const updateStoreThemeResponseColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 
 
@@ -645,6 +672,9 @@ export const UpdateStoreThemeResponse = zod.object({
   "primary": zod.string().regex(updateStoreThemeResponseColorsPrimaryRegExp).optional(),
   "secondary": zod.string().regex(updateStoreThemeResponseColorsSecondaryRegExp).optional(),
   "background": zod.string().regex(updateStoreThemeResponseColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(updateStoreThemeResponseColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(updateStoreThemeResponseColorsMutedRegExp).optional(),
+  "border": zod.string().regex(updateStoreThemeResponseColorsBorderRegExp).optional(),
   "text": zod.string().regex(updateStoreThemeResponseColorsTextRegExp).optional()
 }).optional(),
   "typography": zod.object({
@@ -669,10 +699,16 @@ export const GetStorePreviewParams = zod.object({
 export const getStorePreviewResponseStoreTwoThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStorePreviewResponseStoreTwoThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStorePreviewResponseStoreTwoThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseStoreTwoThemeColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseStoreTwoThemeColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseStoreTwoThemeColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStorePreviewResponseStoreTwoThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStorePreviewResponseThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStorePreviewResponseThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStorePreviewResponseThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseThemeColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseThemeColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseThemeColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getStorePreviewResponseThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 
 
@@ -697,6 +733,9 @@ export const GetStorePreviewResponse = zod.object({
   "primary": zod.string().regex(getStorePreviewResponseStoreTwoThemeColorsPrimaryRegExp).optional(),
   "secondary": zod.string().regex(getStorePreviewResponseStoreTwoThemeColorsSecondaryRegExp).optional(),
   "background": zod.string().regex(getStorePreviewResponseStoreTwoThemeColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(getStorePreviewResponseStoreTwoThemeColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(getStorePreviewResponseStoreTwoThemeColorsMutedRegExp).optional(),
+  "border": zod.string().regex(getStorePreviewResponseStoreTwoThemeColorsBorderRegExp).optional(),
   "text": zod.string().regex(getStorePreviewResponseStoreTwoThemeColorsTextRegExp).optional()
 }).optional(),
   "typography": zod.object({
@@ -748,6 +787,9 @@ export const GetStorePreviewResponse = zod.object({
   "primary": zod.string().regex(getStorePreviewResponseThemeColorsPrimaryRegExp).optional(),
   "secondary": zod.string().regex(getStorePreviewResponseThemeColorsSecondaryRegExp).optional(),
   "background": zod.string().regex(getStorePreviewResponseThemeColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(getStorePreviewResponseThemeColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(getStorePreviewResponseThemeColorsMutedRegExp).optional(),
+  "border": zod.string().regex(getStorePreviewResponseThemeColorsBorderRegExp).optional(),
   "text": zod.string().regex(getStorePreviewResponseThemeColorsTextRegExp).optional()
 }).optional(),
   "typography": zod.object({
@@ -758,6 +800,626 @@ export const GetStorePreviewResponse = zod.object({
   "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
 })
 })
+
+
+/**
+ * @summary Get page editor data and current revisions
+ */
+
+
+
+export const GetPageEditorParams = zod.object({
+  "pageId": zod.coerce.number().int().min(1)
+})
+
+export const getPageEditorResponseStoreTwoThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseStoreTwoThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseStoreTwoThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseStoreTwoThemeColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseStoreTwoThemeColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseStoreTwoThemeColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseStoreTwoThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseThemeColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseThemeColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseThemeColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageEditorResponseDraftOneDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const getPageEditorResponseDraftOneDocumentSectionsItemBindingsMaxOne = 200;
+
+export const getPageEditorResponseDraftOneDocumentSectionsMax = 40;
+
+export const getPageEditorResponsePublishedOneDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const getPageEditorResponsePublishedOneDocumentSectionsItemBindingsMaxOne = 200;
+
+export const getPageEditorResponsePublishedOneDocumentSectionsMax = 40;
+
+
+
+export const GetPageEditorResponse = zod.object({
+  "page": zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "store": zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.enum(['draft', 'published', 'paused']),
+  "templateVersionId": zod.number().int().nullable(),
+  "templateName": zod.string().nullable(),
+  "productsCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "templateVersionId": zod.number().int().nullable(),
+  "templateName": zod.string().nullable(),
+  "templateVersion": zod.number().int().nullable(),
+  "templateManifest": zod.record(zod.string(), zod.unknown()).nullable(),
+  "theme": zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(getPageEditorResponseStoreTwoThemeColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(getPageEditorResponseStoreTwoThemeColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(getPageEditorResponseStoreTwoThemeColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(getPageEditorResponseStoreTwoThemeColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(getPageEditorResponseStoreTwoThemeColorsMutedRegExp).optional(),
+  "border": zod.string().regex(getPageEditorResponseStoreTwoThemeColorsBorderRegExp).optional(),
+  "text": zod.string().regex(getPageEditorResponseStoreTwoThemeColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+}),
+  "pages": zod.array(zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "assets": zod.array(zod.object({
+  "id": zod.number().int(),
+  "path": zod.string(),
+  "fileName": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.number().int(),
+  "assetType": zod.enum(['preview', 'asset']),
+  "url": zod.string()
+})),
+  "theme": zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(getPageEditorResponseThemeColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(getPageEditorResponseThemeColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(getPageEditorResponseThemeColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(getPageEditorResponseThemeColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(getPageEditorResponseThemeColorsMutedRegExp).optional(),
+  "border": zod.string().regex(getPageEditorResponseThemeColorsBorderRegExp).optional(),
+  "text": zod.string().regex(getPageEditorResponseThemeColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+}),
+  "draft": zod.union([zod.object({
+  "id": zod.number().int(),
+  "pageId": zod.number().int(),
+  "revision": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(getPageEditorResponseDraftOneDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(getPageEditorResponseDraftOneDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(getPageEditorResponseDraftOneDocumentSectionsMax)
+}),
+  "createdBy": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+}),zod.null()]),
+  "published": zod.union([zod.object({
+  "id": zod.number().int(),
+  "pageId": zod.number().int(),
+  "revision": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(getPageEditorResponsePublishedOneDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(getPageEditorResponsePublishedOneDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(getPageEditorResponsePublishedOneDocumentSectionsMax)
+}),
+  "createdBy": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+}),zod.null()])
+})
+
+
+/**
+ * @summary List page revisions
+ */
+
+
+
+export const ListPageRevisionsParams = zod.object({
+  "pageId": zod.coerce.number().int().min(1)
+})
+
+export const listPageRevisionsResponseDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const listPageRevisionsResponseDocumentSectionsItemBindingsMaxOne = 200;
+
+export const listPageRevisionsResponseDocumentSectionsMax = 40;
+
+
+
+export const ListPageRevisionsResponseItem = zod.object({
+  "id": zod.number().int(),
+  "pageId": zod.number().int(),
+  "revision": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(listPageRevisionsResponseDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(listPageRevisionsResponseDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(listPageRevisionsResponseDocumentSectionsMax)
+}),
+  "createdBy": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+})
+export const ListPageRevisionsResponse = zod.array(ListPageRevisionsResponseItem)
+
+
+/**
+ * @summary Get the current page draft
+ */
+
+
+
+export const GetPageDraftParams = zod.object({
+  "pageId": zod.coerce.number().int().min(1)
+})
+
+export const getPageDraftResponseDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const getPageDraftResponseDocumentSectionsItemBindingsMaxOne = 200;
+
+export const getPageDraftResponseDocumentSectionsMax = 40;
+
+
+
+export const GetPageDraftResponse = zod.object({
+  "id": zod.number().int(),
+  "pageId": zod.number().int(),
+  "revision": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(getPageDraftResponseDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(getPageDraftResponseDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(getPageDraftResponseDocumentSectionsMax)
+}),
+  "createdBy": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary Save a validated page draft
+ */
+
+
+
+export const UpdatePageDraftParams = zod.object({
+  "pageId": zod.coerce.number().int().min(1)
+})
+
+export const updatePageDraftBodyDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const updatePageDraftBodyDocumentSectionsItemBindingsMaxOne = 200;
+
+export const updatePageDraftBodyDocumentSectionsMax = 40;
+
+
+
+export const UpdatePageDraftBody = zod.object({
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(updatePageDraftBodyDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(updatePageDraftBodyDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(updatePageDraftBodyDocumentSectionsMax)
+})
+})
+
+export const updatePageDraftResponseDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const updatePageDraftResponseDocumentSectionsItemBindingsMaxOne = 200;
+
+export const updatePageDraftResponseDocumentSectionsMax = 40;
+
+
+
+export const UpdatePageDraftResponse = zod.object({
+  "id": zod.number().int(),
+  "pageId": zod.number().int(),
+  "revision": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(updatePageDraftResponseDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(updatePageDraftResponseDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(updatePageDraftResponseDocumentSectionsMax)
+}),
+  "createdBy": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary Get authenticated draft preview data
+ */
+
+
+
+export const GetPageDraftPreviewParams = zod.object({
+  "pageId": zod.coerce.number().int().min(1)
+})
+
+export const getPageDraftPreviewResponseStoreTwoThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseStoreTwoThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseStoreTwoThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseStoreTwoThemeColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseStoreTwoThemeColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseStoreTwoThemeColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseStoreTwoThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseThemeColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseThemeColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseThemeColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPageDraftPreviewResponseDraftOneDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const getPageDraftPreviewResponseDraftOneDocumentSectionsItemBindingsMaxOne = 200;
+
+export const getPageDraftPreviewResponseDraftOneDocumentSectionsMax = 40;
+
+export const getPageDraftPreviewResponsePublishedOneDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const getPageDraftPreviewResponsePublishedOneDocumentSectionsItemBindingsMaxOne = 200;
+
+export const getPageDraftPreviewResponsePublishedOneDocumentSectionsMax = 40;
+
+
+
+export const GetPageDraftPreviewResponse = zod.object({
+  "page": zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "store": zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.enum(['draft', 'published', 'paused']),
+  "templateVersionId": zod.number().int().nullable(),
+  "templateName": zod.string().nullable(),
+  "productsCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "templateVersionId": zod.number().int().nullable(),
+  "templateName": zod.string().nullable(),
+  "templateVersion": zod.number().int().nullable(),
+  "templateManifest": zod.record(zod.string(), zod.unknown()).nullable(),
+  "theme": zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(getPageDraftPreviewResponseStoreTwoThemeColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(getPageDraftPreviewResponseStoreTwoThemeColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(getPageDraftPreviewResponseStoreTwoThemeColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(getPageDraftPreviewResponseStoreTwoThemeColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(getPageDraftPreviewResponseStoreTwoThemeColorsMutedRegExp).optional(),
+  "border": zod.string().regex(getPageDraftPreviewResponseStoreTwoThemeColorsBorderRegExp).optional(),
+  "text": zod.string().regex(getPageDraftPreviewResponseStoreTwoThemeColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+}),
+  "pages": zod.array(zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "assets": zod.array(zod.object({
+  "id": zod.number().int(),
+  "path": zod.string(),
+  "fileName": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.number().int(),
+  "assetType": zod.enum(['preview', 'asset']),
+  "url": zod.string()
+})),
+  "theme": zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(getPageDraftPreviewResponseThemeColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(getPageDraftPreviewResponseThemeColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(getPageDraftPreviewResponseThemeColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(getPageDraftPreviewResponseThemeColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(getPageDraftPreviewResponseThemeColorsMutedRegExp).optional(),
+  "border": zod.string().regex(getPageDraftPreviewResponseThemeColorsBorderRegExp).optional(),
+  "text": zod.string().regex(getPageDraftPreviewResponseThemeColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+}),
+  "draft": zod.union([zod.object({
+  "id": zod.number().int(),
+  "pageId": zod.number().int(),
+  "revision": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(getPageDraftPreviewResponseDraftOneDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(getPageDraftPreviewResponseDraftOneDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(getPageDraftPreviewResponseDraftOneDocumentSectionsMax)
+}),
+  "createdBy": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+}),zod.null()]),
+  "published": zod.union([zod.object({
+  "id": zod.number().int(),
+  "pageId": zod.number().int(),
+  "revision": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(getPageDraftPreviewResponsePublishedOneDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(getPageDraftPreviewResponsePublishedOneDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(getPageDraftPreviewResponsePublishedOneDocumentSectionsMax)
+}),
+  "createdBy": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+}),zod.null()])
+})
+
+
+/**
+ * @summary Publish the current page draft
+ */
+
+
+
+export const PublishPageParams = zod.object({
+  "pageId": zod.coerce.number().int().min(1)
+})
+
+export const publishPageResponseDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const publishPageResponseDocumentSectionsItemBindingsMaxOne = 200;
+
+export const publishPageResponseDocumentSectionsMax = 40;
+
+
+
+export const PublishPageResponse = zod.object({
+  "id": zod.number().int(),
+  "pageId": zod.number().int(),
+  "revision": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(publishPageResponseDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(publishPageResponseDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(publishPageResponseDocumentSectionsMax)
+}),
+  "createdBy": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary Renderable data for a published public page
+ */
+export const GetPublicPageParams = zod.object({
+  "storeSlug": zod.coerce.string(),
+  "pageSlug": zod.coerce.string()
+})
+
+export const getPublicPageResponseRevisionDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const getPublicPageResponseRevisionDocumentSectionsItemBindingsMaxOne = 200;
+
+export const getPublicPageResponseRevisionDocumentSectionsMax = 40;
+
+export const getPublicPageResponseThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicPageResponseThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicPageResponseThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicPageResponseThemeColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicPageResponseThemeColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicPageResponseThemeColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicPageResponseThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+
+
+export const GetPublicPageResponse = zod.object({
+  "store": zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.enum(['draft', 'published', 'paused']),
+  "templateVersionId": zod.number().int().nullish(),
+  "templateName": zod.string().nullish(),
+  "productsCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "page": zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "revision": zod.object({
+  "id": zod.number().int(),
+  "pageId": zod.number().int(),
+  "revision": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(getPublicPageResponseRevisionDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(getPublicPageResponseRevisionDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(getPublicPageResponseRevisionDocumentSectionsMax)
+}),
+  "createdBy": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+}),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "assets": zod.array(zod.object({
+  "id": zod.number().int(),
+  "path": zod.string(),
+  "fileName": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.number().int(),
+  "assetType": zod.enum(['preview', 'asset']),
+  "url": zod.string()
+})),
+  "theme": zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(getPublicPageResponseThemeColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(getPublicPageResponseThemeColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(getPublicPageResponseThemeColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(getPublicPageResponseThemeColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(getPublicPageResponseThemeColorsMutedRegExp).optional(),
+  "border": zod.string().regex(getPublicPageResponseThemeColorsBorderRegExp).optional(),
+  "text": zod.string().regex(getPublicPageResponseThemeColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+})
+})
+
+
+/**
+ * @summary Get an asset used by a published store page
+ */
+
+
+
+export const GetPublicStoreAssetParams = zod.object({
+  "storeSlug": zod.coerce.string(),
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetPublicStoreAssetResponse = zod.unknown()
 
 
 /**

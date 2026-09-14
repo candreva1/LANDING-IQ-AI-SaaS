@@ -394,6 +394,139 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StorePreview"
+  /pages/{pageId}:
+    get:
+      operationId: getPageEditor
+      tags: [pages]
+      summary: Get page editor data and current revisions
+      parameters:
+        - $ref: "#/components/parameters/PageId"
+      responses:
+        "200":
+          description: Page editor data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageEditor"
+  /pages/{pageId}/revisions:
+    get:
+      operationId: listPageRevisions
+      tags: [pages]
+      summary: List page revisions
+      parameters:
+        - $ref: "#/components/parameters/PageId"
+      responses:
+        "200":
+          description: Page revisions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PageRevision"
+  /pages/{pageId}/draft:
+    get:
+      operationId: getPageDraft
+      tags: [pages]
+      summary: Get the current page draft
+      parameters:
+        - $ref: "#/components/parameters/PageId"
+      responses:
+        "200":
+          description: Page draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageRevision"
+    put:
+      operationId: updatePageDraft
+      tags: [pages]
+      summary: Save a validated page draft
+      parameters:
+        - $ref: "#/components/parameters/PageId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageDraftUpdate"
+      responses:
+        "200":
+          description: Saved page draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageRevision"
+  /pages/{pageId}/preview:
+    get:
+      operationId: getPageDraftPreview
+      tags: [pages]
+      summary: Get authenticated draft preview data
+      parameters:
+        - $ref: "#/components/parameters/PageId"
+      responses:
+        "200":
+          description: Draft preview data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageEditor"
+  /pages/{pageId}/publish:
+    post:
+      operationId: publishPage
+      tags: [pages]
+      summary: Publish the current page draft
+      parameters:
+        - $ref: "#/components/parameters/PageId"
+      responses:
+        "200":
+          description: Published page revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageRevision"
+  /public/stores/{storeSlug}/pages/{pageSlug}:
+    get:
+      operationId: getPublicPage
+      tags: [public-pages]
+      summary: Renderable data for a published public page
+      parameters:
+        - name: storeSlug
+          in: path
+          required: true
+          schema: { type: string }
+        - name: pageSlug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Published page data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicPage"
+        "404":
+          description: Page is not published
+  /public/stores/{storeSlug}/assets/{id}:
+    get:
+      operationId: getPublicStoreAsset
+      tags: [public-pages]
+      summary: Get an asset used by a published store page
+      parameters:
+        - name: storeSlug
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Public template asset
+          content:
+            "*/*":
+              schema: { type: string, format: binary }
+        "404":
+          description: Asset not found
   /products:
     get:
       operationId: listProducts
@@ -721,6 +854,13 @@ components:
       schema:
         type: integer
         minimum: 1
+    PageId:
+      name: pageId
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
   schemas:
     TemplateUploadRequest:
       type: object
@@ -988,6 +1128,9 @@ components:
             primary: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
             secondary: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
             background: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+            surface: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+            muted: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+            border: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
             text: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
           additionalProperties: false
         typography:
@@ -1029,6 +1172,80 @@ components:
         theme:
           $ref: "#/components/schemas/StoreTheme"
       required: [store, manifest, assets, pages, theme]
+    PageSection:
+      type: object
+      properties:
+        id: { type: string, pattern: "^[a-z][a-z0-9-]{0,63}$" }
+        type:
+          type: string
+          enum: [navigation, hero, product, benefits, features, gallery, testimonials, faq, cta, order-form, footer]
+        enabled: { type: boolean }
+        props: { type: object, additionalProperties: true }
+        bindings:
+          type: object
+          additionalProperties: { type: string, maxLength: 200 }
+      required: [id, type, enabled, props]
+    PageDocument:
+      type: object
+      properties:
+        schemaVersion: { type: string, enum: ["1.0"] }
+        sections:
+          type: array
+          minItems: 1
+          maxItems: 40
+          items: { $ref: "#/components/schemas/PageSection" }
+      required: [schemaVersion, sections]
+    PageRevision:
+      type: object
+      properties:
+        id: { type: integer }
+        pageId: { type: integer }
+        revision: { type: integer }
+        status: { type: string, enum: [draft, published, archived] }
+        document:
+          $ref: "#/components/schemas/PageDocument"
+        createdBy: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        publishedAt: { type: ["string", "null"], format: date-time }
+      required: [id, pageId, revision, status, document, createdBy, createdAt, updatedAt, publishedAt]
+    PageDraftUpdate:
+      type: object
+      properties:
+        document:
+          $ref: "#/components/schemas/PageDocument"
+      required: [document]
+    PageEditor:
+      type: object
+      properties:
+        page: { $ref: "#/components/schemas/StorePage" }
+        store: { $ref: "#/components/schemas/StoreDetail" }
+        manifest: { type: object, additionalProperties: true }
+        assets:
+          type: array
+          items: { $ref: "#/components/schemas/TemplateAsset" }
+        theme: { $ref: "#/components/schemas/StoreTheme" }
+        draft:
+          anyOf:
+            - $ref: "#/components/schemas/PageRevision"
+            - { type: "null" }
+        published:
+          anyOf:
+            - $ref: "#/components/schemas/PageRevision"
+            - { type: "null" }
+      required: [page, store, manifest, assets, theme, draft, published]
+    PublicPage:
+      type: object
+      properties:
+        store: { $ref: "#/components/schemas/Store" }
+        page: { $ref: "#/components/schemas/StorePage" }
+        revision: { $ref: "#/components/schemas/PageRevision" }
+        manifest: { type: object, additionalProperties: true }
+        assets:
+          type: array
+          items: { $ref: "#/components/schemas/TemplateAsset" }
+        theme: { $ref: "#/components/schemas/StoreTheme" }
+      required: [store, page, revision, manifest, assets, theme]
     Product:
       type: object
       properties:

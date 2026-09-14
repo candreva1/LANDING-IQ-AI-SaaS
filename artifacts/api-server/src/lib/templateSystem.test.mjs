@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { templateManifestSchema } from "@workspace/template-system";
+import { pageDocumentSchema, templateManifestSchema } from "@workspace/template-system";
 import {
   CreateStoreFromTemplateBody,
   UpdateStoreThemeBody,
@@ -147,6 +147,31 @@ test("Store Builder page updates reject unsafe slugs and unknown fields", () => 
   );
   assert.equal(
     UpdateStorePageBody.safeParse({ title: "About", slug: "../admin", customHtml: "<b>bad</b>" }).success,
+    false,
+  );
+});
+
+test("Page documents preserve safe section structure and reject unsafe edits", () => {
+  const document = {
+    schemaVersion: "1.0",
+    sections: baseManifest.sections,
+  };
+  assert.equal(pageDocumentSchema.safeParse(document).success, true);
+  assert.equal(
+    pageDocumentSchema.safeParse({
+      ...document,
+      sections: [
+        ...document.sections,
+        { ...document.sections[0], props: { ...document.sections[0].props, title: "<script>alert(1)</script>" } },
+      ],
+    }).success,
+    false,
+  );
+  assert.equal(
+    pageDocumentSchema.safeParse({
+      ...document,
+      sections: [{ ...document.sections[0], id: "hero-main", props: { ...document.sections[0].props, image: "asset://missing.webp" } }, { ...document.sections[0] }],
+    }).success,
     false,
   );
 });

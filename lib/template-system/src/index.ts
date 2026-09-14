@@ -97,6 +97,24 @@ export const templateManifestSchema = z
 export type TemplateManifest = z.infer<typeof templateManifestSchema>;
 export type TemplateSection = z.infer<typeof templateSectionSchema>;
 
+export const pageDocumentSchema = z
+  .object({
+    schemaVersion: z.literal("1.0"),
+    sections: z.array(templateSectionSchema).min(1).max(40),
+  })
+  .strict()
+  .superRefine((document, ctx) => {
+    const ids = new Set<string>();
+    for (const [index, section] of document.sections.entries()) {
+      if (ids.has(section.id)) {
+        ctx.addIssue({ code: "custom", path: ["sections", index, "id"], message: "Section id must be unique" });
+      }
+      ids.add(section.id);
+    }
+  });
+
+export type PageDocument = z.infer<typeof pageDocumentSchema>;
+
 export function collectAssetReferences(manifest: TemplateManifest): string[] {
   const references = new Set(manifest.assets);
   const visit = (value: unknown): void => {

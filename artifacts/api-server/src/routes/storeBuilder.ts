@@ -52,7 +52,7 @@ function assetPath(objectKey: string): string {
   return assets >= 0 ? objectKey.slice(assets + 1) : objectKey.split("/").pop() ?? "asset";
 }
 
-function assetResponse(asset: typeof templateAssetsTable.$inferSelect) {
+export function assetResponse(asset: typeof templateAssetsTable.$inferSelect, prefix = "/api/template-assets") {
   return {
     id: asset.id,
     path: assetPath(asset.objectKey),
@@ -60,7 +60,7 @@ function assetResponse(asset: typeof templateAssetsTable.$inferSelect) {
     mimeType: asset.mimeType,
     sizeBytes: asset.sizeBytes,
     assetType: asset.assetType,
-    url: `/api/template-assets/${asset.id}`,
+    url: `${prefix}/${asset.id}`,
   };
 }
 
@@ -69,7 +69,7 @@ function safeTheme(value: unknown): StoreTheme {
   return parsed.success ? parsed.data : {};
 }
 
-function storeTheme(store: typeof storesTable.$inferSelect, manifest: TemplateManifest | null): StoreTheme {
+export function storeTheme(store: typeof storesTable.$inferSelect, manifest: TemplateManifest | null): StoreTheme {
   const override = safeTheme(store.themeConfig);
   if (!manifest) return override;
   return {
@@ -77,6 +77,9 @@ function storeTheme(store: typeof storesTable.$inferSelect, manifest: TemplateMa
       primary: override.colors?.primary ?? manifest.theme.colors.primary,
       secondary: override.colors?.secondary ?? manifest.theme.colors.secondary,
       background: override.colors?.background ?? manifest.theme.colors.background,
+      surface: override.colors?.surface ?? manifest.theme.colors.surface,
+      muted: override.colors?.muted ?? manifest.theme.colors.muted,
+      border: override.colors?.border ?? manifest.theme.colors.muted,
       text: override.colors?.text ?? manifest.theme.colors.text,
     },
     typography: {
@@ -96,15 +99,15 @@ async function getStoreForMerchant(id: number, merchantId: number) {
   return store ?? null;
 }
 
-async function getStoreAssets(versionId: number) {
+export async function getStoreAssets(versionId: number, prefix = "/api/template-assets") {
   const assets = await db
     .select()
     .from(templateAssetsTable)
     .where(eq(templateAssetsTable.templateVersionId, versionId));
-  return assets.map(assetResponse);
+  return assets.map((asset) => assetResponse(asset, prefix));
 }
 
-async function storeDetail(store: typeof storesTable.$inferSelect) {
+export async function storeDetail(store: typeof storesTable.$inferSelect) {
   const [version] = store.templateVersionId
     ? await db
         .select({

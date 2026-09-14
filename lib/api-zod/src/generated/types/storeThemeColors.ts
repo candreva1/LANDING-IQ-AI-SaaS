@@ -14,5 +14,11 @@ export type StoreThemeColors = {
   /** @pattern ^#[0-9a-fA-F]{6}$ */
   background?: string;
   /** @pattern ^#[0-9a-fA-F]{6}$ */
+  surface?: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  muted?: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  border?: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
   text?: string;
 };

@@ -36,11 +36,15 @@ import type {
   Merchant,
   MerchantUpdate,
   Order,
+  PageDraftUpdate,
+  PageEditor,
+  PageRevision,
   Pixel,
   PixelInput,
   Product,
   ProductInput,
   ProductUpdate,
+  PublicPage,
   Store,
   StoreDetail,
   StoreFromTemplateInput,
@@ -1856,6 +1860,621 @@ export function useGetStorePreview<TData = Awaited<ReturnType<typeof getStorePre
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetStorePreviewQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPageEditorUrl = (pageId: number,) => {
+
+
+
+
+  return `/api/pages/${pageId}`
+}
+
+/**
+ * @summary Get page editor data and current revisions
+ */
+export const getPageEditor = async (pageId: number, options?: Parameters<typeof customFetch>[1]): Promise<PageEditor> => {
+
+  return customFetch<PageEditor>(getGetPageEditorUrl(pageId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPageEditorQueryKey = (pageId: number,) => {
+    return [
+    `/api/pages/${pageId}`
+    ] as const;
+    }
+
+
+export const getGetPageEditorQueryOptions = <TData = Awaited<ReturnType<typeof getPageEditor>>, TError = ErrorType<unknown>>(pageId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPageEditor>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPageEditorQueryKey(pageId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPageEditor>>> = ({ signal }) => getPageEditor(pageId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: pageId !== null && pageId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPageEditor>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPageEditorQueryResult = NonNullable<Awaited<ReturnType<typeof getPageEditor>>>
+export type GetPageEditorQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get page editor data and current revisions
+ */
+
+export function useGetPageEditor<TData = Awaited<ReturnType<typeof getPageEditor>>, TError = ErrorType<unknown>>(
+ pageId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPageEditor>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPageEditorQueryOptions(pageId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListPageRevisionsUrl = (pageId: number,) => {
+
+
+
+
+  return `/api/pages/${pageId}/revisions`
+}
+
+/**
+ * @summary List page revisions
+ */
+export const listPageRevisions = async (pageId: number, options?: Parameters<typeof customFetch>[1]): Promise<PageRevision[]> => {
+
+  return customFetch<PageRevision[]>(getListPageRevisionsUrl(pageId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPageRevisionsQueryKey = (pageId: number,) => {
+    return [
+    `/api/pages/${pageId}/revisions`
+    ] as const;
+    }
+
+
+export const getListPageRevisionsQueryOptions = <TData = Awaited<ReturnType<typeof listPageRevisions>>, TError = ErrorType<unknown>>(pageId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPageRevisions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPageRevisionsQueryKey(pageId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPageRevisions>>> = ({ signal }) => listPageRevisions(pageId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: pageId !== null && pageId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPageRevisions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPageRevisionsQueryResult = NonNullable<Awaited<ReturnType<typeof listPageRevisions>>>
+export type ListPageRevisionsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List page revisions
+ */
+
+export function useListPageRevisions<TData = Awaited<ReturnType<typeof listPageRevisions>>, TError = ErrorType<unknown>>(
+ pageId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPageRevisions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPageRevisionsQueryOptions(pageId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPageDraftUrl = (pageId: number,) => {
+
+
+
+
+  return `/api/pages/${pageId}/draft`
+}
+
+/**
+ * @summary Get the current page draft
+ */
+export const getPageDraft = async (pageId: number, options?: Parameters<typeof customFetch>[1]): Promise<PageRevision> => {
+
+  return customFetch<PageRevision>(getGetPageDraftUrl(pageId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPageDraftQueryKey = (pageId: number,) => {
+    return [
+    `/api/pages/${pageId}/draft`
+    ] as const;
+    }
+
+
+export const getGetPageDraftQueryOptions = <TData = Awaited<ReturnType<typeof getPageDraft>>, TError = ErrorType<unknown>>(pageId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPageDraft>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPageDraftQueryKey(pageId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPageDraft>>> = ({ signal }) => getPageDraft(pageId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: pageId !== null && pageId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPageDraft>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPageDraftQueryResult = NonNullable<Awaited<ReturnType<typeof getPageDraft>>>
+export type GetPageDraftQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get the current page draft
+ */
+
+export function useGetPageDraft<TData = Awaited<ReturnType<typeof getPageDraft>>, TError = ErrorType<unknown>>(
+ pageId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPageDraft>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPageDraftQueryOptions(pageId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdatePageDraftUrl = (pageId: number,) => {
+
+
+
+
+  return `/api/pages/${pageId}/draft`
+}
+
+/**
+ * @summary Save a validated page draft
+ */
+export const updatePageDraft = async (pageId: number,
+    pageDraftUpdate: PageDraftUpdate, options?: Parameters<typeof customFetch>[1]): Promise<PageRevision> => {
+
+  return customFetch<PageRevision>(getUpdatePageDraftUrl(pageId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(pageDraftUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdatePageDraftMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePageDraft>>, TError,{pageId: number;data: BodyType<PageDraftUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePageDraft>>, TError,{pageId: number;data: BodyType<PageDraftUpdate>}, TContext> => {
+
+const mutationKey = ['updatePageDraft'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePageDraft>>, {pageId: number;data: BodyType<PageDraftUpdate>}> = (props) => {
+          const {pageId,data} = props ?? {};
+
+          return  updatePageDraft(pageId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePageDraftMutationResult = NonNullable<Awaited<ReturnType<typeof updatePageDraft>>>
+    export type UpdatePageDraftMutationBody = BodyType<PageDraftUpdate>
+    export type UpdatePageDraftMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Save a validated page draft
+ */
+export const useUpdatePageDraft = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePageDraft>>, TError,{pageId: number;data: BodyType<PageDraftUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePageDraft>>,
+        TError,
+        {pageId: number;data: BodyType<PageDraftUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdatePageDraftMutationOptions(options));
+    }
+
+export const getGetPageDraftPreviewUrl = (pageId: number,) => {
+
+
+
+
+  return `/api/pages/${pageId}/preview`
+}
+
+/**
+ * @summary Get authenticated draft preview data
+ */
+export const getPageDraftPreview = async (pageId: number, options?: Parameters<typeof customFetch>[1]): Promise<PageEditor> => {
+
+  return customFetch<PageEditor>(getGetPageDraftPreviewUrl(pageId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPageDraftPreviewQueryKey = (pageId: number,) => {
+    return [
+    `/api/pages/${pageId}/preview`
+    ] as const;
+    }
+
+
+export const getGetPageDraftPreviewQueryOptions = <TData = Awaited<ReturnType<typeof getPageDraftPreview>>, TError = ErrorType<unknown>>(pageId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPageDraftPreview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPageDraftPreviewQueryKey(pageId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPageDraftPreview>>> = ({ signal }) => getPageDraftPreview(pageId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: pageId !== null && pageId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPageDraftPreview>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPageDraftPreviewQueryResult = NonNullable<Awaited<ReturnType<typeof getPageDraftPreview>>>
+export type GetPageDraftPreviewQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get authenticated draft preview data
+ */
+
+export function useGetPageDraftPreview<TData = Awaited<ReturnType<typeof getPageDraftPreview>>, TError = ErrorType<unknown>>(
+ pageId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPageDraftPreview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPageDraftPreviewQueryOptions(pageId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPublishPageUrl = (pageId: number,) => {
+
+
+
+
+  return `/api/pages/${pageId}/publish`
+}
+
+/**
+ * @summary Publish the current page draft
+ */
+export const publishPage = async (pageId: number, options?: Parameters<typeof customFetch>[1]): Promise<PageRevision> => {
+
+  return customFetch<PageRevision>(getPublishPageUrl(pageId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPublishPageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishPage>>, TError,{pageId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof publishPage>>, TError,{pageId: number}, TContext> => {
+
+const mutationKey = ['publishPage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishPage>>, {pageId: number}> = (props) => {
+          const {pageId} = props ?? {};
+
+          return  publishPage(pageId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublishPageMutationResult = NonNullable<Awaited<ReturnType<typeof publishPage>>>
+
+    export type PublishPageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Publish the current page draft
+ */
+export const usePublishPage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishPage>>, TError,{pageId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof publishPage>>,
+        TError,
+        {pageId: number},
+        TContext
+      > => {
+      return useMutation(getPublishPageMutationOptions(options));
+    }
+
+export const getGetPublicPageUrl = (storeSlug: string,
+    pageSlug: string,) => {
+
+
+
+
+  return `/api/public/stores/${storeSlug}/pages/${pageSlug}`
+}
+
+/**
+ * @summary Renderable data for a published public page
+ */
+export const getPublicPage = async (storeSlug: string,
+    pageSlug: string, options?: Parameters<typeof customFetch>[1]): Promise<PublicPage> => {
+
+  return customFetch<PublicPage>(getGetPublicPageUrl(storeSlug,pageSlug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicPageQueryKey = (storeSlug: string,
+    pageSlug: string,) => {
+    return [
+    `/api/public/stores/${storeSlug}/pages/${pageSlug}`
+    ] as const;
+    }
+
+
+export const getGetPublicPageQueryOptions = <TData = Awaited<ReturnType<typeof getPublicPage>>, TError = ErrorType<void>>(storeSlug: string,
+    pageSlug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicPage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicPageQueryKey(storeSlug,pageSlug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicPage>>> = ({ signal }) => getPublicPage(storeSlug,pageSlug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: storeSlug !== null && storeSlug !== undefined && pageSlug !== null && pageSlug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicPage>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicPageQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicPage>>>
+export type GetPublicPageQueryError = ErrorType<void>
+
+
+/**
+ * @summary Renderable data for a published public page
+ */
+
+export function useGetPublicPage<TData = Awaited<ReturnType<typeof getPublicPage>>, TError = ErrorType<void>>(
+ storeSlug: string,
+    pageSlug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicPage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicPageQueryOptions(storeSlug,pageSlug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublicStoreAssetUrl = (storeSlug: string,
+    id: number,) => {
+
+
+
+
+  return `/api/public/stores/${storeSlug}/assets/${id}`
+}
+
+/**
+ * @summary Get an asset used by a published store page
+ */
+export const getPublicStoreAsset = async (storeSlug: string,
+    id: number, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetPublicStoreAssetUrl(storeSlug,id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicStoreAssetQueryKey = (storeSlug: string,
+    id: number,) => {
+    return [
+    `/api/public/stores/${storeSlug}/assets/${id}`
+    ] as const;
+    }
+
+
+export const getGetPublicStoreAssetQueryOptions = <TData = Awaited<ReturnType<typeof getPublicStoreAsset>>, TError = ErrorType<void>>(storeSlug: string,
+    id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicStoreAsset>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicStoreAssetQueryKey(storeSlug,id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicStoreAsset>>> = ({ signal }) => getPublicStoreAsset(storeSlug,id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: storeSlug !== null && storeSlug !== undefined && id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicStoreAsset>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicStoreAssetQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicStoreAsset>>>
+export type GetPublicStoreAssetQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get an asset used by a published store page
+ */
+
+export function useGetPublicStoreAsset<TData = Awaited<ReturnType<typeof getPublicStoreAsset>>, TError = ErrorType<void>>(
+ storeSlug: string,
+    id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicStoreAsset>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicStoreAssetQueryOptions(storeSlug,id,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
