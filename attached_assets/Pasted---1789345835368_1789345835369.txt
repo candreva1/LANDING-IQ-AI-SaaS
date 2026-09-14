@@ -1,0 +1,753 @@
+أريد منك تطوير المشروع الحالي الموجود أمامك، وليس إنشاء مشروع جديد من الصفر.
+
+مهم جداً:
+لا تبدأ بكتابة الكود مباشرة.
+أولاً افحص المشروع الحالي بالكامل، وافهم الـarchitecture والـdatabase والـauthentication والـroutes والواجهات الموجودة، ثم قدم لي خطة تقنية كاملة للتطوير. لا تنفذ أي تغيير قبل أن أعتمد الخطة.
+
+==================================================
+أولاً: فكرة المنتج الحقيقية
+==================================================
+
+المشروع عبارة عن SaaS لبناء وإدارة مواقع ومتاجر وصفحات هبوط باستخدام الذكاء الاصطناعي.
+
+المنصة ليست مجرد Landing Page Generator، وليست مجرد Dashboard لإدارة سجلات.
+
+لدينا نظامان رئيسيان:
+
+1. Store Builder
+2. AI Landing Page Builder
+
+بالإضافة إلى:
+- Dashboard للمستخدم
+- Admin Dashboard للمالك
+- نظام Templates
+- نظام Trial
+- نظام تفعيل الحسابات
+- نظام الاشتراكات/الصلاحية
+- نظام Orders
+- Preview وPublishing
+- حماية OpenAI API
+
+==================================================
+ثانياً: نظام إنشاء المتجر
+==================================================
+
+عندما يدخل المستخدم إلى:
+
+"إنشاء متجر"
+
+لا أريد منه إنشاء متجر فارغ أو إدخال اسم ورابط فقط.
+
+يجب أن تظهر له مكتبة قوالب المتاجر المتوفرة على المنصة.
+
+مثال:
+
+اختر قالب متجرك
+
+[ Fashion Store ]
+[ Electronics ]
+[ Restaurant ]
+[ Beauty ]
+[ Services ]
+[ Real Estate ]
+...
+
+كل Template يجب أن يحتوي على:
+
+- صورة Preview
+- اسم القالب
+- وصف مختصر
+- نوع/تصنيف المتجر
+- زر Preview
+- زر Use Template
+
+عندما يختار المستخدم قالباً:
+
+Use Template
+
+يتم إنشاء Store جديد لهذا المستخدم اعتماداً على هذا القالب.
+
+يجب أن يكون القالب منفصلاً عن بيانات المتجر.
+
+أي:
+
+Template
+↓
+Store
+↓
+Store Data
+
+حتى يستطيع نفس القالب إنشاء عدد غير محدود من المتاجر، وكل متجر له بياناته وإعداداته ومنتجاته وصفحاته الخاصة.
+
+==================================================
+ثالثاً: أنا سأقوم ببناء Templates بنفسي
+==================================================
+
+هذه نقطة مهمة جداً.
+
+لا أريد منك بناء 20 قالباً.
+
+أنا سأصمم القوالب بنفسي وأريد أن أرفعها لاحقاً من Admin Dashboard.
+
+لذلك ابنِ "Template System" حقيقياً يسمح لي بإضافة قالب جديد بدون تعديل كود التطبيق في كل مرة.
+
+أريد أن تكون هناك صفحة في Admin Dashboard:
+
+Templates
+↓
+Add New Template
+
+ويكون بإمكاني:
+
+- رفع Template
+- تحديد اسم القالب
+- تحديد التصنيف
+- كتابة وصف
+- رفع صورة Preview
+- تحديد حالة القالب: Draft / Published
+- معاينة القالب
+- نشر القالب
+- إلغاء نشره
+- تعديل بياناته
+- حذفه
+
+بعد نشر القالب يجب أن يظهر تلقائياً في:
+
+User Dashboard
+→ Create Store
+→ Template Library
+
+ولا أريد الحاجة إلى تعديل React code أو database code يدوياً كل مرة أضيف فيها Template جديد.
+
+==================================================
+رابعاً: مواصفات Templates
+==================================================
+
+قبل تنفيذ النظام، حدد لي أفضل صيغة تقنية للقالب.
+
+أنا لا أريد نظاماً يسمح برفع HTML/JS عشوائي وتشغيله بشكل غير آمن.
+
+أريد Template Format واضحاً ومستقراً وقابلاً للتوسع.
+
+يجب أن يحدد النظام:
+
+- ما هي الملفات المسموح بها؟
+- كيف يتم تعريف Sections؟
+- كيف يتم تعريف الصور/assets؟
+- كيف يتم تعريف الألوان؟
+- كيف يتم تعريف Typography؟
+- كيف يتم تعريف Navigation؟
+- كيف يتم ربط Products بصفحة المتجر؟
+- كيف يتم حفظ إعدادات القالب؟
+- كيف يتم إنشاء Preview؟
+- كيف يتم تحويل Template إلى Store حقيقي؟
+
+ويجب أن يكون من الممكن أن أبني القالب باستخدام التقنية التي تقترحها أنت، ثم أعمل Export للقالب وأرفعه من Admin Dashboard.
+
+الأهم:
+أريد منك تحديد التقنية/format المناسبة لبناء القوالب حتى لا أبني عشرات القوالب ثم أكتشف لاحقاً أنها غير متوافقة مع المنصة.
+
+==================================================
+خامساً: Store Dashboard
+==================================================
+
+بعد إنشاء المتجر، يجب أن يكون المتجر قابلاً للدخول وليس مجرد Card في قاعدة البيانات.
+
+مثلاً:
+
+/dashboard/stores/:storeId
+
+ويحتوي على:
+
+- Overview
+- Pages
+- Products
+- Landing Pages
+- Orders
+- Customers
+- Store Settings
+- Theme / Design
+- Preview
+- Publish
+
+يجب أن تكون بطاقة المتجر في Dashboard قابلة للنقر.
+
+ويجب وجود أزرار واضحة:
+
+Open Store
+Preview
+Edit
+Settings
+
+ولا أريد أن يكون المتجر مجرد record لا يمكن فتحه أو معاينته.
+
+==================================================
+سادساً: AI Landing Page Builder
+==================================================
+
+هذه هي الميزة الأساسية للذكاء الاصطناعي.
+
+داخل المتجر يوجد:
+
+Create AI Landing Page
+
+عند الضغط عليها يجب أن يظهر Flow واضح:
+
+Step 1:
+كيف تريد إضافة المنتج؟
+
+[ Product URL ]
+[ Upload Product Image ]
+[ Manual Input ]
+
+==================================================
+Product URL
+==================================================
+
+إذا أدخل المستخدم رابط منتج من موقع خارجي، يجب على Backend محاولة استخراج البيانات المتاحة من الرابط بشكل قانوني وتقني سليم.
+
+مثل:
+
+- Product Name
+- Description
+- Price
+- Currency
+- Images
+- Main Image
+- Product Features
+
+يجب عدم الاعتماد على scraping غير قانوني أو تجاوز حماية المواقع.
+
+إذا تعذر استخراج البيانات من موقع معين، يجب إعطاء المستخدم خيار إدخال البيانات يدوياً أو رفع صورة.
+
+==================================================
+Upload Product Image
+==================================================
+
+إذا رفع المستخدم صورة:
+
+يجب أن يستطيع إدخال:
+
+- Product Name
+- Short Description
+- Price (اختياري)
+
+ثم يتم إرسال المعلومات والصورة إلى Backend/AI.
+
+==================================================
+سابعاً: OpenAI
+==================================================
+
+أريد ربط OpenAI API بطريقة آمنة.
+
+ممنوع وضع OpenAI API Key داخل:
+
+- React
+- Browser
+- Client-side JavaScript
+- VITE_* environment variables
+
+يجب أن يكون مفتاح OpenAI موجوداً فقط في Server/Backend Environment Variables.
+
+مثلاً:
+
+OPENAI_API_KEY
+
+ويجب أن توضح لي بعد التنفيذ:
+
+1. أين أضع المفتاح في Replit؟
+2. كيف يتم استخدامه من Backend؟
+3. كيف يتم منع المستخدم من الوصول إليه؟
+4. كيف يتم منع المستخدم بعد انتهاء Trial من استهلاك OpenAI API؟
+5. كيف يتم التعامل مع أخطاء API؟
+6. كيف يتم التعامل مع Rate Limits؟
+7. كيف يتم تسجيل استخدام AI؟
+
+==================================================
+ثامناً: وظيفة الذكاء الاصطناعي
+==================================================
+
+لا أريد من OpenAI إنشاء HTML عشوائي مباشرة.
+
+أريد أن يعيد AI بيانات منظمة Structured Data / JSON.
+
+مثلاً:
+
+Product Data
++
+AI Generated Content
++
+Page Structure
++
+Theme Configuration
+
+ثم يقوم النظام بتحويل هذه البيانات إلى Landing Page باستخدام مكونات المنصة.
+
+يجب أن يستطيع AI توليد:
+
+- عنوان رئيسي جذاب
+- Subtitle
+- وصف تسويقي
+- Benefits
+- Features
+- Call To Action
+- FAQ
+- Social Proof / Reviews section structure
+- نصوص أزرار الطلب
+- محتوى مناسب للسوق واللغة المحددة
+
+ويجب أن يكون النظام قابلاً لدعم العربية وRTL.
+
+==================================================
+تاسعاً: Landing Page Editor
+==================================================
+
+بعد توليد الصفحة لا يكفي حفظ record في Database.
+
+يجب أن يتم إنشاء صفحة حقيقية قابلة للمعاينة.
+
+مثلاً:
+
+/dashboard/pages/:pageId/editor
+
+ويحتوي المحرر على:
+
+- Sections
+- Hero
+- Product
+- Benefits
+- Features
+- Gallery
+- Testimonials
+- FAQ
+- CTA
+- Footer
+
+ويستطيع المستخدم:
+
+- تعديل النصوص
+- تغيير الصور
+- تغيير الألوان
+- تغيير الخط
+- إضافة Section
+- حذف Section
+- إعادة ترتيب Sections
+- تعديل CTA
+- تعديل Product Information
+- Preview Mobile
+- Preview Desktop
+
+==================================================
+عاشراً: Preview و Publishing
+==================================================
+
+كل Landing Page يجب أن تكون قابلة للمعاينة فعلياً.
+
+مثلاً:
+
+/preview/:pageSlug
+
+وبعد النشر:
+
+/p/:slug
+
+أو نظام URL مناسب تقترحه أنت.
+
+المهم:
+
+لا أريد أن يكون "Publish" مجرد تغيير status في database.
+
+يجب أن يؤدي Publish إلى جعل الصفحة قابلة للزيارة فعلياً من الزوار.
+
+ويجب أن يعمل:
+
+- Desktop
+- Mobile
+- RTL
+- Images
+- Forms
+- CTA
+
+==================================================
+الحادي عشر: نموذج الطلب
+==================================================
+
+Landing Page للمنتج يجب أن تحتوي على Order Form.
+
+مثلاً:
+
+الاسم
+رقم الهاتف
+العنوان
+ملاحظات اختيارية
+
+وعند إنشاء الطلب يجب حفظه فعلياً في Database.
+
+يجب أن يرتبط الطلب بـ:
+
+- Store
+- Landing Page
+- Product
+- Customer
+- Quantity
+- Price
+- Total
+- Order Type
+- Address
+- Payment Method
+- Status
+- Created At
+
+مهم جداً:
+راجع Database schema الحالي وتأكد أن أسماء الأعمدة التي يستخدمها الكود موجودة فعلاً في قاعدة البيانات.
+
+لا أريد تكرار مشاكل schema cache أو إرسال حقول غير موجودة في جدول orders.
+
+==================================================
+الثاني عشر: Admin Dashboard
+==================================================
+
+أريد لوحة تحكم خاصة بي كمالك المنصة.
+
+يجب أن تحتوي على:
+
+Dashboard
+Users
+Stores
+Templates
+Landing Pages
+Orders
+Subscriptions
+Trials
+AI Usage
+Settings
+
+==================================================
+الثالث عشر: User Management
+==================================================
+
+من Admin Dashboard يجب أن أستطيع:
+
+- رؤية المستخدمين
+- رؤية حالة كل حساب
+- رؤية تاريخ التسجيل
+- رؤية المتاجر
+- رؤية عدد الصفحات
+- رؤية حالة الاشتراك
+- رؤية تاريخ انتهاء الصلاحية
+
+وأستطيع:
+
+- Activate Account
+- Deactivate Account
+- Extend Trial
+- Change Expiration Date
+- Suspend User
+
+==================================================
+الرابع عشر: Trial System
+==================================================
+
+أريد نظام تجربة مجاني.
+
+يجب أن يكون لكل مستخدم:
+
+- trial_started_at
+- trial_ends_at
+- account_status
+- subscription_status
+
+مثلاً:
+
+New User
+↓
+Trial 14 Days
+↓
+Trial Active
+↓
+Trial Expired
+↓
+Account Locked
+
+مدة Trial يجب أن تكون قابلة للتغيير من Admin Settings، وليس hard-coded داخل الواجهة.
+
+==================================================
+الخامس عشر: التفعيل اليدوي
+==================================================
+
+في المرحلة الأولى لا أريد نظام دفع آلي معقد.
+
+المستخدم يدفع لي خارج المنصة.
+
+ثم أنا أدخل Admin Dashboard وأقوم بتفعيل حسابه.
+
+مثلاً:
+
+[ Activate 30 Days ]
+[ Activate 3 Months ]
+[ Activate 1 Year ]
+[ Activate Lifetime ]
+
+ويتم حفظ:
+
+subscription_status
+activated_at
+expires_at
+
+بعد التفعيل يستطيع المستخدم استخدام المنصة.
+
+==================================================
+السادس عشر: حماية الصلاحيات
+==================================================
+
+مهم جداً:
+
+لا تعتمد على Frontend فقط لمنع المستخدم المنتهي من استخدام النظام.
+
+مثلاً لا يكفي:
+
+if expired -> hide button
+
+بل يجب أن يتحقق Backend من:
+
+Authentication
++
+Account Status
++
+Trial / Subscription
++
+Permission
+
+قبل السماح بـ:
+
+- Generate AI
+- Create Store
+- Create Landing Page
+- Publish
+- استخدام API
+- أي عملية مدفوعة
+
+حتى لا يستطيع المستخدم تجاوز الواجهة وإرسال API Requests مباشرة.
+
+==================================================
+السابع عشر: AI Usage
+==================================================
+
+أريد تسجيل استخدام الذكاء الاصطناعي.
+
+مثلاً:
+
+user_id
+store_id
+page_id
+operation
+tokens/usage إن أمكن
+created_at
+
+حتى أستطيع لاحقاً معرفة استهلاك كل مستخدم.
+
+ولا أريد أن يستطيع المستخدم المنتهي من Trial استهلاك OpenAI API من حساب المنصة.
+
+==================================================
+الثامن عشر: Authentication و Roles
+==================================================
+
+يجب أن يكون هناك على الأقل:
+
+USER
+ADMIN
+
+وAdmin فقط يستطيع:
+
+- إدارة Templates
+- إدارة Users
+- إدارة Trials
+- تفعيل الحسابات
+- إدارة المنصة
+
+والمستخدم يستطيع إدارة بياناته ومتاجره فقط.
+
+يجب تطبيق authorization على Backend وليس فقط إخفاء صفحات Admin من Frontend.
+
+==================================================
+التاسع عشر: Database
+==================================================
+
+قبل تعديل Database:
+
+افحص الجداول الحالية.
+
+حدد ما يمكن الاحتفاظ به.
+
+حدد ما يحتاج migration.
+
+ثم اقترح Schema واضحاً للعلاقات بين:
+
+users
+stores
+templates
+template_versions
+landing_pages
+page_sections
+products
+orders
+customers
+subscriptions
+ai_usage
+admin_actions
+
+لا تحذف البيانات الحالية بدون سبب.
+
+إذا كان هناك جدول حالي يمكن تطويره بدلاً من حذفه، افعل ذلك.
+
+==================================================
+العشرون: Architecture
+==================================================
+
+أريد Architecture قابلة للتوسع.
+
+لا تبنِ الحل بطريقة تجعل إضافة:
+
+20 Template
+
+ثم 100 Template
+
+ثم 1000 Template
+
+تحتاج إلى تعديل الكود.
+
+ولا تجعل كل Store نسخة مستقلة من الكود.
+
+يجب أن يكون:
+
+Template
++
+Store Configuration
++
+Store Data
++
+Page Data
+
+ثم Rendering Engine يقوم بعرض الموقع.
+
+==================================================
+الحادي والعشرون: ما لا أريده
+==================================================
+
+لا أريد:
+
+- Dashboard شكلية فقط
+- CRUD بدون وظيفة حقيقية
+- Landing Page مجرد record في database
+- Store لا يمكن فتحه
+- Template لا يمكن معاينته
+- OpenAI API Key في Frontend
+- Hard-coded Templates داخل React
+- Hard-coded Trial period
+- صلاحيات تعتمد على Frontend فقط
+- HTML/JS templates عشوائية وغير آمنة
+- بناء الـ20 Template بدلاً مني
+
+==================================================
+الثاني والعشرون: المطلوب منك الآن
+==================================================
+
+لا تكتب الكود بعد.
+
+أريد منك أولاً أن تقوم بفحص المشروع الحالي بالكامل، ثم تقدم لي تقريراً وخطة تنفيذ تحتوي على:
+
+1. Current Architecture
+2. Current Database
+3. Current Routes
+4. Current Authentication
+5. Current Store System
+6. Current Landing Page System
+7. What can be reused
+8. What must be changed
+9. Proposed Architecture
+10. Proposed Database Schema
+11. Template System Architecture
+12. Exact Template Format that I should use
+13. How I will create my own Templates
+14. How I will export them
+15. How I will upload them from Admin
+16. How Preview works
+17. How Template becomes a Store
+18. AI Architecture
+19. OpenAI Backend Architecture
+20. Landing Page Editor Architecture
+21. Publishing Architecture
+22. Orders Architecture
+23. Trial Architecture
+24. Subscription Architecture
+25. Admin Architecture
+26. Security Model
+27. Migration Plan
+28. Deployment Plan for Replit
+29. Environment Variables required
+30. Testing Plan
+
+==================================================
+الهدف النهائي
+==================================================
+
+أريد أن تصبح المنصة بهذا الشكل:
+
+USER
+↓
+Dashboard
+↓
+Create Store
+↓
+Choose Template
+↓
+Store Created
+↓
+Create AI Landing Page
+↓
+Product URL OR Product Image
+↓
+AI analyzes/generates content
+↓
+Landing Page Generated
+↓
+Edit
+↓
+Preview
+↓
+Publish
+↓
+Public URL
+↓
+Customers
+↓
+Orders
+
+وفي نفس الوقت:
+
+ADMIN
+↓
+Manage Users
+↓
+Manage Templates
+↓
+Upload My Own Templates
+↓
+Publish Templates
+↓
+Manage Trials
+↓
+Activate Paid Accounts
+↓
+Manage Stores
+↓
+Manage Pages
+↓
+Monitor AI Usage
+
+هذه هي الرؤية النهائية للمشروع.
+
+مرة أخرى:
+لا تبدأ البرمجة الآن.
+
+أولاً افحص المشروع الموجود، ثم قدم لي Architecture وخطة تقنية مفصلة، وخاصة نظام Templates وطريقة بنائها ورفعها، حتى أوافق عليها قبل أن تبدأ التنفيذ.
