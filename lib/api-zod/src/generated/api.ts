@@ -189,6 +189,113 @@ export const DeleteLandingPageResponse = zod.void()
 
 
 /**
+ * @summary List published template versions available to merchants
+ */
+export const ListAvailableTemplatesResponseItem = zod.object({
+  "templateId": zod.number().int(),
+  "versionId": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "category": zod.string(),
+  "description": zod.string().nullable(),
+  "version": zod.number().int(),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "assets": zod.array(zod.object({
+  "id": zod.number().int(),
+  "path": zod.string(),
+  "fileName": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.number().int(),
+  "assetType": zod.enum(['preview', 'asset']),
+  "url": zod.string()
+}))
+})
+export const ListAvailableTemplatesResponse = zod.array(ListAvailableTemplatesResponseItem)
+
+
+/**
+ * @summary Get a published template asset
+ */
+
+
+
+export const GetTemplateAssetParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetTemplateAssetResponse = zod.unknown()
+
+
+/**
+ * @summary Create a store from a published template version
+ */
+export const createStoreFromTemplateBodyNameMax = 150;
+
+export const createStoreFromTemplateBodySlugMax = 100;
+
+
+export const createStoreFromTemplateBodySlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+
+
+
+export const CreateStoreFromTemplateBody = zod.object({
+  "name": zod.string().min(1).max(createStoreFromTemplateBodyNameMax),
+  "slug": zod.string().max(createStoreFromTemplateBodySlugMax).regex(createStoreFromTemplateBodySlugRegExp),
+  "templateVersionId": zod.number().int().min(1)
+})
+
+export const createStoreFromTemplateResponseTwoThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const createStoreFromTemplateResponseTwoThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const createStoreFromTemplateResponseTwoThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const createStoreFromTemplateResponseTwoThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+
+
+export const CreateStoreFromTemplateResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.enum(['draft', 'published', 'paused']),
+  "templateVersionId": zod.number().int().nullable(),
+  "templateName": zod.string().nullable(),
+  "productsCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "templateVersionId": zod.number().int().nullable(),
+  "templateName": zod.string().nullable(),
+  "templateVersion": zod.number().int().nullable(),
+  "templateManifest": zod.record(zod.string(), zod.unknown()).nullable(),
+  "theme": zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(createStoreFromTemplateResponseTwoThemeColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(createStoreFromTemplateResponseTwoThemeColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(createStoreFromTemplateResponseTwoThemeColorsBackgroundRegExp).optional(),
+  "text": zod.string().regex(createStoreFromTemplateResponseTwoThemeColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+}),
+  "pages": zod.array(zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+}))
+
+
+/**
  * @summary List the current merchant stores
  */
 export const ListStoresResponseItem = zod.object({
@@ -196,6 +303,8 @@ export const ListStoresResponseItem = zod.object({
   "name": zod.string(),
   "slug": zod.string(),
   "status": zod.enum(['draft', 'published', 'paused']),
+  "templateVersionId": zod.number().int().nullish(),
+  "templateName": zod.string().nullish(),
   "productsCount": zod.number().int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -221,10 +330,73 @@ export const CreateStoreResponse = zod.object({
   "name": zod.string(),
   "slug": zod.string(),
   "status": zod.enum(['draft', 'published', 'paused']),
+  "templateVersionId": zod.number().int().nullish(),
+  "templateName": zod.string().nullish(),
   "productsCount": zod.number().int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
+
+
+/**
+ * @summary Get a merchant store with its builder data
+ */
+
+
+
+export const GetStoreParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const getStoreResponseTwoThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStoreResponseTwoThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStoreResponseTwoThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStoreResponseTwoThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+
+
+export const GetStoreResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.enum(['draft', 'published', 'paused']),
+  "templateVersionId": zod.number().int().nullable(),
+  "templateName": zod.string().nullable(),
+  "productsCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "templateVersionId": zod.number().int().nullable(),
+  "templateName": zod.string().nullable(),
+  "templateVersion": zod.number().int().nullable(),
+  "templateManifest": zod.record(zod.string(), zod.unknown()).nullable(),
+  "theme": zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(getStoreResponseTwoThemeColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(getStoreResponseTwoThemeColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(getStoreResponseTwoThemeColorsBackgroundRegExp).optional(),
+  "text": zod.string().regex(getStoreResponseTwoThemeColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+}),
+  "pages": zod.array(zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+}))
 
 
 /**
@@ -239,12 +411,18 @@ export const UpdateStoreParams = zod.object({
 
 
 
+export const updateStoreBodyMetadataTitleMax = 200;
+
+export const updateStoreBodyMetadataDescriptionMax = 500;
+
 
 
 export const UpdateStoreBody = zod.object({
   "name": zod.string().min(1).optional(),
   "slug": zod.string().min(1).optional(),
-  "status": zod.enum(['draft', 'published', 'paused']).optional()
+  "status": zod.enum(['draft', 'published', 'paused']).optional(),
+  "metadataTitle": zod.string().max(updateStoreBodyMetadataTitleMax).nullish(),
+  "metadataDescription": zod.string().max(updateStoreBodyMetadataDescriptionMax).nullish()
 })
 
 export const UpdateStoreResponse = zod.object({
@@ -252,6 +430,8 @@ export const UpdateStoreResponse = zod.object({
   "name": zod.string(),
   "slug": zod.string(),
   "status": zod.enum(['draft', 'published', 'paused']),
+  "templateVersionId": zod.number().int().nullish(),
+  "templateName": zod.string().nullish(),
   "productsCount": zod.number().int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -269,6 +449,315 @@ export const DeleteStoreParams = zod.object({
 })
 
 export const DeleteStoreResponse = zod.void()
+
+
+/**
+ * @summary List pages for a store
+ */
+
+
+
+export const ListStorePagesParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const ListStorePagesResponseItem = zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListStorePagesResponse = zod.array(ListStorePagesResponseItem)
+
+
+/**
+ * @summary Create a basic store page
+ */
+
+
+
+export const CreateStorePageParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const createStorePageBodyTitleMax = 150;
+
+export const createStorePageBodySlugMax = 100;
+
+
+export const createStorePageBodySlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+
+
+export const CreateStorePageBody = zod.object({
+  "title": zod.string().min(1).max(createStorePageBodyTitleMax),
+  "slug": zod.string().max(createStorePageBodySlugMax).regex(createStorePageBodySlugRegExp),
+  "pageType": zod.enum(['page']).optional()
+})
+
+export const CreateStorePageResponse = zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update a store page
+ */
+
+
+
+export const UpdateStorePageParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateStorePageBodyTitleMax = 150;
+
+export const updateStorePageBodySlugMax = 100;
+
+
+export const updateStorePageBodySlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const updateStorePageBodyPositionMin = 0;
+
+
+
+export const UpdateStorePageBody = zod.object({
+  "title": zod.string().min(1).max(updateStorePageBodyTitleMax).optional(),
+  "slug": zod.string().max(updateStorePageBodySlugMax).regex(updateStorePageBodySlugRegExp).optional(),
+  "position": zod.number().int().min(updateStorePageBodyPositionMin).optional(),
+  "status": zod.enum(['draft', 'published', 'archived']).optional()
+})
+
+export const UpdateStorePageResponse = zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a non-home store page
+ */
+
+
+
+export const DeleteStorePageParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const DeleteStorePageResponse = zod.void()
+
+
+/**
+ * @summary Get store theme overrides
+ */
+
+
+
+export const GetStoreThemeParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const getStoreThemeResponseColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStoreThemeResponseColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStoreThemeResponseColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStoreThemeResponseColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+
+
+export const GetStoreThemeResponse = zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(getStoreThemeResponseColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(getStoreThemeResponseColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(getStoreThemeResponseColorsBackgroundRegExp).optional(),
+  "text": zod.string().regex(getStoreThemeResponseColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+})
+
+
+/**
+ * @summary Update safe store theme overrides
+ */
+
+
+
+export const UpdateStoreThemeParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateStoreThemeBodyColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const updateStoreThemeBodyColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const updateStoreThemeBodyColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const updateStoreThemeBodyColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+
+
+export const UpdateStoreThemeBody = zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(updateStoreThemeBodyColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(updateStoreThemeBodyColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(updateStoreThemeBodyColorsBackgroundRegExp).optional(),
+  "text": zod.string().regex(updateStoreThemeBodyColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+})
+
+export const updateStoreThemeResponseColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const updateStoreThemeResponseColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const updateStoreThemeResponseColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const updateStoreThemeResponseColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+
+
+export const UpdateStoreThemeResponse = zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(updateStoreThemeResponseColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(updateStoreThemeResponseColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(updateStoreThemeResponseColorsBackgroundRegExp).optional(),
+  "text": zod.string().regex(updateStoreThemeResponseColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+})
+
+
+/**
+ * @summary Get renderable store preview data
+ */
+
+
+
+export const GetStorePreviewParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const getStorePreviewResponseStoreTwoThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseStoreTwoThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseStoreTwoThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseStoreTwoThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getStorePreviewResponseThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+
+
+export const GetStorePreviewResponse = zod.object({
+  "store": zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.enum(['draft', 'published', 'paused']),
+  "templateVersionId": zod.number().int().nullable(),
+  "templateName": zod.string().nullable(),
+  "productsCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "templateVersionId": zod.number().int().nullable(),
+  "templateName": zod.string().nullable(),
+  "templateVersion": zod.number().int().nullable(),
+  "templateManifest": zod.record(zod.string(), zod.unknown()).nullable(),
+  "theme": zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(getStorePreviewResponseStoreTwoThemeColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(getStorePreviewResponseStoreTwoThemeColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(getStorePreviewResponseStoreTwoThemeColorsBackgroundRegExp).optional(),
+  "text": zod.string().regex(getStorePreviewResponseStoreTwoThemeColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+}),
+  "pages": zod.array(zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "assets": zod.array(zod.object({
+  "id": zod.number().int(),
+  "path": zod.string(),
+  "fileName": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.number().int(),
+  "assetType": zod.enum(['preview', 'asset']),
+  "url": zod.string()
+})),
+  "pages": zod.array(zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "theme": zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(getStorePreviewResponseThemeColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(getStorePreviewResponseThemeColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(getStorePreviewResponseThemeColorsBackgroundRegExp).optional(),
+  "text": zod.string().regex(getStorePreviewResponseThemeColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+})
+})
 
 
 /**

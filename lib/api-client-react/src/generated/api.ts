@@ -24,6 +24,7 @@ import type {
   AdminTemplate,
   AdminTemplateDetail,
   AdminTemplateVersion,
+  AvailableTemplate,
   Customer,
   DashboardSummary,
   Domain,
@@ -41,7 +42,14 @@ import type {
   ProductInput,
   ProductUpdate,
   Store,
+  StoreDetail,
+  StoreFromTemplateInput,
   StoreInput,
+  StorePage,
+  StorePageInput,
+  StorePageUpdate,
+  StorePreview,
+  StoreTheme,
   StoreUpdate,
   TemplateBundleInput,
   TemplateMetadataUpdate,
@@ -749,6 +757,231 @@ export const useDeleteLandingPage = <TError = ErrorType<unknown>,
       return useMutation(getDeleteLandingPageMutationOptions(options));
     }
 
+export const getListAvailableTemplatesUrl = () => {
+
+
+
+
+  return `/api/templates/available`
+}
+
+/**
+ * @summary List published template versions available to merchants
+ */
+export const listAvailableTemplates = async ( options?: Parameters<typeof customFetch>[1]): Promise<AvailableTemplate[]> => {
+
+  return customFetch<AvailableTemplate[]>(getListAvailableTemplatesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAvailableTemplatesQueryKey = () => {
+    return [
+    `/api/templates/available`
+    ] as const;
+    }
+
+
+export const getListAvailableTemplatesQueryOptions = <TData = Awaited<ReturnType<typeof listAvailableTemplates>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAvailableTemplates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAvailableTemplatesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAvailableTemplates>>> = ({ signal }) => listAvailableTemplates({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAvailableTemplates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAvailableTemplatesQueryResult = NonNullable<Awaited<ReturnType<typeof listAvailableTemplates>>>
+export type ListAvailableTemplatesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List published template versions available to merchants
+ */
+
+export function useListAvailableTemplates<TData = Awaited<ReturnType<typeof listAvailableTemplates>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAvailableTemplates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAvailableTemplatesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetTemplateAssetUrl = (id: number,) => {
+
+
+
+
+  return `/api/template-assets/${id}`
+}
+
+/**
+ * @summary Get a published template asset
+ */
+export const getTemplateAsset = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetTemplateAssetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTemplateAssetQueryKey = (id: number,) => {
+    return [
+    `/api/template-assets/${id}`
+    ] as const;
+    }
+
+
+export const getGetTemplateAssetQueryOptions = <TData = Awaited<ReturnType<typeof getTemplateAsset>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTemplateAsset>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTemplateAssetQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTemplateAsset>>> = ({ signal }) => getTemplateAsset(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTemplateAsset>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetTemplateAssetQueryResult = NonNullable<Awaited<ReturnType<typeof getTemplateAsset>>>
+export type GetTemplateAssetQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get a published template asset
+ */
+
+export function useGetTemplateAsset<TData = Awaited<ReturnType<typeof getTemplateAsset>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTemplateAsset>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetTemplateAssetQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateStoreFromTemplateUrl = () => {
+
+
+
+
+  return `/api/stores/from-template`
+}
+
+/**
+ * @summary Create a store from a published template version
+ */
+export const createStoreFromTemplate = async (storeFromTemplateInput: StoreFromTemplateInput, options?: Parameters<typeof customFetch>[1]): Promise<StoreDetail> => {
+
+  return customFetch<StoreDetail>(getCreateStoreFromTemplateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(storeFromTemplateInput)
+  }
+);}
+
+
+
+
+
+export const getCreateStoreFromTemplateMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStoreFromTemplate>>, TError,{data: BodyType<StoreFromTemplateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createStoreFromTemplate>>, TError,{data: BodyType<StoreFromTemplateInput>}, TContext> => {
+
+const mutationKey = ['createStoreFromTemplate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createStoreFromTemplate>>, {data: BodyType<StoreFromTemplateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createStoreFromTemplate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateStoreFromTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof createStoreFromTemplate>>>
+    export type CreateStoreFromTemplateMutationBody = BodyType<StoreFromTemplateInput>
+    export type CreateStoreFromTemplateMutationError = ErrorType<void>
+
+    /**
+ * @summary Create a store from a published template version
+ */
+export const useCreateStoreFromTemplate = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStoreFromTemplate>>, TError,{data: BodyType<StoreFromTemplateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createStoreFromTemplate>>,
+        TError,
+        {data: BodyType<StoreFromTemplateInput>},
+        TContext
+      > => {
+      return useMutation(getCreateStoreFromTemplateMutationOptions(options));
+    }
+
 export const getListStoresUrl = () => {
 
 
@@ -897,6 +1130,83 @@ export const useCreateStore = <TError = ErrorType<unknown>,
       return useMutation(getCreateStoreMutationOptions(options));
     }
 
+export const getGetStoreUrl = (id: number,) => {
+
+
+
+
+  return `/api/stores/${id}`
+}
+
+/**
+ * @summary Get a merchant store with its builder data
+ */
+export const getStore = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<StoreDetail> => {
+
+  return customFetch<StoreDetail>(getGetStoreUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetStoreQueryKey = (id: number,) => {
+    return [
+    `/api/stores/${id}`
+    ] as const;
+    }
+
+
+export const getGetStoreQueryOptions = <TData = Awaited<ReturnType<typeof getStore>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStore>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetStoreQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStore>>> = ({ signal }) => getStore(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStore>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetStoreQueryResult = NonNullable<Awaited<ReturnType<typeof getStore>>>
+export type GetStoreQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get a merchant store with its builder data
+ */
+
+export function useGetStore<TData = Awaited<ReturnType<typeof getStore>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStore>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetStoreQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getUpdateStoreUrl = (id: number,) => {
 
 
@@ -1039,6 +1349,524 @@ export const useDeleteStore = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getDeleteStoreMutationOptions(options));
     }
+
+export const getListStorePagesUrl = (id: number,) => {
+
+
+
+
+  return `/api/stores/${id}/pages`
+}
+
+/**
+ * @summary List pages for a store
+ */
+export const listStorePages = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<StorePage[]> => {
+
+  return customFetch<StorePage[]>(getListStorePagesUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListStorePagesQueryKey = (id: number,) => {
+    return [
+    `/api/stores/${id}/pages`
+    ] as const;
+    }
+
+
+export const getListStorePagesQueryOptions = <TData = Awaited<ReturnType<typeof listStorePages>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listStorePages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListStorePagesQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listStorePages>>> = ({ signal }) => listStorePages(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listStorePages>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListStorePagesQueryResult = NonNullable<Awaited<ReturnType<typeof listStorePages>>>
+export type ListStorePagesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List pages for a store
+ */
+
+export function useListStorePages<TData = Awaited<ReturnType<typeof listStorePages>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listStorePages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListStorePagesQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateStorePageUrl = (id: number,) => {
+
+
+
+
+  return `/api/stores/${id}/pages`
+}
+
+/**
+ * @summary Create a basic store page
+ */
+export const createStorePage = async (id: number,
+    storePageInput: StorePageInput, options?: Parameters<typeof customFetch>[1]): Promise<StorePage> => {
+
+  return customFetch<StorePage>(getCreateStorePageUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(storePageInput)
+  }
+);}
+
+
+
+
+
+export const getCreateStorePageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStorePage>>, TError,{id: number;data: BodyType<StorePageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createStorePage>>, TError,{id: number;data: BodyType<StorePageInput>}, TContext> => {
+
+const mutationKey = ['createStorePage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createStorePage>>, {id: number;data: BodyType<StorePageInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createStorePage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateStorePageMutationResult = NonNullable<Awaited<ReturnType<typeof createStorePage>>>
+    export type CreateStorePageMutationBody = BodyType<StorePageInput>
+    export type CreateStorePageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create a basic store page
+ */
+export const useCreateStorePage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStorePage>>, TError,{id: number;data: BodyType<StorePageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createStorePage>>,
+        TError,
+        {id: number;data: BodyType<StorePageInput>},
+        TContext
+      > => {
+      return useMutation(getCreateStorePageMutationOptions(options));
+    }
+
+export const getUpdateStorePageUrl = (id: number,) => {
+
+
+
+
+  return `/api/store-pages/${id}`
+}
+
+/**
+ * @summary Update a store page
+ */
+export const updateStorePage = async (id: number,
+    storePageUpdate: StorePageUpdate, options?: Parameters<typeof customFetch>[1]): Promise<StorePage> => {
+
+  return customFetch<StorePage>(getUpdateStorePageUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(storePageUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateStorePageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStorePage>>, TError,{id: number;data: BodyType<StorePageUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateStorePage>>, TError,{id: number;data: BodyType<StorePageUpdate>}, TContext> => {
+
+const mutationKey = ['updateStorePage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateStorePage>>, {id: number;data: BodyType<StorePageUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateStorePage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateStorePageMutationResult = NonNullable<Awaited<ReturnType<typeof updateStorePage>>>
+    export type UpdateStorePageMutationBody = BodyType<StorePageUpdate>
+    export type UpdateStorePageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update a store page
+ */
+export const useUpdateStorePage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStorePage>>, TError,{id: number;data: BodyType<StorePageUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateStorePage>>,
+        TError,
+        {id: number;data: BodyType<StorePageUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateStorePageMutationOptions(options));
+    }
+
+export const getDeleteStorePageUrl = (id: number,) => {
+
+
+
+
+  return `/api/store-pages/${id}`
+}
+
+/**
+ * @summary Delete a non-home store page
+ */
+export const deleteStorePage = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteStorePageUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteStorePageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteStorePage>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteStorePage>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteStorePage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteStorePage>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteStorePage(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteStorePageMutationResult = NonNullable<Awaited<ReturnType<typeof deleteStorePage>>>
+
+    export type DeleteStorePageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a non-home store page
+ */
+export const useDeleteStorePage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteStorePage>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteStorePage>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteStorePageMutationOptions(options));
+    }
+
+export const getGetStoreThemeUrl = (id: number,) => {
+
+
+
+
+  return `/api/stores/${id}/theme`
+}
+
+/**
+ * @summary Get store theme overrides
+ */
+export const getStoreTheme = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<StoreTheme> => {
+
+  return customFetch<StoreTheme>(getGetStoreThemeUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetStoreThemeQueryKey = (id: number,) => {
+    return [
+    `/api/stores/${id}/theme`
+    ] as const;
+    }
+
+
+export const getGetStoreThemeQueryOptions = <TData = Awaited<ReturnType<typeof getStoreTheme>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStoreTheme>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetStoreThemeQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStoreTheme>>> = ({ signal }) => getStoreTheme(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStoreTheme>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetStoreThemeQueryResult = NonNullable<Awaited<ReturnType<typeof getStoreTheme>>>
+export type GetStoreThemeQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get store theme overrides
+ */
+
+export function useGetStoreTheme<TData = Awaited<ReturnType<typeof getStoreTheme>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStoreTheme>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetStoreThemeQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateStoreThemeUrl = (id: number,) => {
+
+
+
+
+  return `/api/stores/${id}/theme`
+}
+
+/**
+ * @summary Update safe store theme overrides
+ */
+export const updateStoreTheme = async (id: number,
+    storeTheme: StoreTheme, options?: Parameters<typeof customFetch>[1]): Promise<StoreTheme> => {
+
+  return customFetch<StoreTheme>(getUpdateStoreThemeUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(storeTheme)
+  }
+);}
+
+
+
+
+
+export const getUpdateStoreThemeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStoreTheme>>, TError,{id: number;data: BodyType<StoreTheme>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateStoreTheme>>, TError,{id: number;data: BodyType<StoreTheme>}, TContext> => {
+
+const mutationKey = ['updateStoreTheme'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateStoreTheme>>, {id: number;data: BodyType<StoreTheme>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateStoreTheme(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateStoreThemeMutationResult = NonNullable<Awaited<ReturnType<typeof updateStoreTheme>>>
+    export type UpdateStoreThemeMutationBody = BodyType<StoreTheme>
+    export type UpdateStoreThemeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update safe store theme overrides
+ */
+export const useUpdateStoreTheme = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStoreTheme>>, TError,{id: number;data: BodyType<StoreTheme>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateStoreTheme>>,
+        TError,
+        {id: number;data: BodyType<StoreTheme>},
+        TContext
+      > => {
+      return useMutation(getUpdateStoreThemeMutationOptions(options));
+    }
+
+export const getGetStorePreviewUrl = (id: number,) => {
+
+
+
+
+  return `/api/stores/${id}/preview`
+}
+
+/**
+ * @summary Get renderable store preview data
+ */
+export const getStorePreview = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<StorePreview> => {
+
+  return customFetch<StorePreview>(getGetStorePreviewUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetStorePreviewQueryKey = (id: number,) => {
+    return [
+    `/api/stores/${id}/preview`
+    ] as const;
+    }
+
+
+export const getGetStorePreviewQueryOptions = <TData = Awaited<ReturnType<typeof getStorePreview>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStorePreview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetStorePreviewQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStorePreview>>> = ({ signal }) => getStorePreview(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStorePreview>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetStorePreviewQueryResult = NonNullable<Awaited<ReturnType<typeof getStorePreview>>>
+export type GetStorePreviewQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get renderable store preview data
+ */
+
+export function useGetStorePreview<TData = Awaited<ReturnType<typeof getStorePreview>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStorePreview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetStorePreviewQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListProductsUrl = () => {
 

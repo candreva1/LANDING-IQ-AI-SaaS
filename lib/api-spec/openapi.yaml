@@ -163,6 +163,53 @@ paths:
       responses:
         "204":
           description: Deleted
+  /templates/available:
+    get:
+      operationId: listAvailableTemplates
+      tags: [stores]
+      summary: List published template versions available to merchants
+      responses:
+        "200":
+          description: Published templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AvailableTemplate"
+  /template-assets/{id}:
+    get:
+      operationId: getTemplateAsset
+      tags: [stores]
+      summary: Get a published template asset
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Template asset bytes
+          content:
+            "*/*":
+              schema: { type: string, format: binary }
+  /stores/from-template:
+    post:
+      operationId: createStoreFromTemplate
+      tags: [stores]
+      summary: Create a store from a published template version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoreFromTemplateInput"
+      responses:
+        "201":
+          description: Created store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoreDetail"
+        "409":
+          description: Store slug already exists
   /stores:
     get:
       operationId: listStores
@@ -195,6 +242,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/Store"
   /stores/{id}:
+    get:
+      operationId: getStore
+      tags: [stores]
+      summary: Get a merchant store with its builder data
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Store detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoreDetail"
     patch:
       operationId: updateStore
       tags: [stores]
@@ -223,6 +283,117 @@ paths:
       responses:
         "204":
           description: Deleted
+  /stores/{id}/pages:
+    get:
+      operationId: listStorePages
+      tags: [stores]
+      summary: List pages for a store
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Store pages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StorePage"
+    post:
+      operationId: createStorePage
+      tags: [stores]
+      summary: Create a basic store page
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StorePageInput"
+      responses:
+        "201":
+          description: Created page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorePage"
+  /store-pages/{id}:
+    patch:
+      operationId: updateStorePage
+      tags: [stores]
+      summary: Update a store page
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StorePageUpdate"
+      responses:
+        "200":
+          description: Updated page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorePage"
+    delete:
+      operationId: deleteStorePage
+      tags: [stores]
+      summary: Delete a non-home store page
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Deleted
+  /stores/{id}/theme:
+    get:
+      operationId: getStoreTheme
+      tags: [stores]
+      summary: Get store theme overrides
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Store theme
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoreTheme"
+    put:
+      operationId: updateStoreTheme
+      tags: [stores]
+      summary: Update safe store theme overrides
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoreTheme"
+      responses:
+        "200":
+          description: Updated store theme
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoreTheme"
+  /stores/{id}/preview:
+    get:
+      operationId: getStorePreview
+      tags: [stores]
+      summary: Get renderable store preview data
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Store preview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorePreview"
   /products:
     get:
       operationId: listProducts
@@ -736,6 +907,8 @@ components:
         name: { type: string }
         slug: { type: string }
         status: { type: string, enum: [draft, published, paused] }
+        templateVersionId: { type: ["integer", "null"] }
+        templateName: { type: ["string", "null"] }
         productsCount: { type: integer }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
@@ -753,6 +926,109 @@ components:
         name: { type: string, minLength: 1 }
         slug: { type: string, minLength: 1 }
         status: { type: string, enum: [draft, published, paused] }
+        metadataTitle: { type: ["string", "null"], maxLength: 200 }
+        metadataDescription: { type: ["string", "null"], maxLength: 500 }
+    StoreFromTemplateInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 150 }
+        slug: { type: string, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$", maxLength: 100 }
+        templateVersionId: { type: integer, minimum: 1 }
+      required: [name, slug, templateVersionId]
+    AvailableTemplate:
+      type: object
+      properties:
+        templateId: { type: integer }
+        versionId: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        category: { type: string }
+        description: { type: ["string", "null"] }
+        version: { type: integer }
+        manifest: { type: object, additionalProperties: true }
+        assets:
+          type: array
+          items: { $ref: "#/components/schemas/TemplateAsset" }
+      required: [templateId, versionId, name, slug, category, description, version, manifest, assets]
+    StorePage:
+      type: object
+      properties:
+        id: { type: integer }
+        storeId: { type: integer }
+        title: { type: string }
+        slug: { type: string }
+        pageType: { type: string, enum: [home, page] }
+        position: { type: integer }
+        status: { type: string, enum: [draft, published, archived] }
+        isHome: { type: boolean }
+        config: { type: object, additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, storeId, title, slug, pageType, position, status, isHome, config, createdAt, updatedAt]
+    StorePageInput:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 150 }
+        slug: { type: string, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$", maxLength: 100 }
+        pageType: { type: string, enum: [page] }
+      required: [title, slug]
+    StorePageUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 150 }
+        slug: { type: string, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$", maxLength: 100 }
+        position: { type: integer, minimum: 0 }
+        status: { type: string, enum: [draft, published, archived] }
+    StoreTheme:
+      type: object
+      properties:
+        colors:
+          type: object
+          properties:
+            primary: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+            secondary: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+            background: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+            text: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+          additionalProperties: false
+        typography:
+          type: object
+          properties:
+            heading: { type: string, enum: [Tajawal, Cairo, Arial, sans-serif] }
+            body: { type: string, enum: [Tajawal, Cairo, Arial, sans-serif] }
+          additionalProperties: false
+        radius: { type: string, enum: [none, small, medium, large] }
+        spacing: { type: string, enum: [compact, comfortable, spacious] }
+      additionalProperties: false
+    StoreDetail:
+      allOf:
+        - { $ref: "#/components/schemas/Store" }
+        - type: object
+          properties:
+            templateVersionId: { type: ["integer", "null"] }
+            templateName: { type: ["string", "null"] }
+            templateVersion: { type: ["integer", "null"] }
+            templateManifest: { type: ["object", "null"], additionalProperties: true }
+            theme:
+              $ref: "#/components/schemas/StoreTheme"
+            pages:
+              type: array
+              items: { $ref: "#/components/schemas/StorePage" }
+          required: [templateVersionId, templateName, templateVersion, templateManifest, theme, pages]
+    StorePreview:
+      type: object
+      properties:
+        store:
+          $ref: "#/components/schemas/StoreDetail"
+        manifest: { type: object, additionalProperties: true }
+        assets:
+          type: array
+          items: { $ref: "#/components/schemas/TemplateAsset" }
+        pages:
+          type: array
+          items: { $ref: "#/components/schemas/StorePage" }
+        theme:
+          $ref: "#/components/schemas/StoreTheme"
+      required: [store, manifest, assets, pages, theme]
     Product:
       type: object
       properties:

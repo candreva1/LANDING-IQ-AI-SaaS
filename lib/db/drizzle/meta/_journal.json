@@ -15,6 +15,13 @@
       "when": 1789411200000,
       "tag": "0001_template_version_immutability",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789385205573,
+      "tag": "0002_mute_energizer",
+      "breakpoints": true
     }
   ]
 }

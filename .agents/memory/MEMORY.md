@@ -1,1 +1,2 @@
 - [Template system verification](template-system-verification.md) — source-exported workspace packages need relinking/restart; native TS tests need explicit import compatibility.
+- [Store version snapshots](store-version-snapshots.md) — existing stores keep an immutable manifest and owned asset access after a template version is unpublished.

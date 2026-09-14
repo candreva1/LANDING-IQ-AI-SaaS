@@ -20,6 +20,7 @@
 export * from "./users";
 export * from "./landing-pages";
 export * from "./stores";
+export * from "./store-pages";
 export * from "./products";
 export * from "./customers";
 export * from "./orders";

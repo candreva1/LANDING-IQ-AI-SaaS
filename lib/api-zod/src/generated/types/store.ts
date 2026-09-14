@@ -12,6 +12,10 @@ export interface Store {
   name: string;
   slug: string;
   status: StoreStatus;
+  /** @nullable */
+  templateVersionId?: number | null;
+  /** @nullable */
+  templateName?: string | null;
   productsCount: number;
   createdAt: Date;
   updatedAt: Date;

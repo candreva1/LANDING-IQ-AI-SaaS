@@ -16,7 +16,8 @@ import {
   type AdminTemplate,
   type AdminTemplateDetail,
   type AdminTemplateVersion,
-  type TemplateAsset
+   type TemplateAsset,
+   type StoreTheme
 } from '@workspace/api-client-react';
 import { useState, useMemo, type FormEvent, type CSSProperties } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -642,7 +643,7 @@ function PreviewModal({ templateId, versionId, onClose }: { templateId: number, 
 
 // ----- TEMPLATE RENDERER -----
 
-export function TemplateRenderer({ manifest, assets }: { manifest: unknown, assets: TemplateAsset[] }) {
+export function TemplateRenderer({ manifest, assets, themeOverrides }: { manifest: unknown, assets: TemplateAsset[], themeOverrides?: StoreTheme }) {
   const parsed = templateManifestSchema.safeParse(manifest);
   if (!parsed.success) return <div className="p-8 text-center text-gray-500">بيانات القالب غير صالحة للمعاينة.</div>;
   const validatedManifest = parsed.data;
@@ -657,12 +658,22 @@ export function TemplateRenderer({ manifest, assets }: { manifest: unknown, asse
     return url;
   };
 
-  const theme = validatedManifest.theme;
+  const theme = {
+    ...validatedManifest.theme,
+    colors: { ...validatedManifest.theme.colors, ...themeOverrides?.colors },
+    typography: { ...validatedManifest.theme.typography, ...themeOverrides?.typography },
+  };
+  const radius = themeOverrides?.radius ?? validatedManifest.theme.radius;
+  const spacing = themeOverrides?.spacing ?? 'comfortable';
   const rootStyle = {
     '--t-primary': theme.colors?.primary || '#3b82f6',
     '--t-secondary': theme.colors?.secondary || '#1e40af',
     '--t-background': theme.colors?.background || '#ffffff',
     '--t-text': theme.colors?.text || '#111827',
+    '--t-heading-font': theme.typography.heading,
+    '--t-section-space': spacing === 'compact' ? '56px' : spacing === 'spacious' ? '104px' : '80px',
+    '--t-card-radius': radius === 'none' ? '0px' : radius === 'small' ? '6px' : radius === 'large' ? '20px' : '12px',
+    '--t-control-radius': radius === 'none' ? '0px' : radius === 'small' ? '4px' : radius === 'large' ? '12px' : '8px',
     'fontFamily': theme.typography.body
   } as CSSProperties;
 

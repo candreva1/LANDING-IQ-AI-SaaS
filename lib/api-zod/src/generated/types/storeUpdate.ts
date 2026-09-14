@@ -13,4 +13,14 @@ export interface StoreUpdate {
   /** @minLength 1 */
   slug?: string;
   status?: StoreUpdateStatus;
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  metadataTitle?: string | null;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  metadataDescription?: string | null;
 }

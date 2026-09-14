@@ -93,7 +93,7 @@ const manageItems = [
   { href: '/dashboard/settings', label: 'الإعدادات', icon: Settings },
 ];
 
-function StatusPill({ value }: { value: string }) {
+export function StatusPill({ value }: { value: string }) {
   const labels: Record<string, string> = {
     draft: 'مسودة',
     published: 'منشور',
@@ -111,14 +111,14 @@ function StatusPill({ value }: { value: string }) {
   return <span className={`status-pill status-${value}`}>{labels[value] ?? value}</span>;
 }
 
-function QueryState({ loading, error, empty, children }: { loading?: boolean; error?: boolean; empty?: boolean; children: ReactNode }) {
+export function QueryState({ loading, error, empty, children }: { loading?: boolean; error?: boolean; empty?: boolean; retry?: () => void; children: ReactNode }) {
   if (loading) return <div className="dash-skeleton-list"><i /><i /><i /><i /></div>;
   if (error) return <div className="dash-state dash-error"><CircleHelp size={20} /><strong>تعذر تحميل البيانات</strong><span>تحقق من اتصالك ثم حاول مرة أخرى.</span></div>;
   if (empty) return <div className="dash-state"><Boxes size={24} /><strong>لا توجد بيانات بعد</strong><span>ابدأ بإضافة أول عنصر إلى مساحة عملك.</span></div>;
   return <>{children}</>;
 }
 
-function Button({ children, variant = 'primary', ...props }: { children: ReactNode; variant?: 'primary' | 'soft' | 'ghost' | 'danger' } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+export function Button({ children, variant = 'primary', ...props }: { children: ReactNode; variant?: 'primary' | 'soft' | 'ghost' | 'danger' } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button className={`dash-button dash-button-${variant}`} {...props}>{children}</button>;
 }
 
@@ -135,12 +135,13 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   </div>;
 }
 
-function DashboardShell({ children }: { children: ReactNode }) {
+export function DashboardShell({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
   const { user } = useUser();
   const { signOut } = useClerk();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const current = [...navItems, ...manageItems].find((item) => item.href === location);
+  const isNavActive = (href: string) => location === href || (href !== '/dashboard' && location.startsWith(`${href}/`));
+  const current = [...navItems, ...manageItems].find((item) => isNavActive(item.href));
   const initials = (user?.firstName?.[0] ?? user?.emailAddresses[0]?.emailAddress?.[0] ?? 'ت').toUpperCase();
   const closeMobile = () => setMobileOpen(false);
   return <div className="dashboard-shell" dir="rtl">
@@ -149,9 +150,9 @@ function DashboardShell({ children }: { children: ReactNode }) {
       <div className="workspace-switcher"><span className="workspace-avatar">{initials}</span><span><strong>{user?.firstName || 'مساحة التاجر'}</strong><small>حساب التاجر</small></span><ChevronLeft size={15} /></div>
       <nav className="dashboard-nav" aria-label="التنقل في لوحة التحكم">
         <span className="nav-section-label">مساحة العمل</span>
-        {navItems.map(({ href, label, icon: Icon }) => <a key={href} href={href} onClick={closeMobile} className={location === href ? 'is-active' : ''} data-testid={`link-${href.split('/').pop()}`}><Icon size={17} /><span>{label}</span>{location === href && <i />}</a>)}
+         {navItems.map(({ href, label, icon: Icon }) => <a key={href} href={href} onClick={closeMobile} className={isNavActive(href) ? 'is-active' : ''} data-testid={`link-${href.split('/').pop()}`}><Icon size={17} /><span>{label}</span>{isNavActive(href) && <i />}</a>)}
         <span className="nav-section-label nav-section-spaced">الإدارة</span>
-        {manageItems.map(({ href, label, icon: Icon }) => <a key={href} href={href} onClick={closeMobile} className={location === href ? 'is-active' : ''} data-testid={`link-${href.split('/').pop()}`}><Icon size={17} /><span>{label}</span>{location === href && <i />}</a>)}
+         {manageItems.map(({ href, label, icon: Icon }) => <a key={href} href={href} onClick={closeMobile} className={isNavActive(href) ? 'is-active' : ''} data-testid={`link-${href.split('/').pop()}`}><Icon size={17} /><span>{label}</span>{isNavActive(href) && <i />}</a>)}
       </nav>
       <div className="sidebar-foot"><div className="help-card"><CircleHelp size={17} /><span><strong>هل تحتاج مساعدة؟</strong><small>فريقنا هنا لخدمتك</small></span><ChevronLeft size={14} /></div><button className="sidebar-logout" onClick={() => signOut({ redirectUrl: '/' })}><LogOut size={16} /> تسجيل الخروج</button></div>
     </aside>
@@ -163,7 +164,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
   </div>;
 }
 
-function PageHead({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: ReactNode }) {
+export function PageHead({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: ReactNode }) {
   return <div className="page-head"><div><span className="dash-kicker">{eyebrow ?? 'مساحة التاجر'}</span><h1>{title}</h1>{description && <p>{description}</p>}</div>{action}</div>;
 }
 

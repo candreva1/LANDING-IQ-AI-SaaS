@@ -285,6 +285,10 @@ export interface Store {
   name: string;
   slug: string;
   status: StoreStatus;
+  /** @nullable */
+  templateVersionId?: number | null;
+  /** @nullable */
+  templateName?: string | null;
   productsCount: number;
   createdAt: string;
   updatedAt: string;
@@ -322,6 +326,215 @@ export interface StoreUpdate {
   /** @minLength 1 */
   slug?: string;
   status?: StoreUpdateStatus;
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  metadataTitle?: string | null;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  metadataDescription?: string | null;
+}
+
+export interface StoreFromTemplateInput {
+  /**
+     * @minLength 1
+     * @maxLength 150
+     */
+  name: string;
+  /**
+     * @maxLength 100
+     * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+     */
+  slug: string;
+  /** @minimum 1 */
+  templateVersionId: number;
+}
+
+export type AvailableTemplateManifest = { [key: string]: unknown };
+
+export interface AvailableTemplate {
+  templateId: number;
+  versionId: number;
+  name: string;
+  slug: string;
+  category: string;
+  /** @nullable */
+  description: string | null;
+  version: number;
+  manifest: AvailableTemplateManifest;
+  assets: TemplateAsset[];
+}
+
+export type StorePagePageType = typeof StorePagePageType[keyof typeof StorePagePageType];
+
+
+export const StorePagePageType = {
+  home: 'home',
+  page: 'page',
+} as const;
+
+export type StorePageStatus = typeof StorePageStatus[keyof typeof StorePageStatus];
+
+
+export const StorePageStatus = {
+  draft: 'draft',
+  published: 'published',
+  archived: 'archived',
+} as const;
+
+export type StorePageConfig = { [key: string]: unknown };
+
+export interface StorePage {
+  id: number;
+  storeId: number;
+  title: string;
+  slug: string;
+  pageType: StorePagePageType;
+  position: number;
+  status: StorePageStatus;
+  isHome: boolean;
+  config: StorePageConfig;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type StorePageInputPageType = typeof StorePageInputPageType[keyof typeof StorePageInputPageType];
+
+
+export const StorePageInputPageType = {
+  page: 'page',
+} as const;
+
+export interface StorePageInput {
+  /**
+     * @minLength 1
+     * @maxLength 150
+     */
+  title: string;
+  /**
+     * @maxLength 100
+     * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+     */
+  slug: string;
+  pageType?: StorePageInputPageType;
+}
+
+export type StorePageUpdateStatus = typeof StorePageUpdateStatus[keyof typeof StorePageUpdateStatus];
+
+
+export const StorePageUpdateStatus = {
+  draft: 'draft',
+  published: 'published',
+  archived: 'archived',
+} as const;
+
+export interface StorePageUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 150
+     */
+  title?: string;
+  /**
+     * @maxLength 100
+     * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+     */
+  slug?: string;
+  /** @minimum 0 */
+  position?: number;
+  status?: StorePageUpdateStatus;
+}
+
+export type StoreThemeColors = {
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  primary?: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  secondary?: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  background?: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  text?: string;
+};
+
+export type StoreThemeTypographyHeading = typeof StoreThemeTypographyHeading[keyof typeof StoreThemeTypographyHeading];
+
+
+export const StoreThemeTypographyHeading = {
+  Tajawal: 'Tajawal',
+  Cairo: 'Cairo',
+  Arial: 'Arial',
+  'sans-serif': 'sans-serif',
+} as const;
+
+export type StoreThemeTypographyBody = typeof StoreThemeTypographyBody[keyof typeof StoreThemeTypographyBody];
+
+
+export const StoreThemeTypographyBody = {
+  Tajawal: 'Tajawal',
+  Cairo: 'Cairo',
+  Arial: 'Arial',
+  'sans-serif': 'sans-serif',
+} as const;
+
+export type StoreThemeTypography = {
+  heading?: StoreThemeTypographyHeading;
+  body?: StoreThemeTypographyBody;
+};
+
+export type StoreThemeRadius = typeof StoreThemeRadius[keyof typeof StoreThemeRadius];
+
+
+export const StoreThemeRadius = {
+  none: 'none',
+  small: 'small',
+  medium: 'medium',
+  large: 'large',
+} as const;
+
+export type StoreThemeSpacing = typeof StoreThemeSpacing[keyof typeof StoreThemeSpacing];
+
+
+export const StoreThemeSpacing = {
+  compact: 'compact',
+  comfortable: 'comfortable',
+  spacious: 'spacious',
+} as const;
+
+export interface StoreTheme {
+  colors?: StoreThemeColors;
+  typography?: StoreThemeTypography;
+  radius?: StoreThemeRadius;
+  spacing?: StoreThemeSpacing;
+}
+
+/**
+ * @nullable
+ */
+export type StoreDetailTemplateManifest = { [key: string]: unknown } | null;
+
+export type StoreDetail = Store & ({
+  /** @nullable */
+  templateVersionId: number | null;
+  /** @nullable */
+  templateName: string | null;
+  /** @nullable */
+  templateVersion: number | null;
+  /** @nullable */
+  templateManifest: StoreDetailTemplateManifest;
+  theme: StoreTheme;
+  pages: StorePage[];
+});
+
+export type StorePreviewManifest = { [key: string]: unknown };
+
+export interface StorePreview {
+  store: StoreDetail;
+  manifest: StorePreviewManifest;
+  assets: TemplateAsset[];
+  pages: StorePage[];
+  theme: StoreTheme;
 }
 
 export type ProductStatus = typeof ProductStatus[keyof typeof ProductStatus];

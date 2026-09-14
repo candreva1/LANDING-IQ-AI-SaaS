@@ -5,6 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { templateManifestSchema } from "@workspace/template-system";
+import {
+  CreateStoreFromTemplateBody,
+  UpdateStoreThemeBody,
+  UpdateStorePageBody,
+} from "../../../../lib/api-zod/src/generated/api.ts";
 import { parseTemplateBundle } from "./templateBundle.ts";
 
 const baseManifest = {
@@ -96,4 +101,52 @@ test("rejects fake images and missing required files", async () => {
 
 test("rejects asset references that are not present", async () => {
   await assert.rejects(parseTemplateBundle(makeZip({ assets: {} })), /Missing referenced asset/);
+});
+
+test("Store Builder accepts only safe store creation slugs", () => {
+  assert.equal(
+    CreateStoreFromTemplateBody.safeParse({
+      name: "متجر تجريبي",
+      slug: "demo-store",
+      templateVersionId: 1,
+    }).success,
+    true,
+  );
+  assert.equal(
+    CreateStoreFromTemplateBody.safeParse({
+      name: "متجر تجريبي",
+      slug: "Demo Store",
+      templateVersionId: 1,
+    }).success,
+    false,
+  );
+});
+
+test("Store Builder theme validation rejects arbitrary code", () => {
+  assert.equal(
+    UpdateStoreThemeBody.safeParse({
+      colors: { primary: "#7659dc", background: "#ffffff" },
+      radius: "medium",
+      spacing: "comfortable",
+    }).success,
+    true,
+  );
+  assert.equal(
+    UpdateStoreThemeBody.safeParse({
+      colors: { primary: "red; background:url(javascript:alert(1))" },
+      customCss: "<script>alert(1)</script>",
+    }).success,
+    false,
+  );
+});
+
+test("Store Builder page updates reject unsafe slugs and unknown fields", () => {
+  assert.equal(
+    UpdateStorePageBody.safeParse({ title: "About", slug: "about", position: 1 }).success,
+    true,
+  );
+  assert.equal(
+    UpdateStorePageBody.safeParse({ title: "About", slug: "../admin", customHtml: "<b>bad</b>" }).success,
+    false,
+  );
 });

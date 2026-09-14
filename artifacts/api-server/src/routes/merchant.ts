@@ -4,7 +4,6 @@ import {
   CreateDomainBody,
   CreateLandingPageBody,
   CreateProductBody,
-  CreateStoreBody,
   DeleteDomainParams,
   DeleteLandingPageParams,
   DeleteProductParams,
@@ -34,7 +33,6 @@ import {
   UpdateStoreResponse,
   CreateLandingPageResponse,
   CreateProductResponse,
-  CreateStoreResponse,
   CreateDomainResponse,
   DeleteDomainResponse,
   DeleteLandingPageResponse,
@@ -50,6 +48,8 @@ import {
   pixelsTable,
   productsTable,
   storesTable,
+  templatesTable,
+  templateVersionsTable,
   usersTable,
   walletTransactionsTable,
 } from "@workspace/db";
@@ -248,8 +248,10 @@ router.delete("/landing-pages/:id", async (req, res): Promise<void> => {
 router.get("/stores", async (_req, res): Promise<void> => {
   const merchant = getCurrentUser(res);
   const stores = await db
-    .select()
+    .select({ store: storesTable, templateName: templatesTable.name })
     .from(storesTable)
+    .leftJoin(templateVersionsTable, eq(templateVersionsTable.id, storesTable.templateVersionId))
+    .leftJoin(templatesTable, eq(templatesTable.id, templateVersionsTable.templateId))
     .where(eq(storesTable.merchantId, merchant.id))
     .orderBy(desc(storesTable.createdAt));
   const productCounts = await db
@@ -258,18 +260,11 @@ router.get("/stores", async (_req, res): Promise<void> => {
     .where(and(eq(productsTable.merchantId, merchant.id)))
     .groupBy(productsTable.storeId);
   const counts = new Map(productCounts.map((item) => [item.storeId, Number(item.value)]));
-  res.json(ListStoresResponse.parse(stores.map((store) => ({ ...store, productsCount: counts.get(store.id) ?? 0 }))));
+  res.json(ListStoresResponse.parse(stores.map(({ store, templateName }) => ({ ...store, templateName: templateName ?? null, productsCount: counts.get(store.id) ?? 0 }))));
 });
 
 router.post("/stores", async (req, res): Promise<void> => {
-  const parsed = CreateStoreBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
-  const merchant = getCurrentUser(res);
-  const [store] = await db.insert(storesTable).values({ ...parsed.data, merchantId: merchant.id }).returning();
-  res.status(201).json(CreateStoreResponse.parse({ ...store, productsCount: 0 }));
+  res.status(400).json({ error: "Choose a published template version to create a store" });
 });
 
 router.patch("/stores/:id", async (req, res): Promise<void> => {
