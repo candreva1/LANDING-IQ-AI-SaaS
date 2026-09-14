@@ -1,0 +1,247 @@
+ممتاز. أوافق على الـArchitecture والخطة التي قدمتها، ونريد الآن البدء بالتنفيذ الفعلي.
+
+لكن لا تنفذ المشروع كله دفعة واحدة.
+
+أريد منك تنفيذ المشروع على مراحل واضحة (Phases)، واختبار كل Phase والتأكد من أنها تعمل قبل الانتقال إلى المرحلة التالية.
+
+مهم جداً:
+- لا تعيد بناء المشروع من الصفر.
+- لا تحذف الميزات الحالية التي تعمل.
+- لا تحذف البيانات الحالية من قاعدة البيانات.
+- استخدم الـArchitecture الحالية كأساس.
+- أنشئ migrations منظمة وقابلة للتتبع.
+- لا تستخدم حلولاً مؤقتة أو Mock فقط لإظهار أن الميزة تعمل.
+- كل ميزة يجب أن تكون مرتبطة فعلياً بالـBackend والـDatabase.
+- لا تنتقل للمرحلة التالية إذا كانت المرحلة الحالية فيها أخطاء.
+- بعد كل Phase أعطني تقريراً مختصراً بما تم تنفيذه وما تم اختباره وما بقي.
+
+==================================================
+PHASE 0 — Foundation & Database
+==================================================
+
+ابدأ الآن بالمرحلة 0 فقط.
+
+المطلوب:
+
+1. تثبيت وفحص الـDatabase schema الحالي.
+2. إنشاء migrations منظمة.
+3. إضافة الـroles:
+   USER
+   ADMIN
+4. إضافة البنية الأساسية لـ:
+   subscriptions
+   trials
+   platform_settings
+   admin_actions
+   ai_usage
+5. تجهيز البنية الأساسية لـ:
+   templates
+   template_versions
+   template_assets
+6. تجهيز العلاقات المطلوبة بدون حذف البيانات الحالية.
+7. التأكد من أن الـexisting APIs ما زالت تعمل.
+8. التأكد من أن Authentication وClerk لم يتأثرا.
+9. إضافة Backend authorization الأساسي للـUSER وADMIN.
+10. التأكد أن المستخدم لا يستطيع الوصول إلى بيانات مستخدم آخر.
+
+اختبارات Phase 0:
+
+- تسجيل مستخدم جديد.
+- تسجيل الدخول.
+- الوصول إلى Dashboard.
+- التحقق من USER role.
+- التحقق من ADMIN role.
+- محاولة USER الوصول إلى Admin API ويجب أن يتم رفضه.
+- التأكد من أن البيانات القديمة ما زالت موجودة.
+- تشغيل build.
+- تشغيل typecheck.
+- تشغيل tests المتوفرة.
+- التأكد من عدم وجود أخطاء TypeScript أو runtime.
+
+لا تبدأ Phase 1 حتى تنتهي Phase 0 بنجاح.
+
+بعد الانتهاء توقف وأعطني:
+
+PHASE 0 COMPLETED
+
+ثم قائمة:
+- الملفات التي تم تعديلها
+- الجداول التي تمت إضافتها/تعديلها
+- migrations التي تم إنشاؤها
+- الاختبارات التي تم تنفيذها
+- نتائج build/typecheck/tests
+- أي مشاكل متبقية
+
+==================================================
+بعد موافقتي فقط:
+PHASE 1 — Template System
+==================================================
+
+بعد أن أوافق على Phase 0، سنبدأ Template System.
+
+سيشمل:
+
+- Template Bundle
+- template.json
+- assets
+- validation
+- template versions
+- Admin Template Manager
+- Upload
+- Preview
+- Draft
+- Publish
+- Unpublish
+
+ويجب أن أستطيع أنا كمالك للمنصة رفع القوالب التي أصممها بنفسي.
+
+لا تبنِ لي القوالب الـ20.
+ابنِ فقط نظام Template Engine وإدارة القوالب.
+
+==================================================
+PHASE 2 — Store Builder
+==================================================
+
+بعد موافقتي:
+
+- Template Library
+- Preview Template
+- Use Template
+- Create Store
+- Store Detail
+- Store Settings
+- Store Theme
+- Store Preview
+- Store Pages
+- Store Products
+- Store Orders
+
+ويجب أن يكون كل Store قابلاً للدخول والمعاينة والتعديل.
+
+==================================================
+PHASE 3 — Page Engine & Editor
+==================================================
+
+- Page Sections
+- Page Revisions
+- Draft
+- Published Revision
+- Visual Editor
+- Section editing
+- Mobile/Desktop Preview
+- Save
+- Publish
+- Public rendering
+
+==================================================
+PHASE 4 — Orders
+==================================================
+
+- Public Order Form
+- Customer
+- Product
+- Quantity
+- Price
+- Total
+- Phone
+- Wilaya
+- Commune
+- Address
+- Payment Method
+- Order Status
+
+ويجب اختبار إنشاء Order فعلياً في Database.
+
+مهم:
+قبل كتابة أي Order query، تحقق من أن جميع الأعمدة المستخدمة في الكود موجودة فعلاً في schema.
+لا تستخدم أسماء أعمدة غير موجودة.
+لا نريد تكرار مشكلة schema cache أو customer_address.
+
+==================================================
+PHASE 5 — OpenAI AI Builder
+==================================================
+
+- Product URL
+- Product Image Upload
+- Manual Product Input
+- Product extraction
+- OpenAI Backend integration
+- Structured JSON
+- Zod validation
+- AI content generation
+- Landing Page generation
+- AI usage tracking
+- Rate limiting
+- Error handling
+
+OPENAI_API_KEY يجب أن يبقى Server-side فقط.
+
+ممنوع:
+VITE_OPENAI_API_KEY
+أو أي OpenAI secret داخل Frontend.
+
+==================================================
+PHASE 6 — Trial & Manual Activation
+==================================================
+
+- Trial duration configurable from Admin
+- Trial start/end
+- Account status
+- Subscription status
+- Expiration
+- Manual activation
+- 30 days
+- 3 months
+- 1 year
+- Lifetime
+- Account suspension
+
+يجب أن يكون التحقق في Backend وليس Frontend فقط.
+
+==================================================
+PHASE 7 — Admin Dashboard
+==================================================
+
+- Users
+- Stores
+- Templates
+- Pages
+- Orders
+- Trials
+- Subscriptions
+- AI Usage
+- Platform Settings
+- Admin Actions
+
+==================================================
+PHASE 8 — Production & Deployment
+==================================================
+
+- Production environment variables
+- API deployment
+- Frontend deployment
+- Database production
+- Object storage
+- CORS
+- Clerk production configuration
+- OpenAI production configuration
+- Public rendering
+- Final security checks
+
+==================================================
+قاعدة مهمة جداً أثناء التنفيذ
+==================================================
+
+لا تنتقل تلقائياً من Phase إلى Phase.
+
+نفذ Phase واحدة فقط.
+
+اختبرها.
+
+أوقف التنفيذ.
+
+أعطني التقرير.
+
+ثم انتظر موافقتي للمرحلة التالية.
+
+ابدأ الآن بـ PHASE 0 فقط.
