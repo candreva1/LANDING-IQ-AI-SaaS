@@ -7,6 +7,8 @@
  */
 
 export * from './activity';
+export * from './adminAuthStatus';
+export * from './adminAuthStatusRole';
 export * from './customer';
 export * from './dashboardStats';
 export * from './dashboardSummary';
@@ -21,6 +23,7 @@ export * from './landingPageStatus';
 export * from './landingPageUpdate';
 export * from './landingPageUpdateStatus';
 export * from './merchant';
+export * from './merchantRole';
 export * from './merchantUpdate';
 export * from './order';
 export * from './orderStatus';

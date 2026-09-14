@@ -25,6 +25,7 @@ export const GetMeResponse = zod.object({
   "fullName": zod.string(),
   "email": zod.string().nullable(),
   "companyName": zod.string().nullable(),
+  "role": zod.enum(['USER', 'ADMIN']),
   "walletBalance": zod.number(),
   "createdAt": zod.coerce.date()
 })
@@ -47,8 +48,19 @@ export const UpdateMeResponse = zod.object({
   "fullName": zod.string(),
   "email": zod.string().nullable(),
   "companyName": zod.string().nullable(),
+  "role": zod.enum(['USER', 'ADMIN']),
   "walletBalance": zod.number(),
   "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Verify that the current user has administrator access
+ */
+export const GetAdminAuthStatusResponse = zod.object({
+  "userId": zod.number().int(),
+  "role": zod.enum(['ADMIN']),
+  "authorized": zod.literal(true)
 })
 
 
@@ -62,6 +74,7 @@ export const GetDashboardSummaryResponse = zod.object({
   "fullName": zod.string(),
   "email": zod.string().nullable(),
   "companyName": zod.string().nullable(),
+  "role": zod.enum(['USER', 'ADMIN']),
   "walletBalance": zod.number(),
   "createdAt": zod.coerce.date()
 }),

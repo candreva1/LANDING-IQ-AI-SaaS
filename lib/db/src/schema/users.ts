@@ -1,6 +1,8 @@
 import { createInsertSchema } from "drizzle-zod";
-import { pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { pgEnum, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 import { z } from "zod/v4";
+
+export const userRoleEnum = pgEnum("user_role", ["USER", "ADMIN"]);
 
 export const usersTable = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -8,6 +10,7 @@ export const usersTable = pgTable("users", {
   fullName: text("full_name").notNull().default("تاجر LANDING IQ AI"),
   email: text("email"),
   companyName: text("company_name"),
+  role: userRoleEnum("role").notNull().default("USER"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -9,6 +9,14 @@ export interface HealthStatus {
   status: string;
 }
 
+export type MerchantRole = typeof MerchantRole[keyof typeof MerchantRole];
+
+
+export const MerchantRole = {
+  USER: 'USER',
+  ADMIN: 'ADMIN',
+} as const;
+
 export interface Merchant {
   id: number;
   clerkUserId: string;
@@ -17,8 +25,22 @@ export interface Merchant {
   email: string | null;
   /** @nullable */
   companyName: string | null;
+  role: MerchantRole;
   walletBalance: number;
   createdAt: string;
+}
+
+export type AdminAuthStatusRole = typeof AdminAuthStatusRole[keyof typeof AdminAuthStatusRole];
+
+
+export const AdminAuthStatusRole = {
+  ADMIN: 'ADMIN',
+} as const;
+
+export interface AdminAuthStatus {
+  userId: number;
+  role: AdminAuthStatusRole;
+  authorized: true;
 }
 
 export interface MerchantUpdate {

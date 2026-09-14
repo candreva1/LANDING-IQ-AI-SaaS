@@ -5,6 +5,7 @@
  * LANDING IQ AI merchant platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { MerchantRole } from './merchantRole';
 
 export interface Merchant {
   id: number;
@@ -14,6 +15,7 @@ export interface Merchant {
   email: string | null;
   /** @nullable */
   companyName: string | null;
+  role: MerchantRole;
   walletBalance: number;
   createdAt: Date;
 }

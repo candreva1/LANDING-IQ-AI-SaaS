@@ -29,6 +29,8 @@ tags:
     description: Meta Pixel configuration
   - name: domains
     description: Custom domain management
+  - name: admin
+    description: Administrative authorization checks
 paths:
   /healthz:
     get:
@@ -71,6 +73,22 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Merchant"
+  /admin/auth-status:
+    get:
+      operationId: getAdminAuthStatus
+      tags: [admin]
+      summary: Verify that the current user has administrator access
+      responses:
+        "200":
+          description: Administrator access is active
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAuthStatus"
+        "401":
+          description: Authentication required
+        "403":
+          description: Administrator role required
   /dashboard/summary:
     get:
       operationId: getDashboardSummary
@@ -397,9 +415,17 @@ components:
         fullName: { type: string }
         email: { type: ["string", "null"] }
         companyName: { type: ["string", "null"] }
+        role: { type: string, enum: [USER, ADMIN] }
         walletBalance: { type: number }
         createdAt: { type: string, format: date-time }
-      required: [id, clerkUserId, fullName, email, companyName, walletBalance, createdAt]
+      required: [id, clerkUserId, fullName, email, companyName, role, walletBalance, createdAt]
+    AdminAuthStatus:
+      type: object
+      properties:
+        userId: { type: integer }
+        role: { type: string, enum: [ADMIN] }
+        authorized: { type: boolean, const: true }
+      required: [userId, role, authorized]
     MerchantUpdate:
       type: object
       properties:

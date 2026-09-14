@@ -53,42 +53,11 @@ import {
   usersTable,
   walletTransactionsTable,
 } from "@workspace/db";
-import { requireAuth, getClerkUserId } from "../middlewares/requireAuth";
+import { getCurrentUser, requireAuth, requireUser } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
 
-type Merchant = typeof usersTable.$inferSelect;
-
-async function getOrCreateMerchant(clerkUserId: string): Promise<Merchant> {
-  const existing = await db
-    .select()
-    .from(usersTable)
-    .where(eq(usersTable.clerkUserId, clerkUserId))
-    .limit(1);
-
-  if (existing[0]) return existing[0];
-
-  const [created] = await db
-    .insert(usersTable)
-    .values({ clerkUserId })
-    .onConflictDoNothing({ target: usersTable.clerkUserId })
-    .returning();
-
-  if (created) return created;
-
-  const [retried] = await db
-    .select()
-    .from(usersTable)
-    .where(eq(usersTable.clerkUserId, clerkUserId))
-    .limit(1);
-
-  if (!retried) throw new Error("Unable to provision merchant profile");
-  return retried;
-}
-
-async function getMerchant(reqRes: Parameters<typeof getClerkUserId>[0]): Promise<Merchant> {
-  return getOrCreateMerchant(getClerkUserId(reqRes));
-}
+type Merchant = ReturnType<typeof getCurrentUser>;
 
 async function getWalletTotals(merchantId: number) {
   const transactions = await db
@@ -121,15 +90,16 @@ function merchantResponse(
     fullName: merchant.fullName,
     email: merchant.email,
     companyName: merchant.companyName,
+    role: merchant.role,
     walletBalance,
     createdAt: merchant.createdAt,
   };
 }
 
-router.use(requireAuth);
+router.use(requireAuth, requireUser);
 
 router.get("/me", async (req, res): Promise<void> => {
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const wallet = await getWalletTotals(merchant.id);
   res.json(GetMeResponse.parse(merchantResponse(merchant, wallet.balance)));
 });
@@ -141,7 +111,7 @@ router.patch("/me", async (req, res): Promise<void> => {
     return;
   }
 
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const [updated] = await db
     .update(usersTable)
     .set(parsed.data)
@@ -152,7 +122,7 @@ router.patch("/me", async (req, res): Promise<void> => {
 });
 
 router.get("/dashboard/summary", async (req, res): Promise<void> => {
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const [
     landingPageCount,
     storeCount,
@@ -213,7 +183,7 @@ router.get("/dashboard/summary", async (req, res): Promise<void> => {
 });
 
 router.get("/landing-pages", async (_req, res): Promise<void> => {
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const pages = await db
     .select()
     .from(landingPagesTable)
@@ -228,7 +198,7 @@ router.post("/landing-pages", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const [page] = await db.insert(landingPagesTable).values({ ...parsed.data, merchantId: merchant.id }).returning();
   res.status(201).json(CreateLandingPageResponse.parse(page));
 });
@@ -244,7 +214,7 @@ router.patch("/landing-pages/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: body.error.message });
     return;
   }
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const [page] = await db
     .update(landingPagesTable)
     .set({ ...body.data, updatedAt: new Date() })
@@ -263,7 +233,7 @@ router.delete("/landing-pages/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const deleted = await db
     .delete(landingPagesTable)
     .where(and(eq(landingPagesTable.id, params.data.id), eq(landingPagesTable.merchantId, merchant.id)))
@@ -276,7 +246,7 @@ router.delete("/landing-pages/:id", async (req, res): Promise<void> => {
 });
 
 router.get("/stores", async (_req, res): Promise<void> => {
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const stores = await db
     .select()
     .from(storesTable)
@@ -297,7 +267,7 @@ router.post("/stores", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const [store] = await db.insert(storesTable).values({ ...parsed.data, merchantId: merchant.id }).returning();
   res.status(201).json(CreateStoreResponse.parse({ ...store, productsCount: 0 }));
 });
@@ -313,7 +283,7 @@ router.patch("/stores/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: body.error.message });
     return;
   }
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const [store] = await db
     .update(storesTable)
     .set({ ...body.data, updatedAt: new Date() })
@@ -333,7 +303,7 @@ router.delete("/stores/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const deleted = await db
     .delete(storesTable)
     .where(and(eq(storesTable.id, params.data.id), eq(storesTable.merchantId, merchant.id)))
@@ -346,7 +316,7 @@ router.delete("/stores/:id", async (req, res): Promise<void> => {
 });
 
 router.get("/products", async (_req, res): Promise<void> => {
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const products = await db
     .select({ product: productsTable, storeName: storesTable.name })
     .from(productsTable)
@@ -362,7 +332,7 @@ router.post("/products", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   if (parsed.data.storeId) {
     const store = await db.select({ id: storesTable.id }).from(storesTable).where(and(eq(storesTable.id, parsed.data.storeId), eq(storesTable.merchantId, merchant.id)));
     if (!store[0]) {
@@ -386,7 +356,7 @@ router.patch("/products/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: body.error.message });
     return;
   }
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   if (body.data.storeId) {
     const store = await db.select({ id: storesTable.id }).from(storesTable).where(and(eq(storesTable.id, body.data.storeId), eq(storesTable.merchantId, merchant.id)));
     if (!store[0]) {
@@ -413,7 +383,7 @@ router.delete("/products/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const deleted = await db
     .delete(productsTable)
     .where(and(eq(productsTable.id, params.data.id), eq(productsTable.merchantId, merchant.id)))
@@ -426,19 +396,19 @@ router.delete("/products/:id", async (req, res): Promise<void> => {
 });
 
 router.get("/orders", async (_req, res): Promise<void> => {
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const orders = await db.select().from(ordersTable).where(eq(ordersTable.merchantId, merchant.id)).orderBy(desc(ordersTable.createdAt));
   res.json(ListOrdersResponse.parse(orders));
 });
 
 router.get("/customers", async (_req, res): Promise<void> => {
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const customers = await db.select().from(customersTable).where(eq(customersTable.merchantId, merchant.id)).orderBy(desc(customersTable.createdAt));
   res.json(ListCustomersResponse.parse(customers));
 });
 
 router.get("/wallet", async (_req, res): Promise<void> => {
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const wallet = await getWalletTotals(merchant.id);
   res.json(
     GetWalletResponse.parse({
@@ -451,7 +421,7 @@ router.get("/wallet", async (_req, res): Promise<void> => {
 });
 
 router.get("/pixel", async (_req, res): Promise<void> => {
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const [pixel] = await db.select().from(pixelsTable).where(eq(pixelsTable.merchantId, merchant.id));
   res.json(
     GetPixelResponse.parse({
@@ -469,7 +439,7 @@ router.put("/pixel", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const [pixel] = await db
     .insert(pixelsTable)
     .values({ merchantId: merchant.id, pixelId: parsed.data.pixelId, enabled: parsed.data.enabled })
@@ -482,7 +452,7 @@ router.put("/pixel", async (req, res): Promise<void> => {
 });
 
 router.get("/domains", async (_req, res): Promise<void> => {
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const domains = await db.select().from(domainsTable).where(eq(domainsTable.merchantId, merchant.id)).orderBy(desc(domainsTable.createdAt));
   res.json(ListDomainsResponse.parse(domains));
 });
@@ -493,7 +463,7 @@ router.post("/domains", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   if (parsed.data.landingPageId) {
     const page = await db.select({ id: landingPagesTable.id }).from(landingPagesTable).where(and(eq(landingPagesTable.id, parsed.data.landingPageId), eq(landingPagesTable.merchantId, merchant.id)));
     if (!page[0]) {
@@ -518,7 +488,7 @@ router.delete("/domains/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const merchant = await getMerchant(res);
+  const merchant = getCurrentUser(res);
   const deleted = await db
     .delete(domainsTable)
     .where(and(eq(domainsTable.id, params.data.id), eq(domainsTable.merchantId, merchant.id)))

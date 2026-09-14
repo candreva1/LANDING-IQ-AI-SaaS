@@ -33,6 +33,8 @@ Arabic RTL SaaS platform for Algerian merchants to create AI-powered landing pag
 - Arabic copy and RTL layout are first-class product requirements, not a later localization pass.
 - The supplied LANDING IQ AI reference image is the visual source of truth for the marketing surface.
 - Backend, merchant dashboard, and admin dashboard remain separate concerns for later implementation.
+- Implement the platform one approved phase at a time. Test and report each phase before starting the next.
+- The first existing account bootstraps the initial `ADMIN` role only when no administrator exists; all newly provisioned accounts default to `USER`.
 
 ## Product
 

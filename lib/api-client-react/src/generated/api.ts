@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminAuthStatus,
   Customer,
   DashboardSummary,
   Domain,
@@ -293,6 +294,83 @@ export const useUpdateMe = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getUpdateMeMutationOptions(options));
     }
+
+export const getGetAdminAuthStatusUrl = () => {
+
+
+
+
+  return `/api/admin/auth-status`
+}
+
+/**
+ * @summary Verify that the current user has administrator access
+ */
+export const getAdminAuthStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminAuthStatus> => {
+
+  return customFetch<AdminAuthStatus>(getGetAdminAuthStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminAuthStatusQueryKey = () => {
+    return [
+    `/api/admin/auth-status`
+    ] as const;
+    }
+
+
+export const getGetAdminAuthStatusQueryOptions = <TData = Awaited<ReturnType<typeof getAdminAuthStatus>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminAuthStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminAuthStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminAuthStatus>>> = ({ signal }) => getAdminAuthStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminAuthStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminAuthStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminAuthStatus>>>
+export type GetAdminAuthStatusQueryError = ErrorType<void>
+
+
+/**
+ * @summary Verify that the current user has administrator access
+ */
+
+export function useGetAdminAuthStatus<TData = Awaited<ReturnType<typeof getAdminAuthStatus>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminAuthStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminAuthStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetDashboardSummaryUrl = () => {
 
