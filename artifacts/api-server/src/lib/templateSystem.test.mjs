@@ -175,3 +175,56 @@ test("Page documents preserve safe section structure and reject unsafe edits", (
     false,
   );
 });
+
+test("MobileParts-style commerce fields stay structured and validated", () => {
+  const manifest = {
+    ...baseManifest,
+    sections: [
+      {
+        id: "navigation-main",
+        type: "navigation",
+        props: {
+          logo: "MobileParts Store",
+          announcement: "شحن سريع إلى 48 ولاية",
+          searchPlaceholder: "ابحث عن قطعة",
+          showSearch: true,
+          showAccount: true,
+          showCart: true,
+          links: [{ label: "المنتجات", href: "#products" }],
+        },
+      },
+      {
+        id: "product-main",
+        type: "product",
+        props: {
+          title: "شاشة هاتف",
+          image: "asset://assets/hero.webp",
+          priceLabel: "18,500 دج",
+          oldPriceLabel: "21,000 دج",
+          badge: "الأكثر مبيعاً",
+          rating: 4.8,
+          stockLabel: "متوفر",
+          categoryLabel: "شاشات",
+          buttonLabel: "أضف للسلة",
+        },
+      },
+      {
+        id: "categories-main",
+        type: "features",
+        props: {
+          variant: "categories",
+          title: "تسوق حسب الفئة",
+          items: [{ title: "الشاشات", description: "124 منتج", image: "asset://assets/hero.webp" }],
+        },
+      },
+    ],
+  };
+  assert.equal(templateManifestSchema.safeParse(manifest).success, true);
+  assert.equal(
+    templateManifestSchema.safeParse({
+      ...manifest,
+      sections: [{ ...manifest.sections[1], props: { ...manifest.sections[1].props, rating: 6 } }],
+    }).success,
+    false,
+  );
+});

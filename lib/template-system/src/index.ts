@@ -23,6 +23,7 @@ const itemSchema = z
   .object({
     title: safeText.min(1).max(200),
     description: safeText.max(1000).optional(),
+    image: assetReference.optional(),
   })
   .strict();
 
@@ -33,11 +34,31 @@ const baseSection = {
 };
 
 export const templateSectionSchema = z.discriminatedUnion("type", [
-  z.object({ ...baseSection, type: z.literal("navigation"), props: z.object({ logo: safeText.max(100).optional(), links: z.array(linkSchema).max(10).default([]) }).strict() }).strict(),
+  z.object({ ...baseSection, type: z.literal("navigation"), props: z.object({
+    logo: safeText.max(100).optional(),
+    announcement: safeText.max(200).optional(),
+    searchPlaceholder: safeText.max(100).optional(),
+    showSearch: z.boolean().optional(),
+    showAccount: z.boolean().optional(),
+    showCart: z.boolean().optional(),
+    links: z.array(linkSchema).max(10).default([]),
+  }).strict() }).strict(),
   z.object({ ...baseSection, type: z.literal("hero"), props: z.object({ eyebrow: safeText.max(120).optional(), title: safeText.min(1).max(300), subtitle: safeText.max(1000).optional(), image: assetReference.optional(), ctaLabel: safeText.max(100).optional(), ctaHref: z.string().max(500).refine((value) => value.startsWith("#") || value.startsWith("/")).optional() }).strict() }).strict(),
-  z.object({ ...baseSection, type: z.literal("product"), props: z.object({ title: safeText.max(300).optional(), description: safeText.max(2000).optional(), image: assetReference.optional(), priceLabel: safeText.max(100).optional(), buttonLabel: safeText.max(100).optional() }).strict() }).strict(),
+  z.object({ ...baseSection, type: z.literal("product"), props: z.object({
+    title: safeText.max(300).optional(),
+    description: safeText.max(2000).optional(),
+    image: assetReference.optional(),
+    imageAlt: safeText.max(200).optional(),
+    priceLabel: safeText.max(100).optional(),
+    oldPriceLabel: safeText.max(100).optional(),
+    badge: safeText.max(60).optional(),
+    rating: z.number().min(0).max(5).optional(),
+    stockLabel: safeText.max(100).optional(),
+    categoryLabel: safeText.max(100).optional(),
+    buttonLabel: safeText.max(100).optional(),
+  }).strict() }).strict(),
   z.object({ ...baseSection, type: z.literal("benefits"), props: z.object({ title: safeText.max(300).optional(), items: z.array(itemSchema).min(1).max(12) }).strict() }).strict(),
-  z.object({ ...baseSection, type: z.literal("features"), props: z.object({ title: safeText.max(300).optional(), items: z.array(itemSchema).min(1).max(12) }).strict() }).strict(),
+  z.object({ ...baseSection, type: z.literal("features"), props: z.object({ title: safeText.max(300).optional(), variant: z.enum(["default", "categories", "brands"]).optional(), items: z.array(itemSchema).min(1).max(12) }).strict() }).strict(),
   z.object({ ...baseSection, type: z.literal("gallery"), props: z.object({ title: safeText.max(300).optional(), images: z.array(assetReference).min(1).max(12) }).strict() }).strict(),
   z.object({ ...baseSection, type: z.literal("testimonials"), props: z.object({ title: safeText.max(300).optional(), items: z.array(z.object({ quote: safeText.min(1).max(1000), name: safeText.min(1).max(100) }).strict()).min(1).max(12) }).strict() }).strict(),
   z.object({ ...baseSection, type: z.literal("faq"), props: z.object({ title: safeText.max(300).optional(), items: z.array(z.object({ question: safeText.min(1).max(300), answer: safeText.min(1).max(2000) }).strict()).min(1).max(20) }).strict() }).strict(),

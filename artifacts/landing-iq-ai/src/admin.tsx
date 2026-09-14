@@ -19,7 +19,7 @@ import {
    type TemplateAsset,
    type StoreTheme
 } from '@workspace/api-client-react';
-import { useState, useMemo, type FormEvent, type CSSProperties } from 'react';
+import { useState, useMemo, type FormEvent, type CSSProperties, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { templateManifestSchema } from '@workspace/template-system';
 import { 
@@ -53,8 +53,11 @@ import {
   Search,
   Settings2,
   ShieldAlert,
+  ShoppingCart,
   Star,
   Trash2,
+  UserRound,
+  Menu,
   UploadCloud,
   X,
   XCircle
@@ -643,6 +646,32 @@ function PreviewModal({ templateId, versionId, onClose }: { templateId: number, 
 
 // ----- TEMPLATE RENDERER -----
 
+function sectionAnchor(section: any): string | undefined {
+  if (section.type === 'hero') return 'home';
+  if (section.type === 'product') return 'products';
+  if (section.type === 'features' && (section.props?.variant === 'categories' || section.id.includes('categor'))) return 'categories';
+  if (section.type === 'features' && (section.props?.variant === 'brands' || section.id.includes('brand'))) return 'brands';
+  return section.id;
+}
+
+function productCopy(data: any) {
+  const label = typeof data.priceLabel === 'string' ? data.priceLabel : '';
+  const oldPriceMatch = label.match(/(?:—|-)\s*(?:بدلاً|بدلا)\s+من\s+(.+)$/i);
+  const description = typeof data.description === 'string' ? data.description : '';
+  const ratingMatch = description.match(/([0-5](?:\.\d)?)\s*من\s*5/);
+  return {
+    price: oldPriceMatch?.index !== undefined ? label.slice(0, oldPriceMatch.index).trim() : label,
+    oldPrice: data.oldPriceLabel || oldPriceMatch?.[1],
+    rating: typeof data.rating === 'number' ? data.rating : ratingMatch ? Number(ratingMatch[1]) : undefined,
+    description: description.replace(/\s*[•·]\s*[0-5](?:\.\d+)?\s*من\s*5\s*$/, '').trim(),
+  };
+}
+
+function ActionLink({ label, href, className = 't-btn' }: { label?: string; href?: string; className?: string }) {
+  if (!label) return null;
+  return href ? <a href={href} className={className}>{label}</a> : <button type="button" className={className}>{label}</button>;
+}
+
 export function TemplateRenderer({ manifest, assets, themeOverrides }: { manifest: unknown, assets: TemplateAsset[], themeOverrides?: StoreTheme }) {
   const parsed = templateManifestSchema.safeParse(manifest);
   if (!parsed.success) return <div className="p-8 text-center text-gray-500">بيانات القالب غير صالحة للمعاينة.</div>;
@@ -653,7 +682,7 @@ export function TemplateRenderer({ manifest, assets, themeOverrides }: { manifes
     if (url.startsWith('asset://')) {
       const fileName = url.replace('asset://', '');
       const asset = assets.find(a => a.path === fileName);
-      return asset ? asset.url : url;
+      return asset?.url ?? '';
     }
     return url;
   };
@@ -680,77 +709,116 @@ export function TemplateRenderer({ manifest, assets, themeOverrides }: { manifes
     'fontFamily': theme.typography.body
   } as CSSProperties;
 
+  const sections = validatedManifest.sections.filter((sec) => sec.enabled);
+  const isCommerce = sections.some((section) => section.type === 'product');
+  const renderedSections: ReactNode[] = [];
+  for (let index = 0; index < sections.length; index += 1) {
+    const section = sections[index];
+    if (section.type === 'product') {
+      const products = [section];
+      while (sections[index + 1]?.type === 'product') products.push(sections[++index] as typeof section);
+      renderedSections.push(<TProductGrid key={section.id} sections={products} resolve={resolveAsset} />);
+      continue;
+    }
+    const data = section.props;
+    const id = sectionAnchor(section);
+    switch (section.type) {
+      case 'navigation': renderedSections.push(<TNavigation key={section.id} id={id} data={data} isCommerce={isCommerce} />); break;
+      case 'hero': renderedSections.push(<THero key={section.id} id={id} data={data} resolve={resolveAsset} />); break;
+      case 'benefits': renderedSections.push(<TBenefits key={section.id} id={id} data={data} resolve={resolveAsset} />); break;
+      case 'features': renderedSections.push(<TFeatures key={section.id} id={id} sectionId={section.id} data={data} resolve={resolveAsset} />); break;
+      case 'gallery': renderedSections.push(<TGallery key={section.id} id={id} data={data} resolve={resolveAsset} />); break;
+      case 'testimonials': renderedSections.push(<TTestimonials key={section.id} id={id} data={data} />); break;
+      case 'faq': renderedSections.push(<TFAQ key={section.id} id={id} data={data} />); break;
+      case 'cta': renderedSections.push(<TCTA key={section.id} id={id} data={data} />); break;
+      case 'order-form': renderedSections.push(<TOrderForm key={section.id} id={id} data={data} />); break;
+      case 'footer': renderedSections.push(<TFooter key={section.id} id={id} data={data} />); break;
+      default: break;
+    }
+  }
   return <div className="t-renderer-root" style={rootStyle} dir="rtl">
-    {validatedManifest.sections.filter((sec) => sec.enabled).map((sec) => {
-      const type = sec.type;
-      const data = sec.props;
-      
-      switch(type) {
-        case 'navigation': return <TNavigation key={sec.id} data={data} resolve={resolveAsset} />;
-        case 'hero': return <THero key={sec.id} data={data} resolve={resolveAsset} />;
-        case 'product': return <TProduct key={sec.id} data={data} resolve={resolveAsset} />;
-        case 'benefits': return <TBenefits key={sec.id} data={data} resolve={resolveAsset} />;
-        case 'features': return <TFeatures key={sec.id} data={data} resolve={resolveAsset} />;
-        case 'gallery': return <TGallery key={sec.id} data={data} resolve={resolveAsset} />;
-        case 'testimonials': return <TTestimonials key={sec.id} data={data} resolve={resolveAsset} />;
-        case 'faq': return <TFAQ key={sec.id} data={data} resolve={resolveAsset} />;
-        case 'cta': return <TCTA key={sec.id} data={data} resolve={resolveAsset} />;
-        case 'order-form': return <TOrderForm key={sec.id} data={data} resolve={resolveAsset} />;
-        case 'footer': return <TFooter key={sec.id} data={data} resolve={resolveAsset} />;
-        default: return null;
-      }
-    })}
+    {renderedSections}
   </div>;
 }
 
-const TNavigation = ({ data, resolve }: any) => (
-  <header className="t-nav">
-    <div className="t-container">
+const TNavigation = ({ id, data, isCommerce }: any) => {
+  const showSearch = data.showSearch ?? isCommerce;
+  const showAccount = data.showAccount ?? isCommerce;
+  const showCart = data.showCart ?? isCommerce;
+  return <header className="t-nav" id={id}>
+    {data.announcement && <div className="t-announcement">{data.announcement}</div>}
+    <div className="t-container t-nav-main">
       <div className="t-logo-text">{data.logo || 'المتجر'}</div>
-      <div className="t-nav-links">
-        {(data.links || []).map((l:any, i:number) => <a key={i} href={l.href}>{l.label}</a>)}
+      <div className="t-nav-tools">
+        {showSearch && <label className="t-search"><Search size={16} /><input readOnly placeholder={data.searchPlaceholder || 'ابحث عن منتج...'} aria-label="البحث عن منتج" /></label>}
+        <nav className="t-nav-links">
+          {(data.links || []).map((l:any, i:number) => <a key={i} href={l.href}>{l.label}</a>)}
+        </nav>
+        <div className="t-nav-actions">
+          {showAccount && <button type="button" className="t-nav-icon" aria-label="الحساب"><UserRound size={18} /></button>}
+          {showCart && <button type="button" className="t-nav-icon" aria-label="السلة"><ShoppingCart size={18} /><span className="t-cart-count">0</span></button>}
+          <button type="button" className="t-nav-icon t-mobile-menu" aria-label="القائمة"><Menu size={20} /></button>
+        </div>
       </div>
     </div>
-  </header>
-);
+  </header>;
+};
 
-const THero = ({ data, resolve }: any) => (
-  <section className="t-hero">
+const THero = ({ id, data, resolve }: any) => (
+  <section className="t-hero" id={id}>
     <div className="t-container t-hero-content">
       {data.eyebrow && <span>{data.eyebrow}</span>}
       <h1>{data.title}</h1>
       <p>{data.subtitle}</p>
-      {data.ctaLabel && <button type="button" className="t-btn">{data.ctaLabel}</button>}
+      <ActionLink label={data.ctaLabel} href={data.ctaHref} />
     </div>
-    {data.image && <div className="t-hero-img"><img src={resolve(data.image)} alt="Hero" /></div>}
+    {data.image && resolve(data.image) && <div className="t-hero-img"><img src={resolve(data.image)} alt="Hero" /></div>}
   </section>
 );
 
-const TProduct = ({ data, resolve }: any) => (
-  <section className="t-section t-product">
-    <div className="t-container t-product-grid">
-      <div className="t-product-gallery">
-        {data.image && <img src={resolve(data.image)} alt="" className="t-product-main-img" />}
+const TProductGrid = ({ sections, resolve }: any) => (
+  <section className="t-section t-products" id="products">
+    <div className="t-container">
+      <div className="t-section-heading-row">
+        <h2 className="t-section-title">منتجات مميزة</h2>
+        <a href="#products" className="t-section-link">عرض الكل</a>
       </div>
-      <div className="t-product-info">
-        <h2>{data.title}</h2>
-        <div className="t-product-price">
-          <span className="t-price">{data.priceLabel}</span>
-        </div>
-        <p>{data.description}</p>
-        <button type="button" className="t-btn w-full mt-4">{data.buttonLabel || 'اطلب الآن'}</button>
+      <div className="t-product-cards">
+        {sections.map((section: any) => {
+          const data = section.props;
+          const copy = productCopy(data);
+          return <article className="t-product-card" key={section.id}>
+            <div className="t-product-card-media">
+              {data.badge && <span className="t-product-badge">{data.badge}</span>}
+              {data.image && resolve(data.image) && <img src={resolve(data.image)} alt={data.imageAlt || data.title || 'Product'} className="t-product-main-img" />}
+            </div>
+            <div className="t-product-card-body">
+              {data.categoryLabel && <span className="t-product-category">{data.categoryLabel}</span>}
+              <h3>{data.title}</h3>
+              {copy.rating !== undefined && <div className="t-product-rating" aria-label={`${copy.rating} من 5`}>
+                <span>{copy.rating.toFixed(1)}</span>
+                <span className="t-stars-inline">{[0, 1, 2, 3, 4].map((star) => <Star key={star} size={14} fill={star + 1 <= Math.round(copy.rating) ? 'currentColor' : 'none'} />)}</span>
+              </div>}
+              <p>{copy.description}</p>
+              <div className="t-product-price"><span className="t-price">{copy.price}</span>{copy.oldPrice && <span className="t-price-old">{copy.oldPrice}</span>}</div>
+              {data.stockLabel && <span className="t-product-stock">{data.stockLabel}</span>}
+              <ActionLink label={data.buttonLabel || 'اطلب الآن'} className="t-btn t-product-action" />
+            </div>
+          </article>;
+        })}
       </div>
     </div>
   </section>
 );
 
-const TBenefits = ({ data, resolve }: any) => (
-  <section className="t-section t-benefits bg-gray-50">
+const TBenefits = ({ id, data, resolve }: any) => (
+  <section className="t-section t-benefits bg-gray-50" id={id}>
     <div className="t-container">
       <h2 className="t-section-title">{data.title}</h2>
       <div className="t-grid t-grid-3">
         {(data.items || []).map((b:any, i:number) => (
           <div key={i} className="t-benefit-card">
+            {b.image && resolve(b.image) && <img src={resolve(b.image)} alt="" className="t-item-image" />}
             <h3>{b.title}</h3>
             <p>{b.description}</p>
           </div>
@@ -760,13 +828,15 @@ const TBenefits = ({ data, resolve }: any) => (
   </section>
 );
 
-const TFeatures = ({ data, resolve }: any) => (
-  <section className="t-section t-features">
+const TFeatures = ({ id, sectionId, data, resolve }: any) => {
+  const variant = data.variant || (sectionId.includes('categor') ? 'categories' : sectionId.includes('brand') ? 'brands' : 'default');
+  return <section className={`t-section t-features t-features-${variant}`} id={id}>
     <div className="t-container">
       <h2 className="t-section-title">{data.title}</h2>
       <div className="t-grid t-grid-2">
         {(data.items || []).map((f:any, i:number) => (
           <div key={i} className="t-feature-row">
+            {f.image && resolve(f.image) && <img src={resolve(f.image)} alt="" className="t-feature-img" />}
             <div className="t-feature-content">
               <h3>{f.title}</h3>
               <p>{f.description}</p>
@@ -775,24 +845,25 @@ const TFeatures = ({ data, resolve }: any) => (
         ))}
       </div>
     </div>
-  </section>
-);
+  </section>;
+};
 
-const TGallery = ({ data, resolve }: any) => (
-  <section className="t-section t-gallery">
+const TGallery = ({ id, data, resolve }: any) => (
+  <section className="t-section t-gallery" id={id}>
     <div className="t-container">
       <h2 className="t-section-title">{data.title}</h2>
       <div className="t-grid t-grid-auto">
-        {(data.images || []).map((img:string, i:number) => (
-          <img key={i} src={resolve(img)} alt="Gallery" className="t-gallery-img" />
-        ))}
+        {(data.images || []).map((img:string, i:number) => {
+          const src = resolve(img);
+          return src ? <img key={i} src={src} alt="Gallery" className="t-gallery-img" /> : null;
+        })}
       </div>
     </div>
   </section>
 );
 
-const TTestimonials = ({ data, resolve }: any) => (
-  <section className="t-section t-testimonials bg-gray-50">
+const TTestimonials = ({ id, data }: any) => (
+  <section className="t-section t-testimonials bg-gray-50" id={id}>
     <div className="t-container">
       <h2 className="t-section-title">{data.title}</h2>
       <div className="t-grid t-grid-3">
@@ -816,8 +887,8 @@ const TTestimonials = ({ data, resolve }: any) => (
   </section>
 );
 
-const TFAQ = ({ data, resolve }: any) => (
-  <section className="t-section t-faq">
+const TFAQ = ({ id, data }: any) => (
+  <section className="t-section t-faq" id={id}>
     <div className="t-container max-w-2xl">
       <h2 className="t-section-title">{data.title}</h2>
       <div className="t-faq-list">
@@ -832,22 +903,22 @@ const TFAQ = ({ data, resolve }: any) => (
   </section>
 );
 
-const TCTA = ({ data, resolve }: any) => (
-  <section className="t-section t-cta">
+const TCTA = ({ id, data }: any) => (
+  <section className="t-section t-cta" id={id}>
     <div className="t-container text-center">
       <h2>{data.title}</h2>
       <p>{data.subtitle}</p>
-      <button type="button" className="t-btn mt-6">{data.buttonLabel}</button>
+      <ActionLink label={data.buttonLabel} href={data.buttonHref} className="t-btn mt-6" />
     </div>
   </section>
 );
 
-const TOrderForm = ({ data, resolve }: any) => (
-  <section className="t-section t-order bg-gray-50">
+const TOrderForm = ({ id, data }: any) => (
+  <section className="t-section t-order bg-gray-50" id={id}>
     <div className="t-container max-w-xl">
       <div className="t-order-box">
         <h2 className="t-section-title !mb-2">{data.title || 'اطلب الآن'}</h2>
-        <p className="text-center mb-6 text-gray-600">{data.subtitle || 'الرجاء إدخال معلوماتك وسنتصل بك لتأكيد الطلب'}</p>
+        <p className="text-center mb-6 text-gray-600">الرجاء إدخال معلوماتك وسنتصل بك لتأكيد الطلب</p>
         
         <div className="t-form">
           <input type="text" placeholder="الاسم الكامل" disabled className="t-input" />
@@ -862,8 +933,8 @@ const TOrderForm = ({ data, resolve }: any) => (
   </section>
 );
 
-const TFooter = ({ data, resolve }: any) => (
-  <footer className="t-footer">
+const TFooter = ({ id, data }: any) => (
+  <footer className="t-footer" id={id}>
     <div className="t-container">
       <div className="t-footer-grid">
         <div>
