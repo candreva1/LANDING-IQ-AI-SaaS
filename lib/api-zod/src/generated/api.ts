@@ -496,3 +496,308 @@ export const DeleteDomainParams = zod.object({
 export const DeleteDomainResponse = zod.void()
 
 
+/**
+ * @summary Request a direct upload URL for a template bundle
+ */
+export const requestTemplateUploadUrlBodyNameMax = 200;
+
+export const requestTemplateUploadUrlBodySizeMax = 26214400;
+
+
+
+export const RequestTemplateUploadUrlBody = zod.object({
+  "name": zod.string().min(1).max(requestTemplateUploadUrlBodyNameMax),
+  "size": zod.number().int().min(1).max(requestTemplateUploadUrlBodySizeMax),
+  "contentType": zod.enum(['application/zip', 'application/x-zip-compressed'])
+})
+
+export const RequestTemplateUploadUrlResponse = zod.object({
+  "uploadURL": zod.string().url(),
+  "objectPath": zod.string()
+})
+
+
+/**
+ * @summary List templates
+ */
+export const ListAdminTemplatesResponseItem = zod.object({
+  "id": zod.number().int(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "description": zod.string().nullable(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "versionsCount": zod.number().int(),
+  "latestVersion": zod.number().int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListAdminTemplatesResponse = zod.array(ListAdminTemplatesResponseItem)
+
+
+/**
+ * @summary Create a template from an uploaded bundle
+ */
+export const createAdminTemplateBodyObjectPathRegExp = new RegExp('^/objects/uploads/[a-f0-9-]+$');
+
+
+export const CreateAdminTemplateBody = zod.object({
+  "objectPath": zod.string().regex(createAdminTemplateBodyObjectPathRegExp)
+})
+
+export const CreateAdminTemplateResponse = zod.object({
+  "id": zod.number().int(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "description": zod.string().nullable(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "versionsCount": zod.number().int(),
+  "latestVersion": zod.number().int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "versions": zod.array(zod.object({
+  "id": zod.number().int(),
+  "templateId": zod.number().int(),
+  "version": zod.number().int(),
+  "schemaVersion": zod.string(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "assets": zod.array(zod.object({
+  "id": zod.number().int(),
+  "path": zod.string(),
+  "fileName": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.number().int(),
+  "assetType": zod.enum(['preview', 'asset']),
+  "url": zod.string()
+})),
+  "createdAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+}))
+}))
+
+
+
+
+
+export const GetAdminTemplateParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetAdminTemplateResponse = zod.object({
+  "id": zod.number().int(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "description": zod.string().nullable(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "versionsCount": zod.number().int(),
+  "latestVersion": zod.number().int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "versions": zod.array(zod.object({
+  "id": zod.number().int(),
+  "templateId": zod.number().int(),
+  "version": zod.number().int(),
+  "schemaVersion": zod.string(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "assets": zod.array(zod.object({
+  "id": zod.number().int(),
+  "path": zod.string(),
+  "fileName": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.number().int(),
+  "assetType": zod.enum(['preview', 'asset']),
+  "url": zod.string()
+})),
+  "createdAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+}))
+}))
+
+
+
+
+
+export const UpdateAdminTemplateParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateAdminTemplateBodyNameMax = 150;
+
+export const updateAdminTemplateBodyCategoryMax = 100;
+
+export const updateAdminTemplateBodyDescriptionMax = 1000;
+
+
+
+export const UpdateAdminTemplateBody = zod.object({
+  "name": zod.string().min(1).max(updateAdminTemplateBodyNameMax).optional(),
+  "category": zod.string().min(1).max(updateAdminTemplateBodyCategoryMax).optional(),
+  "description": zod.string().max(updateAdminTemplateBodyDescriptionMax).nullish(),
+  "status": zod.enum(['draft', 'archived']).optional()
+})
+
+export const UpdateAdminTemplateResponse = zod.object({
+  "id": zod.number().int(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "description": zod.string().nullable(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "versionsCount": zod.number().int(),
+  "latestVersion": zod.number().int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+
+
+
+export const DeleteAdminTemplateParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const DeleteAdminTemplateResponse = zod.void()
+
+
+
+
+
+export const CreateAdminTemplateVersionParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const createAdminTemplateVersionBodyObjectPathRegExp = new RegExp('^/objects/uploads/[a-f0-9-]+$');
+
+
+export const CreateAdminTemplateVersionBody = zod.object({
+  "objectPath": zod.string().regex(createAdminTemplateVersionBodyObjectPathRegExp)
+})
+
+export const CreateAdminTemplateVersionResponse = zod.object({
+  "id": zod.number().int(),
+  "templateId": zod.number().int(),
+  "version": zod.number().int(),
+  "schemaVersion": zod.string(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "assets": zod.array(zod.object({
+  "id": zod.number().int(),
+  "path": zod.string(),
+  "fileName": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.number().int(),
+  "assetType": zod.enum(['preview', 'asset']),
+  "url": zod.string()
+})),
+  "createdAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+})
+
+
+
+
+
+export const ValidateAdminTemplateVersionParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const ValidateAdminTemplateVersionResponse = zod.object({
+  "valid": zod.boolean(),
+  "errors": zod.array(zod.string())
+})
+
+
+
+
+
+export const PublishAdminTemplateVersionParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const PublishAdminTemplateVersionResponse = zod.object({
+  "id": zod.number().int(),
+  "templateId": zod.number().int(),
+  "version": zod.number().int(),
+  "schemaVersion": zod.string(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "assets": zod.array(zod.object({
+  "id": zod.number().int(),
+  "path": zod.string(),
+  "fileName": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.number().int(),
+  "assetType": zod.enum(['preview', 'asset']),
+  "url": zod.string()
+})),
+  "createdAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+})
+
+
+
+
+
+export const UnpublishAdminTemplateVersionParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const UnpublishAdminTemplateVersionResponse = zod.object({
+  "id": zod.number().int(),
+  "templateId": zod.number().int(),
+  "version": zod.number().int(),
+  "schemaVersion": zod.string(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "assets": zod.array(zod.object({
+  "id": zod.number().int(),
+  "path": zod.string(),
+  "fileName": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.number().int(),
+  "assetType": zod.enum(['preview', 'asset']),
+  "url": zod.string()
+})),
+  "createdAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+})
+
+
+
+
+
+export const PreviewAdminTemplateVersionParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const PreviewAdminTemplateVersionResponse = zod.object({
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "assets": zod.array(zod.object({
+  "id": zod.number().int(),
+  "path": zod.string(),
+  "fileName": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.number().int(),
+  "assetType": zod.enum(['preview', 'asset']),
+  "url": zod.string()
+}))
+})
+
+
+
+
+
+export const GetAdminTemplateAssetParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetAdminTemplateAssetResponse = zod.unknown()
+
+

@@ -1,0 +1,230 @@
+PHASE 0 APPROVED.
+
+Start PHASE 1 — TEMPLATE SYSTEM now.
+
+IMPORTANT:
+- Build Phase 1 ONLY.
+- Do NOT start Phase 2.
+- Do NOT build Store Builder yet.
+- Do NOT build Page Editor yet.
+- Do NOT build AI generation yet.
+- Do NOT change Orders yet.
+- Do NOT change the approved architecture.
+- Do NOT rebuild the project from scratch.
+- Do NOT delete existing features or existing data.
+- Preserve Clerk authentication and existing merchant functionality.
+
+Use the approved architecture:
+
+Versioned JSON Template Bundle
++ Sections
++ Assets
++ Template Versioning
+
+The goal is to allow ADMIN users to upload and manage store templates from the Admin panel without modifying source code every time a new template is added.
+
+PHASE 1 REQUIREMENTS:
+
+1. TEMPLATE BUNDLE
+
+Support:
+
+template-bundle.zip
+
+Structure:
+
+template.json
+preview.webp
+assets/
+
+Validate the complete bundle server-side before accepting/publishing it.
+
+Do NOT allow:
+- arbitrary JavaScript
+- executable files
+- arbitrary React components
+- arbitrary code execution
+- unsafe HTML execution
+
+2. TEMPLATE.JSON
+
+Create and validate a proper Zod schema containing:
+
+- schemaVersion
+- metadata
+- name
+- slug
+- category
+- description
+- theme
+- typography
+- navigation
+- footer
+- sections
+- section types
+- section props
+- bindings
+- asset references
+
+Initial section types:
+
+navigation
+hero
+product
+benefits
+features
+gallery
+testimonials
+faq
+cta
+order-form
+footer
+
+Reject invalid templates with clear validation errors.
+
+3. TEMPLATE VERSIONING
+
+Use:
+
+templates
+template_versions
+template_assets
+
+A template can have multiple versions.
+
+A published version must be immutable.
+
+Creating a new version must NOT modify the previously published version.
+
+Do NOT automatically update existing stores when a template is updated.
+
+Existing stores will later reference a specific template_version_id.
+
+4. ASSETS
+
+Implement secure template asset handling.
+
+Support:
+- preview image
+- images/assets
+- metadata
+- safe file types
+- file size validation
+- unique storage paths
+
+Never trust client-provided filenames or MIME types.
+
+5. ADMIN TEMPLATE MANAGER
+
+Create:
+
+/admin/templates
+
+ADMIN should be able to:
+
+- list templates
+- upload/create template
+- edit metadata
+- view preview
+- view versions
+- create new version
+- validate template
+- publish
+- unpublish
+- archive/delete when safe
+
+Every Admin API operation MUST be protected server-side with ADMIN authorization.
+
+Do not rely only on frontend UI hiding.
+
+6. PREVIEW
+
+Create a real template preview using the same renderer architecture intended for the future Store Builder.
+
+The preview must render:
+
+JSON sections
++
+theme tokens
++
+assets
+
+Do not create a fake preview that behaves differently from the future renderer.
+
+7. API
+
+Implement the required APIs for:
+
+- list templates
+- get template
+- create/upload template
+- update metadata
+- create version
+- upload assets
+- validate template
+- preview template
+- publish
+- unpublish
+- archive/delete when safe
+
+Update OpenAPI and regenerate the existing React Query and Zod clients.
+
+8. SECURITY TESTS
+
+Verify:
+
+- USER cannot access Admin template APIs.
+- ADMIN can access them.
+- Invalid JSON is rejected.
+- Missing required fields are rejected.
+- Unsupported section types are rejected.
+- Unsafe assets are rejected.
+- No arbitrary code execution is possible.
+- Merchant isolation remains intact.
+- Existing Clerk authentication remains intact.
+
+9. TESTS
+
+Before stopping, verify:
+
+- Admin can open /admin/templates.
+- Valid template bundle uploads successfully.
+- Invalid bundle is rejected.
+- Template preview works.
+- Draft can be published.
+- Published version remains immutable.
+- New version does not modify old published version.
+- Existing application features still work.
+- Migration/schema checks pass.
+- TypeScript typecheck passes.
+- API build passes.
+- Frontend build passes.
+- Tests pass.
+- No runtime errors.
+
+10. STOP CONDITION
+
+When Phase 1 is complete, STOP.
+
+Do NOT continue automatically to Phase 2.
+
+Return a detailed:
+
+PHASE 1 COMPLETED
+
+report containing:
+
+- files created/modified
+- database changes
+- migration files
+- API endpoints
+- Admin UI routes
+- template JSON schema
+- asset validation
+- security checks
+- tests
+- build/typecheck results
+- runtime results
+- any warnings/problems/unfinished items
+
+Then WAIT for my approval before doing anything else.

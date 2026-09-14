@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { templateManifestSchema } from "@workspace/template-system";
+import { parseTemplateBundle } from "./templateBundle.ts";
+
+const baseManifest = {
+  schemaVersion: "1.0",
+  metadata: {
+    name: "قالب تجريبي",
+    slug: "secure-demo",
+    category: "general",
+    description: "قالب آمن",
+  },
+  theme: {
+    colors: {
+      primary: "#7659dc",
+      secondary: "#342565",
+      background: "#ffffff",
+      surface: "#f7f7fb",
+      text: "#111827",
+      muted: "#6b7280",
+    },
+    typography: { heading: "Tajawal", body: "Tajawal" },
+    radius: "medium",
+  },
+  navigation: { links: [] },
+  footer: { links: [] },
+  assets: ["asset://assets/hero.webp"],
+  sections: [
+    {
+      id: "hero-main",
+      type: "hero",
+      enabled: true,
+      props: {
+        title: "عنوان القالب",
+        image: "asset://assets/hero.webp",
+      },
+    },
+  ],
+};
+
+const fakeWebp = Buffer.concat([
+  Buffer.from("RIFF", "ascii"),
+  Buffer.alloc(4),
+  Buffer.from("WEBP", "ascii"),
+  Buffer.alloc(12),
+]);
+
+function makeZip({ manifest = baseManifest, preview = fakeWebp, assets = { "assets/hero.webp": fakeWebp } } = {}) {
+  const root = mkdtempSync(join(tmpdir(), "template-bundle-"));
+  const directory = join(root, "source");
+  mkdirSync(directory);
+  writeFileSync(join(directory, "template.json"), JSON.stringify(manifest));
+  if (preview) writeFileSync(join(directory, "preview.webp"), preview);
+  for (const [path, bytes] of Object.entries(assets)) {
+    mkdirSync(join(directory, path, ".."), { recursive: true });
+    writeFileSync(join(directory, path), bytes);
+  }
+  const zipPath = join(root, "bundle.zip");
+  execFileSync("zip", ["-q", "-r", zipPath, "."], { cwd: directory });
+  return readFileSync(zipPath);
+}
+
+test("accepts a valid, bounded template bundle", async () => {
+  const parsed = await parseTemplateBundle(makeZip());
+  assert.equal(parsed.manifest.metadata.slug, "secure-demo");
+  assert.equal(parsed.assets.length, 2);
+});
+
+test("rejects unsafe HTML and unknown manifest keys", () => {
+  assert.equal(
+    templateManifestSchema.safeParse({
+      ...baseManifest,
+      sections: [{ ...baseManifest.sections[0], props: { title: "<script>alert(1)</script>" } }],
+    }).success,
+    false,
+  );
+  assert.equal(templateManifestSchema.safeParse({ ...baseManifest, executable: true }).success, false);
+});
+
+test("rejects executable files inside a bundle", async () => {
+  await assert.rejects(
+    parseTemplateBundle(makeZip({ assets: { "assets/hero.webp": fakeWebp, "assets/payload.js": Buffer.from("alert(1)") } })),
+    /Unsafe bundle entry/,
+  );
+});
+
+test("rejects fake images and missing required files", async () => {
+  await assert.rejects(parseTemplateBundle(makeZip({ preview: Buffer.from("not-webp") })), /invalid image/i);
+  await assert.rejects(parseTemplateBundle(makeZip({ preview: null })), /template\.json and preview\.webp/);
+});
+
+test("rejects asset references that are not present", async () => {
+  await assert.rejects(parseTemplateBundle(makeZip({ assets: {} })), /Missing referenced asset/);
+});

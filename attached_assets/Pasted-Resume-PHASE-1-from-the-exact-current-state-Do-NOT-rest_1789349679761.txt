@@ -1,0 +1,65 @@
+Resume PHASE 1 from the exact current state.
+
+Do NOT restart or rebuild Phase 1 from scratch.
+Do NOT undo the completed work.
+Do NOT start Phase 2.
+
+You stopped because credits were exhausted immediately after editing the API Server tsconfig.json to resolve the Node test runner / TypeScript import-extension issue.
+
+Continue from there.
+
+First inspect the current git diff and current project state so you do not duplicate or overwrite existing Phase 1 work.
+
+Then complete ONLY the remaining Phase 1 verification:
+
+1. Re-run TypeScript typecheck.
+2. Re-run all RBAC tests.
+3. Re-run Template schema validation tests.
+4. Re-run ZIP/bundle security tests.
+5. Verify unsafe executable assets are rejected.
+6. Verify fake image/MIME cases are rejected.
+7. Verify missing asset references are rejected.
+8. Verify published template versions are immutable at the PostgreSQL/database level.
+9. Verify creating a new version does not modify the previous published version.
+10. Run API build.
+11. Run frontend build with the required environment variables.
+12. Restart the runtime once.
+13. Verify /api/healthz.
+14. Verify existing merchant functionality still works.
+15. Verify ADMIN can access /admin/templates.
+16. Verify USER cannot access Admin template APIs.
+17. Verify template upload, preview, publish and unpublish work end-to-end.
+18. Verify the preview renderer uses section.props according to the shared template contract.
+19. Verify asset references are resolved by their proper paths, not only filenames.
+20. Verify there are no runtime/browser console errors.
+
+IMPORTANT:
+Review the tsconfig.json change you made before credits ran out and confirm it is the minimal correct solution and does not weaken TypeScript checks unnecessarily.
+
+Do not introduce unrelated changes.
+
+If any final test fails, fix only the actual Phase 1 issue and re-run the relevant checks.
+
+When everything passes, STOP and provide the complete:
+
+PHASE 1 COMPLETED
+
+report including:
+
+- files created/modified
+- database changes
+- migrations/triggers
+- API endpoints
+- /admin/templates UI
+- shared renderer
+- template bundle format
+- Zod validation
+- asset/storage security
+- version immutability implementation
+- tests and exact results
+- typecheck/build results
+- runtime verification
+- warnings or unfinished items
+
+Do NOT start Phase 2.
+Wait for my approval.

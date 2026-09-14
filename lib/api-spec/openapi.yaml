@@ -31,6 +31,8 @@ tags:
     description: Custom domain management
   - name: admin
     description: Administrative authorization checks
+  - name: admin-templates
+    description: Administrative template management
 paths:
   /healthz:
     get:
@@ -391,6 +393,154 @@ paths:
       responses:
         "204":
           description: Deleted
+  /admin/template-uploads/request-url:
+    post:
+      operationId: requestTemplateUploadUrl
+      tags: [admin-templates]
+      summary: Request a direct upload URL for a template bundle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateUploadRequest" }
+      responses:
+        "200":
+          description: Upload URL
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateUploadResponse" }
+  /admin/templates:
+    get:
+      operationId: listAdminTemplates
+      tags: [admin-templates]
+      summary: List templates
+      responses:
+        "200":
+          description: Templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminTemplate" }
+    post:
+      operationId: createAdminTemplate
+      tags: [admin-templates]
+      summary: Create a template from an uploaded bundle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateBundleInput" }
+      responses:
+        "201":
+          description: Created template
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminTemplateDetail" }
+  /admin/templates/{id}:
+    get:
+      operationId: getAdminTemplate
+      tags: [admin-templates]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Template detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminTemplateDetail" }
+    patch:
+      operationId: updateAdminTemplate
+      tags: [admin-templates]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateMetadataUpdate" }
+      responses:
+        "200":
+          description: Updated template
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminTemplate" }
+    delete:
+      operationId: deleteAdminTemplate
+      tags: [admin-templates]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Deleted }
+        "409": { description: Published templates must be archived instead }
+  /admin/templates/{id}/versions:
+    post:
+      operationId: createAdminTemplateVersion
+      tags: [admin-templates]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateBundleInput" }
+      responses:
+        "201":
+          description: Created version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminTemplateVersion" }
+  /admin/template-versions/{id}/validate:
+    post:
+      operationId: validateAdminTemplateVersion
+      tags: [admin-templates]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateValidationResult" }
+  /admin/template-versions/{id}/publish:
+    post:
+      operationId: publishAdminTemplateVersion
+      tags: [admin-templates]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Published version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminTemplateVersion" }
+  /admin/template-versions/{id}/unpublish:
+    post:
+      operationId: unpublishAdminTemplateVersion
+      tags: [admin-templates]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Unpublished version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminTemplateVersion" }
+  /admin/template-versions/{id}/preview:
+    get:
+      operationId: previewAdminTemplateVersion
+      tags: [admin-templates]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Renderable template data
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplatePreview" }
+  /admin/template-assets/{id}:
+    get:
+      operationId: getAdminTemplateAsset
+      tags: [admin-templates]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Template asset bytes
+          content:
+            "*/*":
+              schema: { type: string, format: binary }
 components:
   parameters:
     Id:
@@ -401,6 +551,96 @@ components:
         type: integer
         minimum: 1
   schemas:
+    TemplateUploadRequest:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        size: { type: integer, minimum: 1, maximum: 26214400 }
+        contentType: { type: string, enum: [application/zip, application/x-zip-compressed] }
+      required: [name, size, contentType]
+    TemplateUploadResponse:
+      type: object
+      properties:
+        uploadURL: { type: string, format: uri }
+        objectPath: { type: string }
+      required: [uploadURL, objectPath]
+    TemplateBundleInput:
+      type: object
+      properties:
+        objectPath: { type: string, pattern: "^/objects/uploads/[a-f0-9-]+$" }
+      required: [objectPath]
+    TemplateMetadataUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 150 }
+        category: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: ["string", "null"], maxLength: 1000 }
+        status: { type: string, enum: [draft, archived] }
+    TemplateAsset:
+      type: object
+      properties:
+        id: { type: integer }
+        path: { type: string }
+        fileName: { type: string }
+        mimeType: { type: string }
+        sizeBytes: { type: integer }
+        assetType: { type: string, enum: [preview, asset] }
+        url: { type: string }
+      required: [id, path, fileName, mimeType, sizeBytes, assetType, url]
+    AdminTemplateVersion:
+      type: object
+      properties:
+        id: { type: integer }
+        templateId: { type: integer }
+        version: { type: integer }
+        schemaVersion: { type: string }
+        status: { type: string, enum: [draft, published, archived] }
+        manifest: { type: object, additionalProperties: true }
+        assets:
+          type: array
+          items: { $ref: "#/components/schemas/TemplateAsset" }
+        createdAt: { type: string, format: date-time }
+        publishedAt: { type: ["string", "null"], format: date-time }
+      required: [id, templateId, version, schemaVersion, status, manifest, assets, createdAt, publishedAt]
+    AdminTemplate:
+      type: object
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        category: { type: string }
+        description: { type: ["string", "null"] }
+        status: { type: string, enum: [draft, published, archived] }
+        versionsCount: { type: integer }
+        latestVersion: { type: ["integer", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, slug, name, category, description, status, versionsCount, latestVersion, createdAt, updatedAt]
+    AdminTemplateDetail:
+      allOf:
+        - { $ref: "#/components/schemas/AdminTemplate" }
+        - type: object
+          properties:
+            versions:
+              type: array
+              items: { $ref: "#/components/schemas/AdminTemplateVersion" }
+          required: [versions]
+    TemplateValidationResult:
+      type: object
+      properties:
+        valid: { type: boolean }
+        errors:
+          type: array
+          items: { type: string }
+      required: [valid, errors]
+    TemplatePreview:
+      type: object
+      properties:
+        manifest: { type: object, additionalProperties: true }
+        assets:
+          type: array
+          items: { $ref: "#/components/schemas/TemplateAsset" }
+      required: [manifest, assets]
     HealthStatus:
       type: object
       properties:

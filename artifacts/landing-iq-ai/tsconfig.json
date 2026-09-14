@@ -15,6 +15,7 @@
     }
   },
   "references": [
+    { "path": "../../lib/template-system" },
     {
       "path": "../../lib/api-client-react"
     }

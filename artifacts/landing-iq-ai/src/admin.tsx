@@ -1,0 +1,871 @@
+import { useLocation, Route, Switch, Link } from 'wouter';
+import { 
+  useGetAdminAuthStatus,
+  getGetAdminAuthStatusQueryKey,
+  useListAdminTemplates,
+  useCreateAdminTemplate,
+  useRequestTemplateUploadUrl,
+  useGetAdminTemplate,
+  useUpdateAdminTemplate,
+  useDeleteAdminTemplate,
+  useCreateAdminTemplateVersion,
+  useValidateAdminTemplateVersion,
+  usePublishAdminTemplateVersion,
+  useUnpublishAdminTemplateVersion,
+  usePreviewAdminTemplateVersion,
+  type AdminTemplate,
+  type AdminTemplateDetail,
+  type AdminTemplateVersion,
+  type TemplateAsset
+} from '@workspace/api-client-react';
+import { useState, useMemo, type FormEvent, type CSSProperties } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { templateManifestSchema } from '@workspace/template-system';
+import { 
+  AlertTriangle,
+  Archive,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Boxes,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  CircleHelp,
+  Copy,
+  Eye,
+  FileArchive,
+  FileCode2,
+  FileJson,
+  FolderArchive,
+  Globe,
+  Home,
+  LayoutTemplate,
+  LogOut,
+  MoreHorizontal,
+  PackageSearch,
+  Pencil,
+  Play,
+  Plus,
+  RefreshCcw,
+  Rocket,
+  Search,
+  Settings2,
+  ShieldAlert,
+  Star,
+  Trash2,
+  UploadCloud,
+  X,
+  XCircle
+} from 'lucide-react';
+
+
+export function AdminApp() {
+  const auth = useGetAdminAuthStatus({ query: { retry: false, queryKey: getGetAdminAuthStatusQueryKey() } });
+
+  if (auth.isLoading) {
+    return <div className="admin-screen loading">
+      <div className="admin-spinner"></div>
+      <p>جارٍ التحقق من الصلاحيات...</p>
+    </div>;
+  }
+
+  if (auth.isError) {
+    return <div className="admin-screen denied">
+      <ShieldAlert size={48} className="text-danger mb-4" />
+      <h1>صلاحيات غير كافية</h1>
+      <p>هذه الصفحة مخصصة لمديري النظام فقط. حسابك الحالي لا يملك الصلاحيات اللازمة للوصول إلى إدارة القوالب.</p>
+      <Link href="/dashboard" className="admin-btn mt-6">العودة للوحة التحكم</Link>
+    </div>;
+  }
+
+  return <div className="admin-layout" dir="rtl">
+    <aside className="admin-sidebar">
+      <div className="admin-brand">
+        <span className="admin-brand-mark">ϟ</span>
+        <span className="admin-brand-text">LANDING <b>IQ</b> <em>ADMIN</em></span>
+      </div>
+      <nav className="admin-nav">
+        <div className="admin-nav-group">
+          <span>النظام</span>
+          <Link href="/admin/templates" className="active">
+            <LayoutTemplate size={16} /> القوالب
+          </Link>
+        </div>
+      </nav>
+      <div className="admin-sidebar-footer">
+        <Link href="/dashboard" className="admin-nav-link text-muted">
+          <LogOut size={16} /> خروج من لوحة الإدارة
+        </Link>
+      </div>
+    </aside>
+    <main className="admin-main">
+      <Switch>
+        <Route path="/admin/templates" component={TemplatesList} />
+        <Route path="/admin/templates/:id" component={TemplateDetailsWrapper} />
+      </Switch>
+    </main>
+  </div>;
+}
+
+function TemplateDetailsWrapper({ params }: { params: { id: string } }) {
+  return <TemplateDetails id={Number(params.id)} />;
+}
+
+function TemplatesList() {
+  const query = useListAdminTemplates();
+  const [, setLocation] = useLocation();
+  const [search, setSearch] = useState('');
+  const [uploadModal, setUploadModal] = useState(false);
+
+  const items = useMemo(() => {
+    return (query.data || []).filter(t => 
+      t.name.toLowerCase().includes(search.toLowerCase()) || 
+      t.slug.toLowerCase().includes(search.toLowerCase())
+    );
+  }, [query.data, search]);
+
+  return <div className="admin-page">
+    <div className="admin-page-head">
+      <div>
+        <h1>مكتبة القوالب</h1>
+        <p>إدارة قوالب المتاجر وصفحات الهبوط للمنصة.</p>
+      </div>
+      <button className="admin-btn primary" onClick={() => setUploadModal(true)}>
+        <UploadCloud size={16} /> رفع قالب جديد
+      </button>
+    </div>
+
+    <div className="admin-card">
+      <div className="admin-toolbar">
+        <div className="admin-search">
+          <Search size={16} />
+          <input 
+            value={search} 
+            onChange={(e) => setSearch(e.target.value)} 
+            placeholder="ابحث باسم القالب أو الرابط..." 
+          />
+        </div>
+        <div className="admin-toolbar-stats">
+          {items.length} قوالب
+        </div>
+      </div>
+
+      {query.isLoading ? (
+        <div className="admin-loading-state">
+          <div className="admin-spinner" />
+        </div>
+      ) : query.isError ? (
+        <div className="admin-error-state">
+          <AlertTriangle size={24} />
+          <span>خطأ في تحميل القوالب</span>
+          <button onClick={() => query.refetch()} className="admin-btn sm">إعادة المحاولة</button>
+        </div>
+      ) : items.length === 0 ? (
+        <div className="admin-empty-state">
+          <FolderArchive size={48} />
+          <h3>لا توجد قوالب</h3>
+          <p>لم يتم العثور على أي قوالب مطابقة. قم برفع أول قالب للمنصة.</p>
+        </div>
+      ) : (
+        <div className="admin-table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>القالب</th>
+                <th>الرابط (Slug)</th>
+                <th>التصنيف</th>
+                <th>الإصدارات</th>
+                <th>الحالة</th>
+                <th>تاريخ الإضافة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map(t => (
+                <tr key={t.id}>
+                  <td>
+                    <div className="admin-td-primary">
+                      <div className="admin-td-icon"><LayoutTemplate size={16} /></div>
+                      <div>
+                        <strong>{t.name}</strong>
+                        {t.description && <small className="truncate-text">{t.description}</small>}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="ltr-text text-right font-mono">{t.slug}</td>
+                  <td><span className="admin-badge gray">{t.category}</span></td>
+                  <td>{t.versionsCount} {t.latestVersion ? `(الأحدث v${t.latestVersion})` : ''}</td>
+                  <td><StatusBadge status={t.status} /></td>
+                  <td>{new Date(t.createdAt).toLocaleDateString('ar-DZ')}</td>
+                  <td>
+                    <Link href={`/admin/templates/${t.id}`} className="admin-btn icon" title="عرض التفاصيل">
+                      <ChevronRight size={16} />
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+
+    {uploadModal && (
+      <UploadModal 
+        onClose={() => setUploadModal(false)} 
+        onSuccess={(template) => {
+          query.refetch();
+          setLocation(`/admin/templates/${template.id}`);
+        }} 
+      />
+    )}
+  </div>;
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const map: Record<string, { label: string, color: string }> = {
+    'draft': { label: 'مسودة', color: 'gray' },
+    'published': { label: 'منشور', color: 'green' },
+    'archived': { label: 'مؤرشف', color: 'orange' },
+  };
+  const s = map[status] || { label: status, color: 'gray' };
+  return <span className={`admin-badge ${s.color}`}>{s.label}</span>;
+}
+
+function UploadModal({ onClose, onSuccess }: { onClose: () => void, onSuccess: (t: AdminTemplate) => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [step, setStep] = useState(1);
+  
+  const requestUrl = useRequestTemplateUploadUrl();
+  const createTemplate = useCreateAdminTemplate();
+
+  const handleUpload = async () => {
+    if (!file) return;
+    setUploading(true);
+    setError(null);
+
+    try {
+      setStep(1);
+      const ct = file.type === 'application/x-zip-compressed' ? 'application/x-zip-compressed' : 'application/zip';
+      // 1. Request URL
+      const urlRes = await requestUrl.mutateAsync({
+        data: {
+          name: file.name,
+          size: file.size,
+          contentType: ct
+        }
+      });
+
+      setStep(2);
+      // 2. Upload to S3/Storage
+      const res = await fetch(urlRes.uploadURL, {
+        method: 'PUT',
+        body: file,
+        headers: {
+          'Content-Type': ct
+        }
+      });
+      
+      if (!res.ok) throw new Error('فشل في رفع الملف. تأكد من جودة الاتصال.');
+
+      setStep(3);
+      // 3. Create Admin Template
+      const template = await createTemplate.mutateAsync({
+        data: { objectPath: urlRes.objectPath }
+      });
+
+      onSuccess(template);
+    } catch (e: any) {
+      setError(e.message || 'حدث خطأ غير متوقع');
+      setUploading(false);
+    }
+  };
+
+  return <div className="admin-modal-overlay">
+    <div className="admin-modal">
+      <div className="admin-modal-header">
+        <h3>رفع قالب جديد</h3>
+        <button className="admin-btn icon" onClick={onClose}><X size={18} /></button>
+      </div>
+      <div className="admin-modal-body">
+        {error && <div className="admin-alert error"><AlertTriangle size={16} /> {error}</div>}
+        
+        <div className="admin-upload-zone" onClick={() => document.getElementById('template-upload')?.click()}>
+          <input 
+            type="file" 
+            id="template-upload" 
+            accept=".zip,application/zip,application/x-zip-compressed" 
+            hidden 
+            onChange={(e) => setFile(e.target.files?.[0] || null)}
+          />
+          <FileArchive size={40} className="mb-3 text-primary" />
+          {file ? (
+            <div className="admin-upload-file-info">
+              <strong>{file.name}</strong>
+              <span>{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+            </div>
+          ) : (
+            <>
+              <strong>اضغط لاختيار ملف (ZIP)</strong>
+              <span>أو قم بسحب وإسقاط الملف هنا</span>
+            </>
+          )}
+        </div>
+
+        <div className="admin-modal-actions mt-6">
+          <button className="admin-btn" onClick={onClose} disabled={uploading}>إلغاء</button>
+          <button className="admin-btn primary" onClick={handleUpload} disabled={!file || uploading}>
+            {uploading ? (
+              <>
+                <div className="admin-spinner sm" />
+                {step === 1 ? 'جاري التحضير...' : step === 2 ? 'جاري الرفع...' : 'جاري المعالجة...'}
+              </>
+            ) : (
+              'رفع القالب'
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>;
+}
+
+function TemplateDetails({ id }: { id: number }) {
+  const query = useGetAdminTemplate(id);
+  const update = useUpdateAdminTemplate();
+  const remove = useDeleteAdminTemplate();
+  const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
+
+  const [editMode, setEditMode] = useState(false);
+  const [formData, setFormData] = useState<any>({});
+  
+  if (query.isLoading) return <div className="admin-screen loading"><div className="admin-spinner"/></div>;
+  if (query.isError || !query.data) return <div className="admin-screen error">خطأ في تحميل القالب</div>;
+
+  const t = query.data;
+
+  const handleUpdate = async (e: FormEvent) => {
+    e.preventDefault();
+    await update.mutateAsync({ id, data: formData });
+    query.refetch();
+    setEditMode(false);
+  };
+
+  const handleDelete = async () => {
+    if (confirm('هل أنت متأكد من حذف هذا القالب نهائياً؟ لا يمكن التراجع عن هذا الإجراء.')) {
+      await remove.mutateAsync({ id });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/templates'] });
+      setLocation('/admin/templates');
+    }
+  };
+
+  return <div className="admin-page">
+    <div className="admin-breadcrumb">
+      <Link href="/admin/templates">القوالب</Link>
+      <ChevronRight size={14} />
+      <span>{t.name}</span>
+    </div>
+
+    <div className="admin-page-head">
+      <div>
+        <div className="flex items-center gap-3">
+          <h1>{t.name}</h1>
+          <StatusBadge status={t.status} />
+        </div>
+        <p className="font-mono mt-1 text-muted">/{t.slug}</p>
+      </div>
+      <div className="flex gap-2">
+        <button className="admin-btn" onClick={() => { setFormData({ name: t.name, category: t.category, description: t.description, status: t.status }); setEditMode(true); }}>
+          <Pencil size={16} /> تعديل البيانات
+        </button>
+      </div>
+    </div>
+
+    <div className="admin-details-grid">
+      <div className="admin-main-col">
+        <div className="admin-card mb-6">
+          <div className="admin-card-header">
+            <h3>إصدارات القالب</h3>
+            <UploadNewVersion id={id} onUploaded={() => query.refetch()} />
+          </div>
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>الإصدار</th>
+                  <th>مخطط البيانات (Schema)</th>
+                  <th>الحالة</th>
+                  <th>تاريخ الإضافة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.versions.map(v => (
+                  <tr key={v.id}>
+                    <td><strong>v{v.version}</strong></td>
+                    <td className="font-mono text-sm">{v.schemaVersion}</td>
+                    <td><StatusBadge status={v.status} /></td>
+                    <td>{new Date(v.createdAt).toLocaleDateString('ar-DZ')}</td>
+                    <td>
+                      <VersionActions templateId={id} version={v} onUpdated={() => query.refetch()} />
+                    </td>
+                  </tr>
+                ))}
+                {t.versions.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="text-center text-muted py-6">لا توجد إصدارات مسجلة</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div className="admin-side-col">
+        <div className="admin-card mb-6">
+          <h3>معلومات القالب</h3>
+          <div className="admin-info-list mt-4">
+            <div className="admin-info-item">
+              <span>التصنيف</span>
+              <strong>{t.category}</strong>
+            </div>
+            <div className="admin-info-item">
+              <span>تاريخ الإنشاء</span>
+              <strong>{new Date(t.createdAt).toLocaleDateString('ar-DZ')}</strong>
+            </div>
+            <div className="admin-info-item">
+              <span>آخر تحديث</span>
+              <strong>{new Date(t.updatedAt).toLocaleDateString('ar-DZ')}</strong>
+            </div>
+            <div className="admin-info-item vertical">
+              <span>الوصف</span>
+              <p>{t.description || 'لا يوجد وصف'}</p>
+            </div>
+          </div>
+        </div>
+
+        {t.status === 'archived' && (
+          <div className="admin-card danger-zone">
+            <h3>منطقة الخطر</h3>
+            <p>يمكن حذف القالب نهائياً لأنه مؤرشف.</p>
+            <button className="admin-btn danger w-full mt-3" onClick={handleDelete}>
+              <Trash2 size={16} /> حذف القالب نهائياً
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+
+    {editMode && (
+      <div className="admin-modal-overlay">
+        <div className="admin-modal">
+          <div className="admin-modal-header">
+            <h3>تعديل بيانات القالب</h3>
+            <button className="admin-btn icon" onClick={() => setEditMode(false)}><X size={18} /></button>
+          </div>
+          <form className="admin-modal-body" onSubmit={handleUpdate}>
+            <div className="admin-form-group">
+              <label>الاسم</label>
+              <input type="text" value={formData.name || ''} onChange={e => setFormData({...formData, name: e.target.value})} required />
+            </div>
+            <div className="admin-form-group">
+              <label>التصنيف</label>
+              <input type="text" value={formData.category || ''} onChange={e => setFormData({...formData, category: e.target.value})} required />
+            </div>
+            <div className="admin-form-group">
+              <label>الوصف</label>
+              <textarea value={formData.description || ''} onChange={e => setFormData({...formData, description: e.target.value})} rows={3}></textarea>
+            </div>
+            <div className="admin-form-group">
+              <label>الحالة</label>
+              <select value={formData.status || 'draft'} onChange={e => setFormData({...formData, status: e.target.value})}>
+                <option value="draft">مسودة</option>
+                <option value="archived">مؤرشف</option>
+              </select>
+            </div>
+            <div className="admin-modal-actions mt-6">
+              <button type="button" className="admin-btn" onClick={() => setEditMode(false)}>إلغاء</button>
+              <button type="submit" className="admin-btn primary" disabled={update.isPending}>حفظ التغييرات</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    )}
+  </div>;
+}
+
+function UploadNewVersion({ id, onUploaded }: { id: number, onUploaded: () => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  
+  const requestUrl = useRequestTemplateUploadUrl();
+  const createVersion = useCreateAdminTemplateVersion();
+
+  const handleUpload = async () => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const ct = file.type === 'application/x-zip-compressed' ? 'application/x-zip-compressed' : 'application/zip';
+      const urlRes = await requestUrl.mutateAsync({
+        data: {
+          name: file.name,
+          size: file.size,
+          contentType: ct
+        }
+      });
+
+      const res = await fetch(urlRes.uploadURL, {
+        method: 'PUT',
+        body: file,
+        headers: { 'Content-Type': ct }
+      });
+      
+      if (!res.ok) throw new Error('فشل الرفع');
+
+      await createVersion.mutateAsync({
+        id,
+        data: { objectPath: urlRes.objectPath }
+      });
+
+      onUploaded();
+      setFile(null);
+    } catch (e: any) {
+      alert(e.message || 'خطأ في الرفع');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return <div className="flex gap-2">
+    <input type="file" id={`v-upload-${id}`} hidden accept=".zip" onChange={e => setFile(e.target.files?.[0] || null)} />
+    {!file ? (
+      <button className="admin-btn sm" onClick={() => document.getElementById(`v-upload-${id}`)?.click()}>
+        <Plus size={14} /> إصدار جديد (ZIP)
+      </button>
+    ) : (
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-mono truncate max-w-[100px]">{file.name}</span>
+        <button className="admin-btn sm primary" onClick={handleUpload} disabled={uploading}>
+          {uploading ? 'جاري الرفع...' : 'تأكيد'}
+        </button>
+        <button className="admin-btn sm icon" onClick={() => setFile(null)} disabled={uploading}><X size={14}/></button>
+      </div>
+    )}
+  </div>;
+}
+
+function VersionActions({ templateId, version, onUpdated }: { templateId: number, version: AdminTemplateVersion, onUpdated: () => void }) {
+  const validate = useValidateAdminTemplateVersion();
+  const publish = usePublishAdminTemplateVersion();
+  const unpublish = useUnpublishAdminTemplateVersion();
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  const doValidate = async () => {
+    try {
+      const res = await validate.mutateAsync({ id: version.id });
+      if (res.valid) {
+        alert('القالب صالح وصحيح.');
+      } else {
+        alert('أخطاء في القالب:\n' + res.errors.join('\n'));
+      }
+    } catch (e) {
+      alert('فشل الفحص');
+    }
+  };
+
+  const doPublish = async () => {
+    if (confirm('تأكيد نشر هذا الإصدار؟')) {
+      await publish.mutateAsync({ id: version.id });
+      onUpdated();
+    }
+  };
+
+  const doUnpublish = async () => {
+    if (confirm('تأكيد إلغاء نشر هذا الإصدار؟')) {
+      await unpublish.mutateAsync({ id: version.id });
+      onUpdated();
+    }
+  };
+
+  return <div className="flex gap-2">
+    <button className="admin-btn icon" title="معاينة" onClick={() => setPreviewOpen(true)}>
+      <Eye size={15} />
+    </button>
+    <button className="admin-btn icon" title="فحص المخطط" onClick={doValidate} disabled={validate.isPending}>
+      <CheckCircle2 size={15} />
+    </button>
+    {version.status === 'draft' && (
+      <button className="admin-btn icon text-green" title="نشر" onClick={doPublish} disabled={publish.isPending}>
+        <Globe size={15} />
+      </button>
+    )}
+    {version.status === 'published' && (
+      <button className="admin-btn icon text-orange" title="إلغاء النشر" onClick={doUnpublish} disabled={unpublish.isPending}>
+        <Archive size={15} />
+      </button>
+    )}
+
+    {previewOpen && (
+      <PreviewModal templateId={templateId} versionId={version.id} onClose={() => setPreviewOpen(false)} />
+    )}
+  </div>;
+}
+
+function PreviewModal({ templateId, versionId, onClose }: { templateId: number, versionId: number, onClose: () => void }) {
+  const query = usePreviewAdminTemplateVersion(versionId);
+
+  return <div className="admin-modal-overlay fullscreen">
+    <div className="admin-modal fullscreen-modal">
+      <div className="admin-modal-header">
+        <h3>معاينة القالب (v{versionId})</h3>
+        <button className="admin-btn icon" onClick={onClose}><X size={18} /></button>
+      </div>
+      <div className="admin-modal-body p-0 overflow-y-auto bg-gray-50 h-full">
+        {query.isLoading ? (
+          <div className="admin-loading-state h-full"><div className="admin-spinner" /></div>
+        ) : query.isError || !query.data ? (
+          <div className="admin-error-state h-full"><AlertTriangle size={24}/> خطأ في التحميل</div>
+        ) : (
+          <div className="preview-canvas">
+            <TemplateRenderer manifest={query.data.manifest as any} assets={query.data.assets} />
+          </div>
+        )}
+      </div>
+    </div>
+  </div>;
+}
+
+// ----- TEMPLATE RENDERER -----
+
+function TemplateRenderer({ manifest, assets }: { manifest: unknown, assets: TemplateAsset[] }) {
+  const parsed = templateManifestSchema.safeParse(manifest);
+  if (!parsed.success) return <div className="p-8 text-center text-gray-500">بيانات القالب غير صالحة للمعاينة.</div>;
+  const validatedManifest = parsed.data;
+
+  const resolveAsset = (url: string) => {
+    if (!url) return '';
+    if (url.startsWith('asset://')) {
+      const fileName = url.replace('asset://', '');
+      const asset = assets.find(a => a.path === fileName);
+      return asset ? asset.url : url;
+    }
+    return url;
+  };
+
+  const theme = validatedManifest.theme;
+  const rootStyle = {
+    '--t-primary': theme.colors?.primary || '#3b82f6',
+    '--t-secondary': theme.colors?.secondary || '#1e40af',
+    '--t-background': theme.colors?.background || '#ffffff',
+    '--t-text': theme.colors?.text || '#111827',
+    'fontFamily': theme.typography.body
+  } as CSSProperties;
+
+  return <div className="t-renderer-root" style={rootStyle} dir="rtl">
+    {validatedManifest.sections.filter((sec) => sec.enabled).map((sec) => {
+      const type = sec.type;
+      const data = sec.props;
+      
+      switch(type) {
+        case 'navigation': return <TNavigation key={sec.id} data={data} resolve={resolveAsset} />;
+        case 'hero': return <THero key={sec.id} data={data} resolve={resolveAsset} />;
+        case 'product': return <TProduct key={sec.id} data={data} resolve={resolveAsset} />;
+        case 'benefits': return <TBenefits key={sec.id} data={data} resolve={resolveAsset} />;
+        case 'features': return <TFeatures key={sec.id} data={data} resolve={resolveAsset} />;
+        case 'gallery': return <TGallery key={sec.id} data={data} resolve={resolveAsset} />;
+        case 'testimonials': return <TTestimonials key={sec.id} data={data} resolve={resolveAsset} />;
+        case 'faq': return <TFAQ key={sec.id} data={data} resolve={resolveAsset} />;
+        case 'cta': return <TCTA key={sec.id} data={data} resolve={resolveAsset} />;
+        case 'order-form': return <TOrderForm key={sec.id} data={data} resolve={resolveAsset} />;
+        case 'footer': return <TFooter key={sec.id} data={data} resolve={resolveAsset} />;
+        default: return null;
+      }
+    })}
+  </div>;
+}
+
+const TNavigation = ({ data, resolve }: any) => (
+  <header className="t-nav">
+    <div className="t-container">
+      <div className="t-logo-text">{data.logo || 'المتجر'}</div>
+      <div className="t-nav-links">
+        {(data.links || []).map((l:any, i:number) => <a key={i} href={l.href}>{l.label}</a>)}
+      </div>
+    </div>
+  </header>
+);
+
+const THero = ({ data, resolve }: any) => (
+  <section className="t-hero">
+    <div className="t-container t-hero-content">
+      {data.eyebrow && <span>{data.eyebrow}</span>}
+      <h1>{data.title}</h1>
+      <p>{data.subtitle}</p>
+      {data.ctaLabel && <button type="button" className="t-btn">{data.ctaLabel}</button>}
+    </div>
+    {data.image && <div className="t-hero-img"><img src={resolve(data.image)} alt="Hero" /></div>}
+  </section>
+);
+
+const TProduct = ({ data, resolve }: any) => (
+  <section className="t-section t-product">
+    <div className="t-container t-product-grid">
+      <div className="t-product-gallery">
+        {data.image && <img src={resolve(data.image)} alt="" className="t-product-main-img" />}
+      </div>
+      <div className="t-product-info">
+        <h2>{data.title}</h2>
+        <div className="t-product-price">
+          <span className="t-price">{data.priceLabel}</span>
+        </div>
+        <p>{data.description}</p>
+        <button type="button" className="t-btn w-full mt-4">{data.buttonLabel || 'اطلب الآن'}</button>
+      </div>
+    </div>
+  </section>
+);
+
+const TBenefits = ({ data, resolve }: any) => (
+  <section className="t-section t-benefits bg-gray-50">
+    <div className="t-container">
+      <h2 className="t-section-title">{data.title}</h2>
+      <div className="t-grid t-grid-3">
+        {(data.items || []).map((b:any, i:number) => (
+          <div key={i} className="t-benefit-card">
+            <h3>{b.title}</h3>
+            <p>{b.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const TFeatures = ({ data, resolve }: any) => (
+  <section className="t-section t-features">
+    <div className="t-container">
+      <h2 className="t-section-title">{data.title}</h2>
+      <div className="t-grid t-grid-2">
+        {(data.items || []).map((f:any, i:number) => (
+          <div key={i} className="t-feature-row">
+            <div className="t-feature-content">
+              <h3>{f.title}</h3>
+              <p>{f.description}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const TGallery = ({ data, resolve }: any) => (
+  <section className="t-section t-gallery">
+    <div className="t-container">
+      <h2 className="t-section-title">{data.title}</h2>
+      <div className="t-grid t-grid-auto">
+        {(data.images || []).map((img:string, i:number) => (
+          <img key={i} src={resolve(img)} alt="Gallery" className="t-gallery-img" />
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const TTestimonials = ({ data, resolve }: any) => (
+  <section className="t-section t-testimonials bg-gray-50">
+    <div className="t-container">
+      <h2 className="t-section-title">{data.title}</h2>
+      <div className="t-grid t-grid-3">
+        {(data.items || []).map((t:any, i:number) => (
+          <div key={i} className="t-testim-card">
+            <div className="t-stars">
+              <Star size={16} fill="currentColor" />
+              <Star size={16} fill="currentColor" />
+              <Star size={16} fill="currentColor" />
+              <Star size={16} fill="currentColor" />
+              <Star size={16} fill="currentColor" />
+            </div>
+            <p>"{t.quote}"</p>
+            <div className="t-testim-author">
+              <strong>{t.name}</strong>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const TFAQ = ({ data, resolve }: any) => (
+  <section className="t-section t-faq">
+    <div className="t-container max-w-2xl">
+      <h2 className="t-section-title">{data.title}</h2>
+      <div className="t-faq-list">
+        {(data.items || []).map((q:any, i:number) => (
+          <details key={i} className="t-faq-item">
+            <summary>{q.question}</summary>
+            <p>{q.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const TCTA = ({ data, resolve }: any) => (
+  <section className="t-section t-cta">
+    <div className="t-container text-center">
+      <h2>{data.title}</h2>
+      <p>{data.subtitle}</p>
+      <button type="button" className="t-btn mt-6">{data.buttonLabel}</button>
+    </div>
+  </section>
+);
+
+const TOrderForm = ({ data, resolve }: any) => (
+  <section className="t-section t-order bg-gray-50">
+    <div className="t-container max-w-xl">
+      <div className="t-order-box">
+        <h2 className="t-section-title !mb-2">{data.title || 'اطلب الآن'}</h2>
+        <p className="text-center mb-6 text-gray-600">{data.subtitle || 'الرجاء إدخال معلوماتك وسنتصل بك لتأكيد الطلب'}</p>
+        
+        <div className="t-form">
+          <input type="text" placeholder="الاسم الكامل" disabled className="t-input" />
+          <input type="tel" placeholder="رقم الهاتف" disabled className="t-input" />
+          <select disabled className="t-input"><option>الولاية</option></select>
+          <input type="text" placeholder="البلدية / العنوان" disabled className="t-input" />
+          <button type="button" disabled className="t-btn w-full mt-4">{data.buttonLabel || 'تأكيد الطلب'}</button>
+        </div>
+        <div className="text-center mt-4 text-sm text-gray-500">معاينة فقط - لا يمكن إرسال طلبات</div>
+      </div>
+    </div>
+  </section>
+);
+
+const TFooter = ({ data, resolve }: any) => (
+  <footer className="t-footer">
+    <div className="t-container">
+      <div className="t-footer-grid">
+        <div>
+          <h3>{data.brand || 'المتجر'}</h3>
+          <p>{data.description}</p>
+        </div>
+        <div>
+          <h4>روابط سريعة</h4>
+          <ul>
+            {(data.links || []).map((l:any, i:number) => <li key={i}><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </div>
+      </div>
+      <div className="t-footer-bottom">
+        <p>{data.copyright || 'جميع الحقوق محفوظة © 2025'}</p>
+      </div>
+    </div>
+  </footer>
+);

@@ -21,6 +21,9 @@ import type {
 
 import type {
   AdminAuthStatus,
+  AdminTemplate,
+  AdminTemplateDetail,
+  AdminTemplateVersion,
   Customer,
   DashboardSummary,
   Domain,
@@ -40,6 +43,12 @@ import type {
   Store,
   StoreInput,
   StoreUpdate,
+  TemplateBundleInput,
+  TemplateMetadataUpdate,
+  TemplatePreview,
+  TemplateUploadRequest,
+  TemplateUploadResponse,
+  TemplateValidationResult,
   WalletSummary
 } from './api.schemas';
 
@@ -1919,4 +1928,828 @@ export const useDeleteDomain = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getDeleteDomainMutationOptions(options));
     }
+
+export const getRequestTemplateUploadUrlUrl = () => {
+
+
+
+
+  return `/api/admin/template-uploads/request-url`
+}
+
+/**
+ * @summary Request a direct upload URL for a template bundle
+ */
+export const requestTemplateUploadUrl = async (templateUploadRequest: TemplateUploadRequest, options?: Parameters<typeof customFetch>[1]): Promise<TemplateUploadResponse> => {
+
+  return customFetch<TemplateUploadResponse>(getRequestTemplateUploadUrlUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(templateUploadRequest)
+  }
+);}
+
+
+
+
+
+export const getRequestTemplateUploadUrlMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestTemplateUploadUrl>>, TError,{data: BodyType<TemplateUploadRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestTemplateUploadUrl>>, TError,{data: BodyType<TemplateUploadRequest>}, TContext> => {
+
+const mutationKey = ['requestTemplateUploadUrl'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestTemplateUploadUrl>>, {data: BodyType<TemplateUploadRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestTemplateUploadUrl(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestTemplateUploadUrlMutationResult = NonNullable<Awaited<ReturnType<typeof requestTemplateUploadUrl>>>
+    export type RequestTemplateUploadUrlMutationBody = BodyType<TemplateUploadRequest>
+    export type RequestTemplateUploadUrlMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Request a direct upload URL for a template bundle
+ */
+export const useRequestTemplateUploadUrl = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestTemplateUploadUrl>>, TError,{data: BodyType<TemplateUploadRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestTemplateUploadUrl>>,
+        TError,
+        {data: BodyType<TemplateUploadRequest>},
+        TContext
+      > => {
+      return useMutation(getRequestTemplateUploadUrlMutationOptions(options));
+    }
+
+export const getListAdminTemplatesUrl = () => {
+
+
+
+
+  return `/api/admin/templates`
+}
+
+/**
+ * @summary List templates
+ */
+export const listAdminTemplates = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminTemplate[]> => {
+
+  return customFetch<AdminTemplate[]>(getListAdminTemplatesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminTemplatesQueryKey = () => {
+    return [
+    `/api/admin/templates`
+    ] as const;
+    }
+
+
+export const getListAdminTemplatesQueryOptions = <TData = Awaited<ReturnType<typeof listAdminTemplates>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminTemplates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminTemplatesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminTemplates>>> = ({ signal }) => listAdminTemplates({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminTemplates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminTemplatesQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminTemplates>>>
+export type ListAdminTemplatesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List templates
+ */
+
+export function useListAdminTemplates<TData = Awaited<ReturnType<typeof listAdminTemplates>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminTemplates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminTemplatesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateAdminTemplateUrl = () => {
+
+
+
+
+  return `/api/admin/templates`
+}
+
+/**
+ * @summary Create a template from an uploaded bundle
+ */
+export const createAdminTemplate = async (templateBundleInput: TemplateBundleInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminTemplateDetail> => {
+
+  return customFetch<AdminTemplateDetail>(getCreateAdminTemplateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(templateBundleInput)
+  }
+);}
+
+
+
+
+
+export const getCreateAdminTemplateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminTemplate>>, TError,{data: BodyType<TemplateBundleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminTemplate>>, TError,{data: BodyType<TemplateBundleInput>}, TContext> => {
+
+const mutationKey = ['createAdminTemplate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminTemplate>>, {data: BodyType<TemplateBundleInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAdminTemplate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminTemplate>>>
+    export type CreateAdminTemplateMutationBody = BodyType<TemplateBundleInput>
+    export type CreateAdminTemplateMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create a template from an uploaded bundle
+ */
+export const useCreateAdminTemplate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminTemplate>>, TError,{data: BodyType<TemplateBundleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminTemplate>>,
+        TError,
+        {data: BodyType<TemplateBundleInput>},
+        TContext
+      > => {
+      return useMutation(getCreateAdminTemplateMutationOptions(options));
+    }
+
+export const getGetAdminTemplateUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/templates/${id}`
+}
+
+export const getAdminTemplate = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<AdminTemplateDetail> => {
+
+  return customFetch<AdminTemplateDetail>(getGetAdminTemplateUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminTemplateQueryKey = (id: number,) => {
+    return [
+    `/api/admin/templates/${id}`
+    ] as const;
+    }
+
+
+export const getGetAdminTemplateQueryOptions = <TData = Awaited<ReturnType<typeof getAdminTemplate>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminTemplate>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminTemplateQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminTemplate>>> = ({ signal }) => getAdminTemplate(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminTemplate>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminTemplateQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminTemplate>>>
+export type GetAdminTemplateQueryError = ErrorType<unknown>
+
+
+
+export function useGetAdminTemplate<TData = Awaited<ReturnType<typeof getAdminTemplate>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminTemplate>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminTemplateQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminTemplateUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/templates/${id}`
+}
+
+export const updateAdminTemplate = async (id: number,
+    templateMetadataUpdate: TemplateMetadataUpdate, options?: Parameters<typeof customFetch>[1]): Promise<AdminTemplate> => {
+
+  return customFetch<AdminTemplate>(getUpdateAdminTemplateUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(templateMetadataUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminTemplateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminTemplate>>, TError,{id: number;data: BodyType<TemplateMetadataUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminTemplate>>, TError,{id: number;data: BodyType<TemplateMetadataUpdate>}, TContext> => {
+
+const mutationKey = ['updateAdminTemplate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminTemplate>>, {id: number;data: BodyType<TemplateMetadataUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAdminTemplate(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminTemplate>>>
+    export type UpdateAdminTemplateMutationBody = BodyType<TemplateMetadataUpdate>
+    export type UpdateAdminTemplateMutationError = ErrorType<unknown>
+
+    export const useUpdateAdminTemplate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminTemplate>>, TError,{id: number;data: BodyType<TemplateMetadataUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminTemplate>>,
+        TError,
+        {id: number;data: BodyType<TemplateMetadataUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateAdminTemplateMutationOptions(options));
+    }
+
+export const getDeleteAdminTemplateUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/templates/${id}`
+}
+
+export const deleteAdminTemplate = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteAdminTemplateUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAdminTemplateMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminTemplate>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminTemplate>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteAdminTemplate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminTemplate>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminTemplate(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminTemplate>>>
+
+    export type DeleteAdminTemplateMutationError = ErrorType<void>
+
+    export const useDeleteAdminTemplate = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminTemplate>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminTemplate>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteAdminTemplateMutationOptions(options));
+    }
+
+export const getCreateAdminTemplateVersionUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/templates/${id}/versions`
+}
+
+export const createAdminTemplateVersion = async (id: number,
+    templateBundleInput: TemplateBundleInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminTemplateVersion> => {
+
+  return customFetch<AdminTemplateVersion>(getCreateAdminTemplateVersionUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(templateBundleInput)
+  }
+);}
+
+
+
+
+
+export const getCreateAdminTemplateVersionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminTemplateVersion>>, TError,{id: number;data: BodyType<TemplateBundleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminTemplateVersion>>, TError,{id: number;data: BodyType<TemplateBundleInput>}, TContext> => {
+
+const mutationKey = ['createAdminTemplateVersion'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminTemplateVersion>>, {id: number;data: BodyType<TemplateBundleInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createAdminTemplateVersion(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminTemplateVersionMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminTemplateVersion>>>
+    export type CreateAdminTemplateVersionMutationBody = BodyType<TemplateBundleInput>
+    export type CreateAdminTemplateVersionMutationError = ErrorType<unknown>
+
+    export const useCreateAdminTemplateVersion = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminTemplateVersion>>, TError,{id: number;data: BodyType<TemplateBundleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminTemplateVersion>>,
+        TError,
+        {id: number;data: BodyType<TemplateBundleInput>},
+        TContext
+      > => {
+      return useMutation(getCreateAdminTemplateVersionMutationOptions(options));
+    }
+
+export const getValidateAdminTemplateVersionUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/template-versions/${id}/validate`
+}
+
+export const validateAdminTemplateVersion = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<TemplateValidationResult> => {
+
+  return customFetch<TemplateValidationResult>(getValidateAdminTemplateVersionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getValidateAdminTemplateVersionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof validateAdminTemplateVersion>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof validateAdminTemplateVersion>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['validateAdminTemplateVersion'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof validateAdminTemplateVersion>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  validateAdminTemplateVersion(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ValidateAdminTemplateVersionMutationResult = NonNullable<Awaited<ReturnType<typeof validateAdminTemplateVersion>>>
+
+    export type ValidateAdminTemplateVersionMutationError = ErrorType<unknown>
+
+    export const useValidateAdminTemplateVersion = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof validateAdminTemplateVersion>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof validateAdminTemplateVersion>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getValidateAdminTemplateVersionMutationOptions(options));
+    }
+
+export const getPublishAdminTemplateVersionUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/template-versions/${id}/publish`
+}
+
+export const publishAdminTemplateVersion = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<AdminTemplateVersion> => {
+
+  return customFetch<AdminTemplateVersion>(getPublishAdminTemplateVersionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPublishAdminTemplateVersionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishAdminTemplateVersion>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof publishAdminTemplateVersion>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['publishAdminTemplateVersion'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishAdminTemplateVersion>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  publishAdminTemplateVersion(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublishAdminTemplateVersionMutationResult = NonNullable<Awaited<ReturnType<typeof publishAdminTemplateVersion>>>
+
+    export type PublishAdminTemplateVersionMutationError = ErrorType<unknown>
+
+    export const usePublishAdminTemplateVersion = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishAdminTemplateVersion>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof publishAdminTemplateVersion>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getPublishAdminTemplateVersionMutationOptions(options));
+    }
+
+export const getUnpublishAdminTemplateVersionUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/template-versions/${id}/unpublish`
+}
+
+export const unpublishAdminTemplateVersion = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<AdminTemplateVersion> => {
+
+  return customFetch<AdminTemplateVersion>(getUnpublishAdminTemplateVersionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getUnpublishAdminTemplateVersionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unpublishAdminTemplateVersion>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unpublishAdminTemplateVersion>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['unpublishAdminTemplateVersion'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unpublishAdminTemplateVersion>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  unpublishAdminTemplateVersion(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnpublishAdminTemplateVersionMutationResult = NonNullable<Awaited<ReturnType<typeof unpublishAdminTemplateVersion>>>
+
+    export type UnpublishAdminTemplateVersionMutationError = ErrorType<unknown>
+
+    export const useUnpublishAdminTemplateVersion = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unpublishAdminTemplateVersion>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof unpublishAdminTemplateVersion>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getUnpublishAdminTemplateVersionMutationOptions(options));
+    }
+
+export const getPreviewAdminTemplateVersionUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/template-versions/${id}/preview`
+}
+
+export const previewAdminTemplateVersion = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<TemplatePreview> => {
+
+  return customFetch<TemplatePreview>(getPreviewAdminTemplateVersionUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getPreviewAdminTemplateVersionQueryKey = (id: number,) => {
+    return [
+    `/api/admin/template-versions/${id}/preview`
+    ] as const;
+    }
+
+
+export const getPreviewAdminTemplateVersionQueryOptions = <TData = Awaited<ReturnType<typeof previewAdminTemplateVersion>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof previewAdminTemplateVersion>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPreviewAdminTemplateVersionQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof previewAdminTemplateVersion>>> = ({ signal }) => previewAdminTemplateVersion(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof previewAdminTemplateVersion>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type PreviewAdminTemplateVersionQueryResult = NonNullable<Awaited<ReturnType<typeof previewAdminTemplateVersion>>>
+export type PreviewAdminTemplateVersionQueryError = ErrorType<unknown>
+
+
+
+export function usePreviewAdminTemplateVersion<TData = Awaited<ReturnType<typeof previewAdminTemplateVersion>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof previewAdminTemplateVersion>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getPreviewAdminTemplateVersionQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminTemplateAssetUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/template-assets/${id}`
+}
+
+export const getAdminTemplateAsset = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetAdminTemplateAssetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminTemplateAssetQueryKey = (id: number,) => {
+    return [
+    `/api/admin/template-assets/${id}`
+    ] as const;
+    }
+
+
+export const getGetAdminTemplateAssetQueryOptions = <TData = Awaited<ReturnType<typeof getAdminTemplateAsset>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminTemplateAsset>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminTemplateAssetQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminTemplateAsset>>> = ({ signal }) => getAdminTemplateAsset(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminTemplateAsset>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminTemplateAssetQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminTemplateAsset>>>
+export type GetAdminTemplateAssetQueryError = ErrorType<unknown>
+
+
+
+export function useGetAdminTemplateAsset<TData = Awaited<ReturnType<typeof getAdminTemplateAsset>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminTemplateAsset>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminTemplateAssetQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 

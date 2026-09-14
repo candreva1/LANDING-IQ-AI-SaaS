@@ -8,6 +8,13 @@
       "when": 1789346666376,
       "tag": "0000_phase_0_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789411200000,
+      "tag": "0001_template_version_immutability",
+      "breakpoints": true
     }
   ]
 }

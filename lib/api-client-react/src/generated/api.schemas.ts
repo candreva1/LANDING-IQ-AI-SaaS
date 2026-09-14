@@ -5,6 +5,147 @@
  * LANDING IQ AI merchant platform API
  * OpenAPI spec version: 0.1.0
  */
+export type TemplateUploadRequestContentType = typeof TemplateUploadRequestContentType[keyof typeof TemplateUploadRequestContentType];
+
+
+export const TemplateUploadRequestContentType = {
+  'application/zip': 'application/zip',
+  'application/x-zip-compressed': 'application/x-zip-compressed',
+} as const;
+
+export interface TemplateUploadRequest {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 26214400
+     */
+  size: number;
+  contentType: TemplateUploadRequestContentType;
+}
+
+export interface TemplateUploadResponse {
+  uploadURL: string;
+  objectPath: string;
+}
+
+export interface TemplateBundleInput {
+  /** @pattern ^/objects/uploads/[a-f0-9-]+$ */
+  objectPath: string;
+}
+
+export type TemplateMetadataUpdateStatus = typeof TemplateMetadataUpdateStatus[keyof typeof TemplateMetadataUpdateStatus];
+
+
+export const TemplateMetadataUpdateStatus = {
+  draft: 'draft',
+  archived: 'archived',
+} as const;
+
+export interface TemplateMetadataUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 150
+     */
+  name?: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  category?: string;
+  /**
+     * @maxLength 1000
+     * @nullable
+     */
+  description?: string | null;
+  status?: TemplateMetadataUpdateStatus;
+}
+
+export type TemplateAssetAssetType = typeof TemplateAssetAssetType[keyof typeof TemplateAssetAssetType];
+
+
+export const TemplateAssetAssetType = {
+  preview: 'preview',
+  asset: 'asset',
+} as const;
+
+export interface TemplateAsset {
+  id: number;
+  path: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  assetType: TemplateAssetAssetType;
+  url: string;
+}
+
+export type AdminTemplateVersionStatus = typeof AdminTemplateVersionStatus[keyof typeof AdminTemplateVersionStatus];
+
+
+export const AdminTemplateVersionStatus = {
+  draft: 'draft',
+  published: 'published',
+  archived: 'archived',
+} as const;
+
+export type AdminTemplateVersionManifest = { [key: string]: unknown };
+
+export interface AdminTemplateVersion {
+  id: number;
+  templateId: number;
+  version: number;
+  schemaVersion: string;
+  status: AdminTemplateVersionStatus;
+  manifest: AdminTemplateVersionManifest;
+  assets: TemplateAsset[];
+  createdAt: string;
+  /** @nullable */
+  publishedAt: string | null;
+}
+
+export type AdminTemplateStatus = typeof AdminTemplateStatus[keyof typeof AdminTemplateStatus];
+
+
+export const AdminTemplateStatus = {
+  draft: 'draft',
+  published: 'published',
+  archived: 'archived',
+} as const;
+
+export interface AdminTemplate {
+  id: number;
+  slug: string;
+  name: string;
+  category: string;
+  /** @nullable */
+  description: string | null;
+  status: AdminTemplateStatus;
+  versionsCount: number;
+  /** @nullable */
+  latestVersion: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AdminTemplateDetail = AdminTemplate & {
+  versions: AdminTemplateVersion[];
+};
+
+export interface TemplateValidationResult {
+  valid: boolean;
+  errors: string[];
+}
+
+export type TemplatePreviewManifest = { [key: string]: unknown };
+
+export interface TemplatePreview {
+  manifest: TemplatePreviewManifest;
+  assets: TemplateAsset[];
+}
+
 export interface HealthStatus {
   status: string;
 }

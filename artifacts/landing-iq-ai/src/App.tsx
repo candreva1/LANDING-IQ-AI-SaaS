@@ -34,6 +34,7 @@ import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { ClerkProvider, SignIn, SignUp, useAuth } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { DashboardApp } from '@/dashboard';
+import { AdminApp } from '@/admin';
 
 const queryClient = new QueryClient();
 
@@ -256,6 +257,8 @@ function Router() {
     <Route path="/sign-up/*?" component={() => <div className="auth-page"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} forceRedirectUrl={`${basePath}/dashboard`} /></div>} />
     <Route path="/dashboard" component={() => isSignedIn ? <DashboardApp /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard/:rest*" component={() => isSignedIn ? <DashboardApp /> : <SignInRedirect setLocation={setLocation} />} />
+    <Route path="/admin/templates" component={() => isSignedIn ? <AdminApp /> : <SignInRedirect setLocation={setLocation} />} />
+    <Route path="/admin/templates/:rest*" component={() => isSignedIn ? <AdminApp /> : <SignInRedirect setLocation={setLocation} />} />
     <Route component={NotFound} />
   </Switch></ErrorBoundary>;
 }
