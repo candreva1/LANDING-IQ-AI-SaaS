@@ -1,0 +1,84 @@
+TEMPLATE SCHEMA INSPECTION — READ ONLY
+
+The template upload is failing because the exported MobileParts Store
+template does not match the actual Template Manifest schema used by this SaaS.
+
+I need an exact schema inspection before making any changes.
+
+DO NOT:
+- modify the database
+- modify existing templates
+- modify Phase 1, Phase 2, or Phase 3
+- create or seed a template
+- change the template architecture
+- loosen validation
+- make the validator accept invalid templates
+- bypass Zod validation
+
+Inspect the ACTUAL source schema used by the current Template Manager and
+template upload/validation system.
+
+Specifically inspect:
+- templateManifestSchema
+- templateSectionSchema
+- theme schema
+- asset schema
+- navigation schema
+- footer schema
+- every supported section's props schema
+- schemaVersion requirements
+- metadata requirements
+
+The current external template produced by the second Replit project fails with:
+
+schemaVersion expected "1.0"
+metadata expected object
+theme.colors expected object
+theme.typography expected object
+theme.radius must be:
+none | small | medium | large
+theme has unrecognized direct keys
+navigation expected object
+footer expected object
+assets must be strings
+many section props contain unrecognized keys
+sections also contain unsupported top-level keys
+
+DO NOT fix these errors by weakening the schema.
+
+Instead, produce an exact, practical TEMPLATE EXPORT SPECIFICATION that another
+frontend-only template project can follow.
+
+Include:
+
+1. The exact valid top-level template.json structure.
+2. Exact required and optional fields.
+3. Exact theme structure with valid values.
+4. Exact asset format.
+5. Exact supported section types.
+6. For EVERY supported section type, provide the allowed props and their types.
+7. Provide one minimal VALID example of template.json.
+8. Provide one realistic example for:
+   navigation
+   hero
+   product
+   benefits
+   features
+   gallery
+   cta
+   footer
+9. Explain how asset references must be written.
+10. Explain which fields must NOT be included.
+
+Use the schema currently implemented in the repository as the single source
+of truth. Do not infer or invent fields.
+
+Run typecheck if needed to verify your inspection, but do not make code changes.
+
+Final response:
+
+TEMPLATE SCHEMA SPECIFICATION READY
+
+Then output the exact specification.
+
+STOP.
