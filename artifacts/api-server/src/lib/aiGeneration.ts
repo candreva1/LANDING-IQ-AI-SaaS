@@ -63,9 +63,15 @@ export async function generateLandingContent(input: {
   } catch (error) {
     throw new AiProviderError(error instanceof DOMException && error.name === "TimeoutError" ? "AI_TIMEOUT" : "AI_PROVIDER_UNAVAILABLE", "تعذر الاتصال بخدمة الذكاء الاصطناعي.");
   }
-  if (!response.ok) throw new AiProviderError("AI_PROVIDER_UNAVAILABLE", "خدمة الذكاء الاصطناعي غير متاحة حالياً.");
-  const body = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
-  const raw = body.choices?.[0]?.message?.content;
+  const body = await response.json().catch(() => null) as {
+    choices?: Array<{ message?: { content?: string } }>;
+    error?: { code?: string; type?: string; message?: string };
+  } | null;
+  if (!response.ok) {
+    const providerCode = body?.error?.code ?? body?.error?.type ?? `HTTP_${response.status}`;
+    throw new AiProviderError("AI_PROVIDER_UNAVAILABLE", `خدمة الذكاء الاصطناعي غير متاحة حالياً (${providerCode}).`);
+  }
+  const raw = body?.choices?.[0]?.message?.content;
   if (!raw) throw new AiProviderError("AI_INVALID_OUTPUT", "أعاد الذكاء الاصطناعي نتيجة فارغة.");
   try {
     return generatedContentSchema.parse(JSON.parse(raw));
