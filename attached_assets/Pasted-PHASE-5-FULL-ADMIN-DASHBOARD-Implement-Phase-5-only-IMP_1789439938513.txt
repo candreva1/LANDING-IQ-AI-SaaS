@@ -1,0 +1,798 @@
+PHASE 5 — FULL ADMIN DASHBOARD
+
+Implement Phase 5 only.
+
+IMPORTANT:
+- Do NOT rebuild the project.
+- Do NOT delete or reset existing data.
+- Do NOT modify the completed Template System from Phase 1 except where the Admin UI needs to consume its existing APIs.
+- Do NOT modify the MobileParts template.
+- Do NOT redesign the Phase 3 Page Engine.
+- Do NOT modify the Phase 4 AI generation architecture.
+- Do NOT require OpenAI credits for this phase.
+- Do NOT create fake users, stores, products, orders, balances, subscriptions, or templates.
+- Preserve all existing functionality and database data.
+- Build on the existing Phase 0 RBAC/subscription foundation and existing APIs.
+- All Admin authorization must be enforced server-side.
+- Do not rely on hiding frontend buttons for security.
+- Complete only Phase 5, then stop and wait for approval.
+
+==================================================
+1. FIRST — INSPECT EXISTING SYSTEM
+==================================================
+
+Before making changes, inspect:
+
+- users
+- roles
+- merchants
+- stores
+- products
+- landing_pages
+- page_revisions
+- orders
+- customers
+- wallet/balance tables
+- subscriptions
+- trials
+- platform_settings
+- admin_actions
+- ai_usage
+- templates
+- template_versions
+- template_assets
+
+Also inspect:
+- existing Admin routes
+- existing Admin APIs
+- existing Clerk authentication
+- requireAuth
+- requireUser
+- requireRole
+- existing OpenAPI specification
+- generated React Query clients
+- existing frontend navigation/layout
+
+Reuse existing models and services wherever possible.
+
+Do not create duplicate tables for concepts that already exist.
+
+==================================================
+2. ADMIN ROUTE AND LAYOUT
+==================================================
+
+Create/complete a professional Admin area.
+
+Main route:
+
+/admin
+
+Admin navigation should include:
+
+- Overview
+- Users
+- Subscriptions
+- Wallet / Balances
+- Stores
+- Landing Pages
+- Products
+- Orders
+- Customers
+- Templates
+- AI Usage
+- Platform Settings
+- Admin Audit Logs
+
+Keep the existing Admin Templates functionality working.
+
+The Admin UI must be clearly separate from the merchant dashboard.
+
+Only ADMIN users may access it.
+
+A normal USER attempting to access any Admin route/API must receive:
+401 if unauthenticated
+403 if authenticated but not authorized
+
+==================================================
+3. ADMIN OVERVIEW
+==================================================
+
+Create an Admin dashboard overview showing real database data.
+
+Possible metrics:
+
+- total users
+- active users
+- suspended users
+- total stores
+- total landing pages
+- published pages
+- total products
+- total orders
+- pending orders
+- total customers
+- active trials
+- active subscriptions
+- expired subscriptions/trials
+- AI usage
+- wallet/balance totals if supported by the existing schema
+
+Do not fabricate values.
+
+Use proper loading, empty, and error states.
+
+If a metric cannot safely be calculated from existing data, do not invent it.
+
+==================================================
+4. USERS / ACCOUNTS
+==================================================
+
+Create:
+
+/admin/users
+
+Admin should be able to:
+
+- list users
+- search users
+- filter by role
+- filter by account status if available
+- view user details
+- view merchant information
+- view stores
+- view subscription/trial
+- view balance
+- view usage
+- view recent admin actions affecting the user
+
+Roles:
+
+- USER
+- ADMIN
+
+Existing Admin must remain Admin.
+
+Do not accidentally remove the final Admin account.
+
+==================================================
+5. ACCOUNT STATUS
+==================================================
+
+If the existing user schema supports account status, expose it.
+
+If it does not, determine whether a minimal additive status field is required.
+
+Potential states:
+
+- active
+- suspended
+
+Suspending a user must be server-side.
+
+A suspended user must not be able to use protected merchant functionality if the platform's entitlement/security design requires suspension to block access.
+
+Do not implement destructive deletion.
+
+If a "delete" action is exposed later, it must be a deliberate soft-delete/deactivation design rather than destructive database deletion.
+
+==================================================
+6. ROLE MANAGEMENT
+==================================================
+
+Admin may change roles where appropriate.
+
+IMPORTANT:
+
+Never allow an Admin operation to leave the platform with zero Admin accounts.
+
+Prevent an Admin from accidentally removing the final Admin.
+
+Every role change must create an Admin Audit Log.
+
+Do not trust role values from the frontend.
+
+==================================================
+7. SUBSCRIPTIONS AND TRIALS
+==================================================
+
+Create:
+
+/admin/subscriptions
+
+Use the existing Phase 0 subscriptions/trials foundation.
+
+Admin should be able to:
+
+- view subscriptions
+- search/filter users
+- view trial status
+- view start/end dates
+- view plan
+- view active/expired status
+- activate access manually
+- extend access
+- expire/revoke access when appropriate
+
+Manual activation options:
+
+- 30 days
+- 3 months
+- 1 year
+- lifetime
+
+Also support configurable trial duration through Platform Settings.
+
+IMPORTANT:
+Do not hardcode trial duration throughout the codebase.
+
+Use the centralized entitlement system created previously.
+
+Do not duplicate entitlement checks in every Admin component.
+
+Every manual subscription/trial change must create an audit log.
+
+==================================================
+8. WALLET / BALANCES
+==================================================
+
+Create:
+
+/admin/wallet
+
+or
+
+/admin/balances
+
+Use the existing wallet/balance implementation.
+
+Admin should be able to:
+
+- view user balance
+- search users
+- add balance
+- subtract balance
+- view transaction/history if available
+- record a reason for every manual adjustment
+
+IMPORTANT:
+
+Do not allow arbitrary balance mutation from the frontend.
+
+Balance changes must happen through a protected server-side Admin endpoint.
+
+Prevent invalid negative balances unless the existing business rules explicitly support them.
+
+Every manual adjustment must create an Admin Audit Log containing:
+
+- admin
+- target user
+- amount/change
+- reason
+- timestamp
+
+Never store secrets in audit logs.
+
+==================================================
+9. STORES MANAGEMENT
+==================================================
+
+Create:
+
+/admin/stores
+
+Admin should be able to:
+
+- list stores
+- search stores
+- filter by merchant/user
+- view store details
+- view owner
+- view template
+- view pages
+- view products
+- view order summary
+- view created/updated dates
+- inspect status
+
+Do not break merchant ownership.
+
+If an Admin needs to inspect data, do it through explicit server-side Admin authorization.
+
+Do not silently change merchant ownership.
+
+==================================================
+10. LANDING PAGES MANAGEMENT
+==================================================
+
+Create:
+
+/admin/landing-pages
+
+Admin should be able to:
+
+- list landing pages
+- search
+- filter by store/user
+- filter draft/published
+- view page details
+- view owner
+- view store
+- view associated product
+- view revision status
+- inspect public URL when published
+
+Do not allow Admin operations to bypass the existing revision architecture.
+
+Do not automatically publish pages.
+
+Do not destroy published revisions accidentally.
+
+==================================================
+11. PRODUCTS MANAGEMENT
+==================================================
+
+Create:
+
+/admin/products
+
+Admin should be able to:
+
+- list products
+- search
+- filter by store/user
+- view price
+- view currency
+- view images
+- view associated landing pages
+- view created/updated dates
+
+Preserve merchant ownership.
+
+Do not allow Admin UI to alter prices unless there is an explicit controlled Admin action.
+
+If price editing is implemented, audit every change.
+
+==================================================
+12. ORDERS MANAGEMENT
+==================================================
+
+Create:
+
+/admin/orders
+
+Show real orders from the database.
+
+Admin should be able to:
+
+- search
+- filter by status
+- filter by store
+- filter by merchant
+- view order details
+- view customer
+- view product
+- view quantity
+- view price snapshot
+- view total
+- view payment method
+- view order date
+
+Allow status changes only if supported by the existing order model.
+
+Do not change the existing merchant order workflow.
+
+Do not allow Admin UI to modify historical price snapshots simply because the product price changed.
+
+Every sensitive Admin order modification must be audited.
+
+==================================================
+13. CUSTOMERS MANAGEMENT
+==================================================
+
+Create:
+
+/admin/customers
+
+Admin should be able to:
+
+- list customers
+- search by safe supported fields
+- filter by merchant/store
+- view order count
+- view customer details
+- view related orders
+
+Respect merchant boundaries.
+
+Do not expose customer data to normal USER accounts.
+
+==================================================
+14. TEMPLATES
+==================================================
+
+Keep the existing:
+
+/admin/templates
+
+functionality from Phase 1.
+
+Do not redesign or replace the Template System.
+
+Admin should continue to be able to use the existing template workflow:
+
+- upload
+- validate
+- create versions
+- preview
+- publish
+- unpublish
+- archive
+- delete where already supported
+
+Do not modify existing template bundles or template data.
+
+==================================================
+15. AI USAGE
+==================================================
+
+Create/complete:
+
+/admin/ai-usage
+
+Use the existing ai_usage table.
+
+Show real usage information:
+
+- user
+- merchant
+- store
+- page
+- operation
+- model
+- success/failure
+- provider error code
+- tokens/usage when available
+- latency
+- timestamp
+
+Useful filters:
+
+- date range
+- user
+- operation
+- success/failure
+- provider error
+
+Do not expose API keys.
+
+Do not expose sensitive provider credentials.
+
+The current OpenAI quota failure must be represented as normal provider failure data if already logged.
+
+Do not require OpenAI credits to build this dashboard.
+
+==================================================
+16. PLATFORM SETTINGS
+==================================================
+
+Create:
+
+/admin/settings
+
+Use the existing platform_settings foundation.
+
+Settings should include at minimum:
+
+- default trial duration
+
+Structure settings so future configuration can be added safely.
+
+Important:
+
+- validate settings server-side
+- do not trust frontend values
+- prevent malformed values
+- audit important settings changes
+
+Trial duration should be centrally consumed by the entitlement system.
+
+Do not hardcode the same value in multiple places.
+
+==================================================
+17. ADMIN AUDIT LOG
+==================================================
+
+Create:
+
+/admin/audit-logs
+
+Use the existing admin_actions foundation.
+
+Record important Admin operations including:
+
+- role changes
+- account status changes
+- subscription changes
+- trial changes
+- wallet/balance changes
+- important settings changes
+- sensitive store/page/order changes
+
+Each log should contain, where appropriate:
+
+- admin user
+- target entity
+- action
+- timestamp
+- safe metadata
+
+Do not store:
+- API keys
+- passwords
+- authentication tokens
+- unnecessary sensitive information
+
+Audit logs should be append-only from the Admin UI.
+
+Do not provide a normal UI button that deletes audit history.
+
+==================================================
+18. API DESIGN
+==================================================
+
+Add/extend Admin APIs using the existing architecture.
+
+All Admin endpoints must use:
+
+requireAuth
++
+requireUser
++
+requireRole(ADMIN)
+
+or the existing equivalent middleware/service.
+
+Never rely on:
+- frontend role checks
+- merchantId supplied by frontend
+- hidden buttons
+- route obscurity
+
+Suggested API groups:
+
+GET /api/admin/overview
+
+GET /api/admin/users
+GET /api/admin/users/:id
+PATCH /api/admin/users/:id/role
+PATCH /api/admin/users/:id/status
+
+GET /api/admin/subscriptions
+POST /api/admin/subscriptions/:userId/activate
+POST /api/admin/subscriptions/:userId/extend
+POST /api/admin/subscriptions/:userId/revoke
+
+GET /api/admin/balances
+POST /api/admin/balances/:userId/adjust
+
+GET /api/admin/stores
+GET /api/admin/stores/:id
+
+GET /api/admin/landing-pages
+GET /api/admin/landing-pages/:id
+
+GET /api/admin/products
+GET /api/admin/products/:id
+
+GET /api/admin/orders
+GET /api/admin/orders/:id
+
+GET /api/admin/customers
+GET /api/admin/customers/:id
+
+GET /api/admin/ai-usage
+
+GET /api/admin/settings
+PATCH /api/admin/settings
+
+GET /api/admin/audit-logs
+
+Use the actual existing naming conventions if the project already has a different consistent pattern.
+
+Do not create duplicate endpoints unnecessarily.
+
+==================================================
+19. OPENAPI + GENERATED CLIENTS
+==================================================
+
+Update the existing OpenAPI specification.
+
+Regenerate:
+
+- lib/api-client-react
+- lib/api-zod
+
+Use the existing project workflow.
+
+Do not manually maintain a second client layer.
+
+==================================================
+20. DATABASE
+==================================================
+
+Prefer existing tables.
+
+Only add migrations when genuinely required.
+
+Never reset the database.
+
+Never delete existing records.
+
+If a new field is needed:
+- make it additive
+- provide a safe default where appropriate
+- preserve existing rows
+
+Ensure proper indexes for Admin list/search operations where needed.
+
+==================================================
+21. SECURITY TESTING
+==================================================
+
+Test at minimum:
+
+1. unauthenticated /admin → 401
+2. authenticated USER /admin → 403
+3. authenticated USER Admin API → 403
+4. ADMIN Admin API → success
+5. non-Admin cannot change roles
+6. non-Admin cannot modify balances
+7. non-Admin cannot modify subscriptions
+8. Admin cannot remove the final Admin account
+9. balance mutation is server-side
+10. subscription mutation is server-side
+11. audit log is created for sensitive Admin actions
+12. merchant ownership remains intact
+13. customer isolation remains intact
+14. order data is not exposed to normal users
+15. secrets are not exposed in frontend
+16. existing Template System tests still pass
+17. existing Page Engine tests still pass
+18. Phase 4 code continues to typecheck/build
+
+==================================================
+22. UI QUALITY
+==================================================
+
+The Admin dashboard should be practical, not just a collection of raw tables.
+
+Provide:
+
+- loading states
+- empty states
+- error states
+- confirmation dialogs for destructive/sensitive actions
+- pagination for large lists
+- search
+- filters where appropriate
+- clear success/error feedback
+
+Do not add unnecessary visual complexity.
+
+Keep the existing application's design language.
+
+==================================================
+23. DATA SAFETY
+==================================================
+
+This is critical.
+
+Before any mutation:
+
+- validate target entity
+- validate input with Zod
+- verify entity exists
+- verify operation is allowed
+- perform mutation server-side
+- create audit entry
+- return safe response
+
+Use transactions for operations where multiple records must change together.
+
+Examples:
+- subscription + audit log
+- balance adjustment + transaction/audit
+- role change + audit
+- important status changes + audit
+
+Avoid partial updates.
+
+==================================================
+24. VERIFICATION
+==================================================
+
+Run:
+
+- database migration check
+- API typecheck
+- frontend typecheck
+- library typecheck
+- API tests
+- existing regression tests
+- API production build
+- frontend production build
+- health check
+- Admin authorization checks
+- relevant runtime/log inspection
+
+Verify that:
+
+- existing USER accounts still work
+- existing ADMIN accounts still work
+- existing stores remain intact
+- existing templates remain intact
+- existing pages remain intact
+- existing orders remain intact
+- existing customers remain intact
+- Phase 4 AI code still builds
+- OpenAI quota failure handling remains unchanged
+- no secrets are exposed
+
+If authenticated browser verification cannot be performed because a Clerk session is unavailable, report that limitation honestly.
+
+==================================================
+25. IMPORTANT — DO NOT DO THESE THINGS
+==================================================
+
+Do NOT:
+
+- rebuild the application
+- reset the database
+- delete existing data
+- redesign templates
+- redesign MobileParts
+- change AI provider architecture
+- require OpenAI credits
+- auto-publish pages
+- create fake data
+- bypass Clerk
+- weaken RBAC
+- trust frontend role/user IDs
+- create a second authorization system
+- start Phase 6
+- add unrelated features
+
+==================================================
+26. FINAL REPORT
+==================================================
+
+When finished, respond exactly:
+
+PHASE 5 COMPLETED
+
+or
+
+PHASE 5 INCOMPLETE
+
+Then provide:
+
+1. Admin pages implemented
+2. API endpoints added/changed
+3. Database changes
+4. Subscription/trial management
+5. Wallet/balance management
+6. User/account management
+7. Store/page/product/order/customer management
+8. AI usage dashboard
+9. Platform settings
+10. Audit logging
+11. Security/RBAC verification
+12. Tests and results
+13. Typecheck/build results
+14. Runtime/health results
+15. Any limitations
+
+STOP after Phase 5.
+
+Do not begin Phase 6.
+Wait for my approval.
