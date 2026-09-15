@@ -184,6 +184,480 @@ export interface AdminAuthStatus {
   authorized: true;
 }
 
+export interface AdminOverview {
+  users: number;
+  activeUsers: number;
+  suspendedUsers: number;
+  stores: number;
+  landingPages: number;
+  publishedPages: number;
+  products: number;
+  orders: number;
+  pendingOrders: number;
+  customers: number;
+  activeTrials: number;
+  activeSubscriptions: number;
+  expiredAccess: number;
+  aiUsage: number;
+  walletBalance: number;
+}
+
+export type AdminUserRole = typeof AdminUserRole[keyof typeof AdminUserRole];
+
+
+export const AdminUserRole = {
+  USER: 'USER',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type AdminUserStatus = typeof AdminUserStatus[keyof typeof AdminUserStatus];
+
+
+export const AdminUserStatus = {
+  active: 'active',
+  suspended: 'suspended',
+} as const;
+
+export interface AdminUser {
+  id: number;
+  fullName: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  companyName: string | null;
+  role: AdminUserRole;
+  status: AdminUserStatus;
+  walletBalance: number;
+  storesCount: number;
+  createdAt: string;
+}
+
+export interface AdminStore {
+  id: number;
+  name: string;
+  slug: string;
+  status: string;
+  ownerId: number;
+  ownerName: string;
+  /** @nullable */
+  ownerEmail: string | null;
+  /** @nullable */
+  templateName: string | null;
+  pagesCount: number;
+  productsCount: number;
+  ordersCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminTrial {
+  id: number;
+  userId: number;
+  status: string;
+  /** @nullable */
+  startsAt: string | null;
+  /** @nullable */
+  endsAt: string | null;
+}
+
+export interface AdminSubscription {
+  id: number;
+  userId: number;
+  userName: string;
+  /** @nullable */
+  email: string | null;
+  status: string;
+  /** @nullable */
+  planCode: string | null;
+  /** @nullable */
+  startsAt: string | null;
+  /** @nullable */
+  endsAt: string | null;
+  isLifetime: boolean;
+  createdAt: string;
+  trial: AdminTrial | null;
+}
+
+export type AdminAuditLogMetadata = { [key: string]: unknown };
+
+export interface AdminAuditLog {
+  id: number;
+  adminId: number;
+  adminName: string;
+  /** @nullable */
+  targetUserId: number | null;
+  action: string;
+  /** @nullable */
+  entityType: string | null;
+  /** @nullable */
+  entityId: string | null;
+  metadata: AdminAuditLogMetadata;
+  createdAt: string;
+}
+
+export type AdminUserDetail = AdminUser & ({
+  stores: AdminStore[];
+  subscription: AdminSubscription | null;
+  trial: AdminTrial | null;
+  usage: number;
+  actions: AdminAuditLog[];
+});
+
+export type AdminRoleUpdateRole = typeof AdminRoleUpdateRole[keyof typeof AdminRoleUpdateRole];
+
+
+export const AdminRoleUpdateRole = {
+  USER: 'USER',
+  ADMIN: 'ADMIN',
+} as const;
+
+export interface AdminRoleUpdate {
+  role: AdminRoleUpdateRole;
+}
+
+export type AdminStatusUpdateStatus = typeof AdminStatusUpdateStatus[keyof typeof AdminStatusUpdateStatus];
+
+
+export const AdminStatusUpdateStatus = {
+  active: 'active',
+  suspended: 'suspended',
+} as const;
+
+export interface AdminStatusUpdate {
+  status: AdminStatusUpdateStatus;
+}
+
+export type AdminActivationDuration = typeof AdminActivationDuration[keyof typeof AdminActivationDuration];
+
+
+export const AdminActivationDuration = {
+  '30d': '30d',
+  '3m': '3m',
+  '1y': '1y',
+  lifetime: 'lifetime',
+} as const;
+
+export interface AdminActivation {
+  duration: AdminActivationDuration;
+  /** @maxLength 100 */
+  planCode?: string;
+}
+
+export interface AdminExtension {
+  /**
+     * @minimum 1
+     * @maximum 3650
+     */
+  days: number;
+}
+
+export type WalletTransactionType = typeof WalletTransactionType[keyof typeof WalletTransactionType];
+
+
+export const WalletTransactionType = {
+  credit: 'credit',
+  debit: 'debit',
+} as const;
+
+export interface WalletTransaction {
+  id: number;
+  type: WalletTransactionType;
+  amount: number;
+  description: string;
+  /** @nullable */
+  reference: string | null;
+  createdAt: string;
+}
+
+export interface AdminBalance {
+  userId: number;
+  userName: string;
+  /** @nullable */
+  email: string | null;
+  balance: number;
+  totalCredits: number;
+  totalDebits: number;
+  transactions: WalletTransaction[];
+}
+
+export type AdminBalanceAdjustmentType = typeof AdminBalanceAdjustmentType[keyof typeof AdminBalanceAdjustmentType];
+
+
+export const AdminBalanceAdjustmentType = {
+  credit: 'credit',
+  debit: 'debit',
+} as const;
+
+export interface AdminBalanceAdjustment {
+  type: AdminBalanceAdjustmentType;
+  /** @exclusiveMinimum 0 */
+  amount: number;
+  /**
+     * @minLength 3
+     * @maxLength 500
+     */
+  reason: string;
+}
+
+export interface AdminLandingPage {
+  id: number;
+  name: string;
+  title: string;
+  slug: string;
+  status: string;
+  ownerId: number;
+  ownerName: string;
+  /** @nullable */
+  storeId: number | null;
+  /** @nullable */
+  storeName: string | null;
+  /** @nullable */
+  productId: number | null;
+  revisionsCount: number;
+  /** @nullable */
+  publishedRevision: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminProduct {
+  id: number;
+  name: string;
+  price: number;
+  currency: string;
+  status: string;
+  /** @nullable */
+  imageUrl: string | null;
+  ownerId: number;
+  ownerName: string;
+  /** @nullable */
+  storeId: number | null;
+  /** @nullable */
+  storeName: string | null;
+  landingPagesCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AdminStoreDetail = AdminStore & {
+  pages: AdminLandingPage[];
+  products: AdminProduct[];
+};
+
+export type PageRevisionStatus = typeof PageRevisionStatus[keyof typeof PageRevisionStatus];
+
+
+export const PageRevisionStatus = {
+  draft: 'draft',
+  published: 'published',
+  archived: 'archived',
+} as const;
+
+export type PageDocumentSchemaVersion = typeof PageDocumentSchemaVersion[keyof typeof PageDocumentSchemaVersion];
+
+
+export const PageDocumentSchemaVersion = {
+  '10': '1.0',
+} as const;
+
+export type PageSectionType = typeof PageSectionType[keyof typeof PageSectionType];
+
+
+export const PageSectionType = {
+  navigation: 'navigation',
+  hero: 'hero',
+  product: 'product',
+  benefits: 'benefits',
+  features: 'features',
+  gallery: 'gallery',
+  testimonials: 'testimonials',
+  faq: 'faq',
+  cta: 'cta',
+  'order-form': 'order-form',
+  footer: 'footer',
+} as const;
+
+export type PageSectionProps = { [key: string]: unknown };
+
+export type PageSectionBindings = {[key: string]: string};
+
+export interface PageSection {
+  /** @pattern ^[a-z][a-z0-9-]{0,63}$ */
+  id: string;
+  type: PageSectionType;
+  enabled: boolean;
+  props: PageSectionProps;
+  bindings?: PageSectionBindings;
+}
+
+export interface PageDocument {
+  schemaVersion: PageDocumentSchemaVersion;
+  /**
+     * @minItems 1
+     * @maxItems 40
+     */
+  sections: PageSection[];
+}
+
+export interface PageRevision {
+  id: number;
+  pageId: number;
+  revision: number;
+  status: PageRevisionStatus;
+  document: PageDocument;
+  createdBy: number;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  publishedAt: string | null;
+}
+
+export type AdminLandingPageDetail = AdminLandingPage & {
+  revisions: PageRevision[];
+};
+
+export type AdminProductDetail = AdminProduct & ({
+  /** @nullable */
+  description: string | null;
+  inventory: number;
+  /** @nullable */
+  sku: string | null;
+});
+
+export interface AdminOrder {
+  id: number;
+  customerName: string;
+  phone: string;
+  status: string;
+  total: number;
+  currency: string;
+  quantity: number;
+  /** @nullable */
+  productName: string | null;
+  /** @nullable */
+  storeName: string | null;
+  ownerId: number;
+  ownerName: string;
+  paymentMethod: string;
+  createdAt: string;
+}
+
+export type AdminOrderDetail = AdminOrder & ({
+  unitPrice: number;
+  subtotal: number;
+  /** @nullable */
+  address: string | null;
+  /** @nullable */
+  notes: string | null;
+});
+
+export interface AdminCustomer {
+  id: number;
+  name: string;
+  phone: string;
+  ownerId: number;
+  ownerName: string;
+  ordersCount: number;
+  totalSpent: number;
+  /** @nullable */
+  lastOrderAt: string | null;
+  createdAt: string;
+}
+
+export type AdminCustomerDetail = AdminCustomer & {
+  orders: AdminOrder[];
+};
+
+export interface AdminAiUsage {
+  id: number;
+  userId: number;
+  userName: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  storeId: number | null;
+  /** @nullable */
+  pageId: number | null;
+  operation: string;
+  /** @nullable */
+  provider: string | null;
+  /** @nullable */
+  model: string | null;
+  status: string;
+  inputTokens: number;
+  outputTokens: number;
+  costMicros: number;
+  /** @nullable */
+  latencyMs: number | null;
+  /** @nullable */
+  errorCode: string | null;
+  createdAt: string;
+}
+
+export interface AdminSettings {
+  /**
+     * @minimum 1
+     * @maximum 3650
+     */
+  defaultTrialDays: number;
+  /** @nullable */
+  updatedAt: string | null;
+}
+
+export interface AdminSettingsUpdate {
+  /**
+     * @minimum 1
+     * @maximum 3650
+     */
+  defaultTrialDays: number;
+}
+
+export interface AdminPageInfo {
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export type AdminUserPage = AdminPageInfo & {
+  items: AdminUser[];
+};
+
+export type AdminSubscriptionPage = AdminPageInfo & {
+  items: AdminSubscription[];
+};
+
+export type AdminBalancePage = AdminPageInfo & {
+  items: AdminBalance[];
+};
+
+export type AdminStorePage = AdminPageInfo & {
+  items: AdminStore[];
+};
+
+export type AdminLandingPagePage = AdminPageInfo & {
+  items: AdminLandingPage[];
+};
+
+export type AdminProductPage = AdminPageInfo & {
+  items: AdminProduct[];
+};
+
+export type AdminOrderPage = AdminPageInfo & {
+  items: AdminOrder[];
+};
+
+export type AdminCustomerPage = AdminPageInfo & {
+  items: AdminCustomer[];
+};
+
+export type AdminAiUsagePage = AdminPageInfo & {
+  items: AdminAiUsage[];
+};
+
+export type AdminAuditLogPage = AdminPageInfo & {
+  items: AdminAuditLog[];
+};
+
 export interface MerchantUpdate {
   /** @minLength 1 */
   fullName?: string;
@@ -541,74 +1015,6 @@ export interface StorePreview {
   assets: TemplateAsset[];
   pages: StorePage[];
   theme: StoreTheme;
-}
-
-export type PageSectionType = typeof PageSectionType[keyof typeof PageSectionType];
-
-
-export const PageSectionType = {
-  navigation: 'navigation',
-  hero: 'hero',
-  product: 'product',
-  benefits: 'benefits',
-  features: 'features',
-  gallery: 'gallery',
-  testimonials: 'testimonials',
-  faq: 'faq',
-  cta: 'cta',
-  'order-form': 'order-form',
-  footer: 'footer',
-} as const;
-
-export type PageSectionProps = { [key: string]: unknown };
-
-export type PageSectionBindings = {[key: string]: string};
-
-export interface PageSection {
-  /** @pattern ^[a-z][a-z0-9-]{0,63}$ */
-  id: string;
-  type: PageSectionType;
-  enabled: boolean;
-  props: PageSectionProps;
-  bindings?: PageSectionBindings;
-}
-
-export type PageDocumentSchemaVersion = typeof PageDocumentSchemaVersion[keyof typeof PageDocumentSchemaVersion];
-
-
-export const PageDocumentSchemaVersion = {
-  '10': '1.0',
-} as const;
-
-export interface PageDocument {
-  schemaVersion: PageDocumentSchemaVersion;
-  /**
-     * @minItems 1
-     * @maxItems 40
-     */
-  sections: PageSection[];
-}
-
-export type PageRevisionStatus = typeof PageRevisionStatus[keyof typeof PageRevisionStatus];
-
-
-export const PageRevisionStatus = {
-  draft: 'draft',
-  published: 'published',
-  archived: 'archived',
-} as const;
-
-export interface PageRevision {
-  id: number;
-  pageId: number;
-  revision: number;
-  status: PageRevisionStatus;
-  document: PageDocument;
-  createdBy: number;
-  createdAt: string;
-  updatedAt: string;
-  /** @nullable */
-  publishedAt: string | null;
 }
 
 export interface PageDraftUpdate {
@@ -1082,24 +1488,6 @@ export interface PublicOrderResponse {
   customer: Customer;
 }
 
-export type WalletTransactionType = typeof WalletTransactionType[keyof typeof WalletTransactionType];
-
-
-export const WalletTransactionType = {
-  credit: 'credit',
-  debit: 'debit',
-} as const;
-
-export interface WalletTransaction {
-  id: number;
-  type: WalletTransactionType;
-  amount: number;
-  description: string;
-  /** @nullable */
-  reference: string | null;
-  createdAt: string;
-}
-
 export interface WalletSummary {
   balance: number;
   totalCredits: number;
@@ -1149,4 +1537,192 @@ export interface DomainInput {
   /** @nullable */
   storeId?: number | null;
 }
+
+export type SearchParameter = string;
+
+export type PageParameter = number;
+
+export type PageSizeParameter = number;
+
+export type ListAdminUsersParams = {
+/**
+ * @maxLength 200
+ */
+search?: SearchParameter;
+/**
+ * @minimum 1
+ */
+page?: PageParameter;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: PageSizeParameter;
+role?: ListAdminUsersRole;
+status?: ListAdminUsersStatus;
+};
+
+export type ListAdminUsersRole = typeof ListAdminUsersRole[keyof typeof ListAdminUsersRole];
+
+
+export const ListAdminUsersRole = {
+  USER: 'USER',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type ListAdminUsersStatus = typeof ListAdminUsersStatus[keyof typeof ListAdminUsersStatus];
+
+
+export const ListAdminUsersStatus = {
+  active: 'active',
+  suspended: 'suspended',
+} as const;
+
+export type ListAdminSubscriptionsParams = {
+/**
+ * @maxLength 200
+ */
+search?: SearchParameter;
+/**
+ * @minimum 1
+ */
+page?: PageParameter;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: PageSizeParameter;
+};
+
+export type ListAdminBalancesParams = {
+/**
+ * @maxLength 200
+ */
+search?: SearchParameter;
+/**
+ * @minimum 1
+ */
+page?: PageParameter;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: PageSizeParameter;
+};
+
+export type ListAdminStoresParams = {
+/**
+ * @maxLength 200
+ */
+search?: SearchParameter;
+/**
+ * @minimum 1
+ */
+page?: PageParameter;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: PageSizeParameter;
+};
+
+export type ListAdminLandingPagesParams = {
+/**
+ * @maxLength 200
+ */
+search?: SearchParameter;
+/**
+ * @minimum 1
+ */
+page?: PageParameter;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: PageSizeParameter;
+status?: string;
+};
+
+export type ListAdminProductsParams = {
+/**
+ * @maxLength 200
+ */
+search?: SearchParameter;
+/**
+ * @minimum 1
+ */
+page?: PageParameter;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: PageSizeParameter;
+};
+
+export type ListAdminOrdersParams = {
+/**
+ * @maxLength 200
+ */
+search?: SearchParameter;
+/**
+ * @minimum 1
+ */
+page?: PageParameter;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: PageSizeParameter;
+status?: string;
+};
+
+export type ListAdminCustomersParams = {
+/**
+ * @maxLength 200
+ */
+search?: SearchParameter;
+/**
+ * @minimum 1
+ */
+page?: PageParameter;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: PageSizeParameter;
+};
+
+export type ListAdminAiUsageParams = {
+/**
+ * @maxLength 200
+ */
+search?: SearchParameter;
+/**
+ * @minimum 1
+ */
+page?: PageParameter;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: PageSizeParameter;
+status?: string;
+operation?: string;
+};
+
+export type ListAdminAuditLogsParams = {
+/**
+ * @maxLength 200
+ */
+search?: SearchParameter;
+/**
+ * @minimum 1
+ */
+page?: PageParameter;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: PageSizeParameter;
+};
 

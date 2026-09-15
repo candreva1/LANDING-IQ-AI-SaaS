@@ -33,6 +33,8 @@ tags:
     description: Administrative authorization checks
   - name: admin-templates
     description: Administrative template management
+  - name: admin-dashboard
+    description: Server-authorized administrative operations
 paths:
   /healthz:
     get:
@@ -954,6 +956,355 @@ paths:
           content:
             "*/*":
               schema: { type: string, format: binary }
+  /admin/overview:
+    get:
+      operationId: getAdminOverview
+      tags: [admin-dashboard]
+      summary: Get platform overview metrics
+      responses:
+        "200":
+          description: Overview metrics
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminOverview" }
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin-dashboard]
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+        - name: role
+          in: query
+          schema: { type: string, enum: [USER, ADMIN] }
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, suspended] }
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUserPage" }
+  /admin/users/{id}:
+    get:
+      operationId: getAdminUser
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: User detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUserDetail" }
+    patch:
+      operationId: updateAdminUserRole
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminRoleUpdate" }
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUser" }
+  /admin/users/{id}/status:
+    patch:
+      operationId: updateAdminUserStatus
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminStatusUpdate" }
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUser" }
+  /admin/subscriptions:
+    get:
+      operationId: listAdminSubscriptions
+      tags: [admin-dashboard]
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Subscriptions and trials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSubscriptionPage" }
+  /admin/subscriptions/{userId}/activate:
+    post:
+      operationId: activateAdminSubscription
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/UserId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminActivation" }
+      responses:
+        "200":
+          description: Activated access
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSubscription" }
+  /admin/subscriptions/{userId}/extend:
+    post:
+      operationId: extendAdminSubscription
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/UserId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminExtension" }
+      responses:
+        "200":
+          description: Extended access
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSubscription" }
+  /admin/subscriptions/{userId}/revoke:
+    post:
+      operationId: revokeAdminSubscription
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/UserId" }]
+      responses:
+        "200":
+          description: Revoked access
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSubscription" }
+  /admin/balances:
+    get:
+      operationId: listAdminBalances
+      tags: [admin-dashboard]
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Wallet balances
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminBalancePage" }
+  /admin/balances/{userId}/adjust:
+    post:
+      operationId: adjustAdminBalance
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/UserId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminBalanceAdjustment" }
+      responses:
+        "200":
+          description: Updated balance
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminBalance" }
+  /admin/stores:
+    get:
+      operationId: listAdminStores
+      tags: [admin-dashboard]
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Stores
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminStorePage" }
+  /admin/stores/{id}:
+    get:
+      operationId: getAdminStore
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Store detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminStoreDetail" }
+  /admin/landing-pages:
+    get:
+      operationId: listAdminLandingPages
+      tags: [admin-dashboard]
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Landing pages
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminLandingPagePage" }
+  /admin/landing-pages/{id}:
+    get:
+      operationId: getAdminLandingPage
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Landing page detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminLandingPageDetail" }
+  /admin/products:
+    get:
+      operationId: listAdminProducts
+      tags: [admin-dashboard]
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Products
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminProductPage" }
+  /admin/products/{id}:
+    get:
+      operationId: getAdminProduct
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Product detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminProductDetail" }
+  /admin/orders:
+    get:
+      operationId: listAdminOrders
+      tags: [admin-dashboard]
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminOrderPage" }
+  /admin/orders/{id}:
+    get:
+      operationId: getAdminOrder
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Order detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminOrderDetail" }
+  /admin/customers:
+    get:
+      operationId: listAdminCustomers
+      tags: [admin-dashboard]
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Customers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminCustomerPage" }
+  /admin/customers/{id}:
+    get:
+      operationId: getAdminCustomer
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Customer detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminCustomerDetail" }
+  /admin/ai-usage:
+    get:
+      operationId: listAdminAiUsage
+      tags: [admin-dashboard]
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: operation
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: AI usage
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAiUsagePage" }
+  /admin/settings:
+    get:
+      operationId: getAdminSettings
+      tags: [admin-dashboard]
+      responses:
+        "200":
+          description: Platform settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSettings" }
+    patch:
+      operationId: updateAdminSettings
+      tags: [admin-dashboard]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminSettingsUpdate" }
+      responses:
+        "200":
+          description: Updated platform settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSettings" }
+  /admin/audit-logs:
+    get:
+      operationId: listAdminAuditLogs
+      tags: [admin-dashboard]
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Append-only audit logs
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAuditLogPage" }
 components:
   parameters:
     Id:
@@ -970,6 +1321,25 @@ components:
       schema:
         type: integer
         minimum: 1
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    Search:
+      name: search
+      in: query
+      schema: { type: string, maxLength: 200 }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
   schemas:
     TemplateUploadRequest:
       type: object
@@ -1086,6 +1456,346 @@ components:
         role: { type: string, enum: [ADMIN] }
         authorized: { type: boolean, const: true }
       required: [userId, role, authorized]
+    AdminOverview:
+      type: object
+      properties:
+        users: { type: integer }
+        activeUsers: { type: integer }
+        suspendedUsers: { type: integer }
+        stores: { type: integer }
+        landingPages: { type: integer }
+        publishedPages: { type: integer }
+        products: { type: integer }
+        orders: { type: integer }
+        pendingOrders: { type: integer }
+        customers: { type: integer }
+        activeTrials: { type: integer }
+        activeSubscriptions: { type: integer }
+        expiredAccess: { type: integer }
+        aiUsage: { type: integer }
+        walletBalance: { type: number }
+      required: [users, activeUsers, suspendedUsers, stores, landingPages, publishedPages, products, orders, pendingOrders, customers, activeTrials, activeSubscriptions, expiredAccess, aiUsage, walletBalance]
+    AdminUser:
+      type: object
+      properties:
+        id: { type: integer }
+        fullName: { type: string }
+        email: { type: ["string", "null"] }
+        companyName: { type: ["string", "null"] }
+        role: { type: string, enum: [USER, ADMIN] }
+        status: { type: string, enum: [active, suspended] }
+        walletBalance: { type: number }
+        storesCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+      required: [id, fullName, email, companyName, role, status, walletBalance, storesCount, createdAt]
+    AdminUserDetail:
+      allOf:
+        - { $ref: "#/components/schemas/AdminUser" }
+        - type: object
+          properties:
+            stores: { type: array, items: { $ref: "#/components/schemas/AdminStore" } }
+            subscription: { anyOf: [{ $ref: "#/components/schemas/AdminSubscription" }, { type: "null" }] }
+            trial: { anyOf: [{ $ref: "#/components/schemas/AdminTrial" }, { type: "null" }] }
+            usage: { type: integer }
+            actions: { type: array, items: { $ref: "#/components/schemas/AdminAuditLog" } }
+          required: [stores, subscription, trial, usage, actions]
+    AdminRoleUpdate:
+      type: object
+      properties:
+        role: { type: string, enum: [USER, ADMIN] }
+      required: [role]
+    AdminStatusUpdate:
+      type: object
+      properties:
+        status: { type: string, enum: [active, suspended] }
+      required: [status]
+    AdminSubscription:
+      type: object
+      properties:
+        id: { type: integer }
+        userId: { type: integer }
+        userName: { type: string }
+        email: { type: ["string", "null"] }
+        status: { type: string }
+        planCode: { type: ["string", "null"] }
+        startsAt: { type: ["string", "null"], format: date-time }
+        endsAt: { type: ["string", "null"], format: date-time }
+        isLifetime: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        trial: { anyOf: [{ $ref: "#/components/schemas/AdminTrial" }, { type: "null" }] }
+      required: [id, userId, userName, email, status, planCode, startsAt, endsAt, isLifetime, createdAt, trial]
+    AdminTrial:
+      type: object
+      properties:
+        id: { type: integer }
+        userId: { type: integer }
+        status: { type: string }
+        startsAt: { type: ["string", "null"], format: date-time }
+        endsAt: { type: ["string", "null"], format: date-time }
+      required: [id, userId, status, startsAt, endsAt]
+    AdminActivation:
+      type: object
+      properties:
+        duration: { type: string, enum: [30d, 3m, 1y, lifetime] }
+        planCode: { type: string, maxLength: 100 }
+      required: [duration]
+    AdminExtension:
+      type: object
+      properties:
+        days: { type: integer, minimum: 1, maximum: 3650 }
+      required: [days]
+    AdminBalance:
+      type: object
+      properties:
+        userId: { type: integer }
+        userName: { type: string }
+        email: { type: ["string", "null"] }
+        balance: { type: number }
+        totalCredits: { type: number }
+        totalDebits: { type: number }
+        transactions: { type: array, items: { $ref: "#/components/schemas/WalletTransaction" } }
+      required: [userId, userName, email, balance, totalCredits, totalDebits, transactions]
+    AdminBalanceAdjustment:
+      type: object
+      properties:
+        type: { type: string, enum: [credit, debit] }
+        amount: { type: number, exclusiveMinimum: 0 }
+        reason: { type: string, minLength: 3, maxLength: 500 }
+      required: [type, amount, reason]
+    AdminStore:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        status: { type: string }
+        ownerId: { type: integer }
+        ownerName: { type: string }
+        ownerEmail: { type: ["string", "null"] }
+        templateName: { type: ["string", "null"] }
+        pagesCount: { type: integer }
+        productsCount: { type: integer }
+        ordersCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, name, slug, status, ownerId, ownerName, ownerEmail, templateName, pagesCount, productsCount, ordersCount, createdAt, updatedAt]
+    AdminStoreDetail:
+      allOf:
+        - { $ref: "#/components/schemas/AdminStore" }
+        - type: object
+          properties:
+            pages: { type: array, items: { $ref: "#/components/schemas/AdminLandingPage" } }
+            products: { type: array, items: { $ref: "#/components/schemas/AdminProduct" } }
+          required: [pages, products]
+    AdminLandingPage:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        title: { type: string }
+        slug: { type: string }
+        status: { type: string }
+        ownerId: { type: integer }
+        ownerName: { type: string }
+        storeId: { type: ["integer", "null"] }
+        storeName: { type: ["string", "null"] }
+        productId: { type: ["integer", "null"] }
+        revisionsCount: { type: integer }
+        publishedRevision: { type: ["integer", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, name, title, slug, status, ownerId, ownerName, storeId, storeName, productId, revisionsCount, publishedRevision, createdAt, updatedAt]
+    AdminLandingPageDetail:
+      allOf:
+        - { $ref: "#/components/schemas/AdminLandingPage" }
+        - type: object
+          properties:
+            revisions: { type: array, items: { $ref: "#/components/schemas/PageRevision" } }
+          required: [revisions]
+    AdminProduct:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        price: { type: number }
+        currency: { type: string }
+        status: { type: string }
+        imageUrl: { type: ["string", "null"] }
+        ownerId: { type: integer }
+        ownerName: { type: string }
+        storeId: { type: ["integer", "null"] }
+        storeName: { type: ["string", "null"] }
+        landingPagesCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, name, price, currency, status, imageUrl, ownerId, ownerName, storeId, storeName, landingPagesCount, createdAt, updatedAt]
+    AdminProductDetail:
+      allOf:
+        - { $ref: "#/components/schemas/AdminProduct" }
+        - type: object
+          properties:
+            description: { type: ["string", "null"] }
+            inventory: { type: integer }
+            sku: { type: ["string", "null"] }
+          required: [description, inventory, sku]
+    AdminOrder:
+      type: object
+      properties:
+        id: { type: integer }
+        customerName: { type: string }
+        phone: { type: string }
+        status: { type: string }
+        total: { type: number }
+        currency: { type: string }
+        quantity: { type: integer }
+        productName: { type: ["string", "null"] }
+        storeName: { type: ["string", "null"] }
+        ownerId: { type: integer }
+        ownerName: { type: string }
+        paymentMethod: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, customerName, phone, status, total, currency, quantity, productName, storeName, ownerId, ownerName, paymentMethod, createdAt]
+    AdminOrderDetail:
+      allOf:
+        - { $ref: "#/components/schemas/AdminOrder" }
+        - type: object
+          properties:
+            unitPrice: { type: number }
+            subtotal: { type: number }
+            address: { type: ["string", "null"] }
+            notes: { type: ["string", "null"] }
+          required: [unitPrice, subtotal, address, notes]
+    AdminCustomer:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        phone: { type: string }
+        ownerId: { type: integer }
+        ownerName: { type: string }
+        ordersCount: { type: integer }
+        totalSpent: { type: number }
+        lastOrderAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, phone, ownerId, ownerName, ordersCount, totalSpent, lastOrderAt, createdAt]
+    AdminCustomerDetail:
+      allOf:
+        - { $ref: "#/components/schemas/AdminCustomer" }
+        - type: object
+          properties:
+            orders: { type: array, items: { $ref: "#/components/schemas/AdminOrder" } }
+          required: [orders]
+    AdminAiUsage:
+      type: object
+      properties:
+        id: { type: integer }
+        userId: { type: integer }
+        userName: { type: string }
+        email: { type: ["string", "null"] }
+        storeId: { type: ["integer", "null"] }
+        pageId: { type: ["integer", "null"] }
+        operation: { type: string }
+        provider: { type: ["string", "null"] }
+        model: { type: ["string", "null"] }
+        status: { type: string }
+        inputTokens: { type: integer }
+        outputTokens: { type: integer }
+        costMicros: { type: integer }
+        latencyMs: { type: ["integer", "null"] }
+        errorCode: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, userId, userName, email, storeId, pageId, operation, provider, model, status, inputTokens, outputTokens, costMicros, latencyMs, errorCode, createdAt]
+    AdminSettings:
+      type: object
+      properties:
+        defaultTrialDays: { type: integer, minimum: 1, maximum: 3650 }
+        updatedAt: { type: ["string", "null"], format: date-time }
+      required: [defaultTrialDays, updatedAt]
+    AdminSettingsUpdate:
+      type: object
+      properties:
+        defaultTrialDays: { type: integer, minimum: 1, maximum: 3650 }
+      required: [defaultTrialDays]
+    AdminAuditLog:
+      type: object
+      properties:
+        id: { type: integer }
+        adminId: { type: integer }
+        adminName: { type: string }
+        targetUserId: { type: ["integer", "null"] }
+        action: { type: string }
+        entityType: { type: ["string", "null"] }
+        entityId: { type: ["string", "null"] }
+        metadata: { type: object, additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+      required: [id, adminId, adminName, targetUserId, action, entityType, entityId, metadata, createdAt]
+    AdminPageInfo:
+      type: object
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+      required: [page, pageSize, total]
+    AdminUserPage:
+      allOf:
+        - { $ref: "#/components/schemas/AdminPageInfo" }
+        - type: object
+          properties: { items: { type: array, items: { $ref: "#/components/schemas/AdminUser" } } }
+          required: [items]
+    AdminSubscriptionPage:
+      allOf:
+        - { $ref: "#/components/schemas/AdminPageInfo" }
+        - type: object
+          properties: { items: { type: array, items: { $ref: "#/components/schemas/AdminSubscription" } } }
+          required: [items]
+    AdminBalancePage:
+      allOf:
+        - { $ref: "#/components/schemas/AdminPageInfo" }
+        - type: object
+          properties: { items: { type: array, items: { $ref: "#/components/schemas/AdminBalance" } } }
+          required: [items]
+    AdminStorePage:
+      allOf:
+        - { $ref: "#/components/schemas/AdminPageInfo" }
+        - type: object
+          properties: { items: { type: array, items: { $ref: "#/components/schemas/AdminStore" } } }
+          required: [items]
+    AdminLandingPagePage:
+      allOf:
+        - { $ref: "#/components/schemas/AdminPageInfo" }
+        - type: object
+          properties: { items: { type: array, items: { $ref: "#/components/schemas/AdminLandingPage" } } }
+          required: [items]
+    AdminProductPage:
+      allOf:
+        - { $ref: "#/components/schemas/AdminPageInfo" }
+        - type: object
+          properties: { items: { type: array, items: { $ref: "#/components/schemas/AdminProduct" } } }
+          required: [items]
+    AdminOrderPage:
+      allOf:
+        - { $ref: "#/components/schemas/AdminPageInfo" }
+        - type: object
+          properties: { items: { type: array, items: { $ref: "#/components/schemas/AdminOrder" } } }
+          required: [items]
+    AdminCustomerPage:
+      allOf:
+        - { $ref: "#/components/schemas/AdminPageInfo" }
+        - type: object
+          properties: { items: { type: array, items: { $ref: "#/components/schemas/AdminCustomer" } } }
+          required: [items]
+    AdminAiUsagePage:
+      allOf:
+        - { $ref: "#/components/schemas/AdminPageInfo" }
+        - type: object
+          properties: { items: { type: array, items: { $ref: "#/components/schemas/AdminAiUsage" } } }
+          required: [items]
+    AdminAuditLogPage:
+      allOf:
+        - { $ref: "#/components/schemas/AdminPageInfo" }
+        - type: object
+          properties: { items: { type: array, items: { $ref: "#/components/schemas/AdminAuditLog" } } }
+          required: [items]
     MerchantUpdate:
       type: object
       properties:

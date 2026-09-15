@@ -22,12 +22,33 @@ import {
 import { useState, useMemo, type FormEvent, type CSSProperties, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { templateManifestSchema } from '@workspace/template-system';
+import {
+  AdminAuditLogsPage,
+  AdminCustomersPage,
+  AdminCustomerDetailPage,
+  AdminDashboardHome,
+  AdminAiUsagePage,
+  AdminPagesPage,
+  AdminOrderDetailPage,
+  AdminOrdersPage,
+  AdminPageDetailPage,
+  AdminProductDetailPage,
+  AdminProductsPage,
+  AdminSettingsPage,
+  AdminStoreDetailPage,
+  AdminStoresPage,
+  AdminSubscriptionsPage,
+  AdminUserDetailPage,
+  AdminUsersPage,
+  AdminWalletPage,
+} from './adminDashboard';
 import { 
   AlertTriangle,
   Archive,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  BarChart3,
   Boxes,
   Check,
   CheckCircle2,
@@ -66,6 +87,7 @@ import {
 
 export function AdminApp() {
   const auth = useGetAdminAuthStatus({ query: { retry: false, queryKey: getGetAdminAuthStatusQueryKey() } });
+  const [location] = useLocation();
 
   if (auth.isLoading) {
     return <div className="admin-screen loading">
@@ -92,9 +114,19 @@ export function AdminApp() {
       <nav className="admin-nav">
         <div className="admin-nav-group">
           <span>النظام</span>
-          <Link href="/admin/templates" className="active">
-            <LayoutTemplate size={16} /> القوالب
-          </Link>
+          <Link href="/admin" className={location === '/admin' ? 'active' : ''}><Home size={16} /> نظرة عامة</Link>
+          <Link href="/admin/users" className={location.startsWith('/admin/users') ? 'active' : ''}><UserRound size={16} /> المستخدمون</Link>
+          <Link href="/admin/subscriptions" className={location.startsWith('/admin/subscriptions') ? 'active' : ''}><CheckCircle2 size={16} /> الاشتراكات والتجارب</Link>
+          <Link href="/admin/wallet" className={location.startsWith('/admin/wallet') ? 'active' : ''}><ShoppingCart size={16} /> المحفظة والأرصدة</Link>
+          <Link href="/admin/stores" className={location.startsWith('/admin/stores') ? 'active' : ''}><Boxes size={16} /> المتاجر</Link>
+          <Link href="/admin/landing-pages" className={location.startsWith('/admin/landing-pages') ? 'active' : ''}><FileCode2 size={16} /> صفحات الهبوط</Link>
+          <Link href="/admin/products" className={location.startsWith('/admin/products') ? 'active' : ''}><PackageSearch size={16} /> المنتجات</Link>
+          <Link href="/admin/orders" className={location.startsWith('/admin/orders') ? 'active' : ''}><ShoppingCart size={16} /> الطلبات</Link>
+          <Link href="/admin/customers" className={location.startsWith('/admin/customers') ? 'active' : ''}><UserRound size={16} /> العملاء</Link>
+          <Link href="/admin/templates" className={location.startsWith('/admin/templates') ? 'active' : ''}><LayoutTemplate size={16} /> القوالب</Link>
+          <Link href="/admin/ai-usage" className={location.startsWith('/admin/ai-usage') ? 'active' : ''}><BarChart3 size={16} /> استخدام AI</Link>
+          <Link href="/admin/settings" className={location.startsWith('/admin/settings') ? 'active' : ''}><Settings2 size={16} /> إعدادات المنصة</Link>
+          <Link href="/admin/audit-logs" className={location.startsWith('/admin/audit-logs') ? 'active' : ''}><ShieldAlert size={16} /> سجل التدقيق</Link>
         </div>
       </nav>
       <div className="admin-sidebar-footer">
@@ -105,6 +137,24 @@ export function AdminApp() {
     </aside>
     <main className="admin-main">
       <Switch>
+        <Route path="/admin" component={AdminDashboardHome} />
+        <Route path="/admin/users" component={AdminUsersPage} />
+        <Route path="/admin/users/:id" component={({ params }: { params: { id: string } }) => <AdminUserDetailPage id={Number(params.id)} />} />
+        <Route path="/admin/subscriptions" component={AdminSubscriptionsPage} />
+        <Route path="/admin/wallet" component={AdminWalletPage} />
+        <Route path="/admin/stores" component={AdminStoresPage} />
+        <Route path="/admin/stores/:id" component={({ params }: { params: { id: string } }) => <AdminStoreDetailPage id={Number(params.id)} />} />
+        <Route path="/admin/landing-pages" component={AdminPagesPage} />
+        <Route path="/admin/landing-pages/:id" component={({ params }: { params: { id: string } }) => <AdminPageDetailPage id={Number(params.id)} />} />
+        <Route path="/admin/products" component={AdminProductsPage} />
+        <Route path="/admin/products/:id" component={({ params }: { params: { id: string } }) => <AdminProductDetailPage id={Number(params.id)} />} />
+        <Route path="/admin/orders" component={AdminOrdersPage} />
+        <Route path="/admin/orders/:id" component={({ params }: { params: { id: string } }) => <AdminOrderDetailPage id={Number(params.id)} />} />
+        <Route path="/admin/customers" component={AdminCustomersPage} />
+        <Route path="/admin/customers/:id" component={({ params }: { params: { id: string } }) => <AdminCustomerDetailPage id={Number(params.id)} />} />
+        <Route path="/admin/ai-usage" component={AdminAiUsagePage} />
+        <Route path="/admin/settings" component={AdminSettingsPage} />
+        <Route path="/admin/audit-logs" component={AdminAuditLogsPage} />
         <Route path="/admin/templates" component={TemplatesList} />
         <Route path="/admin/templates/:id" component={TemplateDetailsWrapper} />
       </Switch>

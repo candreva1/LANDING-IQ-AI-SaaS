@@ -46,6 +46,10 @@ export function requireUser(
   void getOrCreateUser(context.clerkUserId)
     .then((user) => {
       context.user = user;
+      if (user.status === "suspended") {
+        res.status(403).json({ error: "Account suspended" });
+        return;
+      }
       next();
     })
     .catch(next);

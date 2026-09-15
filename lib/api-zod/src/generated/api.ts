@@ -2252,3 +2252,899 @@ export const GetAdminTemplateAssetParams = zod.object({
 export const GetAdminTemplateAssetResponse = zod.unknown()
 
 
+/**
+ * @summary Get platform overview metrics
+ */
+export const GetAdminOverviewResponse = zod.object({
+  "users": zod.number().int(),
+  "activeUsers": zod.number().int(),
+  "suspendedUsers": zod.number().int(),
+  "stores": zod.number().int(),
+  "landingPages": zod.number().int(),
+  "publishedPages": zod.number().int(),
+  "products": zod.number().int(),
+  "orders": zod.number().int(),
+  "pendingOrders": zod.number().int(),
+  "customers": zod.number().int(),
+  "activeTrials": zod.number().int(),
+  "activeSubscriptions": zod.number().int(),
+  "expiredAccess": zod.number().int(),
+  "aiUsage": zod.number().int(),
+  "walletBalance": zod.number()
+})
+
+
+export const listAdminUsersQuerySearchMax = 200;
+
+export const listAdminUsersQueryPageDefault = 1;
+
+export const listAdminUsersQueryPageSizeDefault = 25;
+export const listAdminUsersQueryPageSizeMax = 100;
+
+
+
+export const ListAdminUsersQueryParams = zod.object({
+  "search": zod.coerce.string().max(listAdminUsersQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listAdminUsersQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listAdminUsersQueryPageSizeMax).default(listAdminUsersQueryPageSizeDefault),
+  "role": zod.enum(['USER', 'ADMIN']).optional(),
+  "status": zod.enum(['active', 'suspended']).optional()
+})
+
+export const ListAdminUsersResponse = zod.object({
+  "page": zod.number().int(),
+  "pageSize": zod.number().int(),
+  "total": zod.number().int()
+}).and(zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "fullName": zod.string(),
+  "email": zod.string().nullable(),
+  "companyName": zod.string().nullable(),
+  "role": zod.enum(['USER', 'ADMIN']),
+  "status": zod.enum(['active', 'suspended']),
+  "walletBalance": zod.number(),
+  "storesCount": zod.number().int(),
+  "createdAt": zod.coerce.date()
+}))
+}))
+
+
+
+
+
+export const GetAdminUserParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetAdminUserResponse = zod.object({
+  "id": zod.number().int(),
+  "fullName": zod.string(),
+  "email": zod.string().nullable(),
+  "companyName": zod.string().nullable(),
+  "role": zod.enum(['USER', 'ADMIN']),
+  "status": zod.enum(['active', 'suspended']),
+  "walletBalance": zod.number(),
+  "storesCount": zod.number().int(),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "stores": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.string(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "ownerEmail": zod.string().nullable(),
+  "templateName": zod.string().nullable(),
+  "pagesCount": zod.number().int(),
+  "productsCount": zod.number().int(),
+  "ordersCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "subscription": zod.union([zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "userName": zod.string(),
+  "email": zod.string().nullable(),
+  "status": zod.string(),
+  "planCode": zod.string().nullable(),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable(),
+  "isLifetime": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "trial": zod.union([zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "status": zod.string(),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable()
+}),zod.null()])
+}),zod.null()]),
+  "trial": zod.union([zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "status": zod.string(),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable()
+}),zod.null()]),
+  "usage": zod.number().int(),
+  "actions": zod.array(zod.object({
+  "id": zod.number().int(),
+  "adminId": zod.number().int(),
+  "adminName": zod.string(),
+  "targetUserId": zod.number().int().nullable(),
+  "action": zod.string(),
+  "entityType": zod.string().nullable(),
+  "entityId": zod.string().nullable(),
+  "metadata": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date()
+}))
+}))
+
+
+
+
+
+export const UpdateAdminUserRoleParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const UpdateAdminUserRoleBody = zod.object({
+  "role": zod.enum(['USER', 'ADMIN'])
+})
+
+export const UpdateAdminUserRoleResponse = zod.object({
+  "id": zod.number().int(),
+  "fullName": zod.string(),
+  "email": zod.string().nullable(),
+  "companyName": zod.string().nullable(),
+  "role": zod.enum(['USER', 'ADMIN']),
+  "status": zod.enum(['active', 'suspended']),
+  "walletBalance": zod.number(),
+  "storesCount": zod.number().int(),
+  "createdAt": zod.coerce.date()
+})
+
+
+
+
+
+export const UpdateAdminUserStatusParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const UpdateAdminUserStatusBody = zod.object({
+  "status": zod.enum(['active', 'suspended'])
+})
+
+export const UpdateAdminUserStatusResponse = zod.object({
+  "id": zod.number().int(),
+  "fullName": zod.string(),
+  "email": zod.string().nullable(),
+  "companyName": zod.string().nullable(),
+  "role": zod.enum(['USER', 'ADMIN']),
+  "status": zod.enum(['active', 'suspended']),
+  "walletBalance": zod.number(),
+  "storesCount": zod.number().int(),
+  "createdAt": zod.coerce.date()
+})
+
+
+export const listAdminSubscriptionsQuerySearchMax = 200;
+
+export const listAdminSubscriptionsQueryPageDefault = 1;
+
+export const listAdminSubscriptionsQueryPageSizeDefault = 25;
+export const listAdminSubscriptionsQueryPageSizeMax = 100;
+
+
+
+export const ListAdminSubscriptionsQueryParams = zod.object({
+  "search": zod.coerce.string().max(listAdminSubscriptionsQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listAdminSubscriptionsQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listAdminSubscriptionsQueryPageSizeMax).default(listAdminSubscriptionsQueryPageSizeDefault)
+})
+
+export const ListAdminSubscriptionsResponse = zod.object({
+  "page": zod.number().int(),
+  "pageSize": zod.number().int(),
+  "total": zod.number().int()
+}).and(zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "userName": zod.string(),
+  "email": zod.string().nullable(),
+  "status": zod.string(),
+  "planCode": zod.string().nullable(),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable(),
+  "isLifetime": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "trial": zod.union([zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "status": zod.string(),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable()
+}),zod.null()])
+}))
+}))
+
+
+
+
+
+export const ActivateAdminSubscriptionParams = zod.object({
+  "userId": zod.coerce.number().int().min(1)
+})
+
+export const activateAdminSubscriptionBodyPlanCodeMax = 100;
+
+
+
+export const ActivateAdminSubscriptionBody = zod.object({
+  "duration": zod.enum(['30d', '3m', '1y', 'lifetime']),
+  "planCode": zod.string().max(activateAdminSubscriptionBodyPlanCodeMax).optional()
+})
+
+export const ActivateAdminSubscriptionResponse = zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "userName": zod.string(),
+  "email": zod.string().nullable(),
+  "status": zod.string(),
+  "planCode": zod.string().nullable(),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable(),
+  "isLifetime": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "trial": zod.union([zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "status": zod.string(),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable()
+}),zod.null()])
+})
+
+
+
+
+
+export const ExtendAdminSubscriptionParams = zod.object({
+  "userId": zod.coerce.number().int().min(1)
+})
+
+export const extendAdminSubscriptionBodyDaysMax = 3650;
+
+
+
+export const ExtendAdminSubscriptionBody = zod.object({
+  "days": zod.number().int().min(1).max(extendAdminSubscriptionBodyDaysMax)
+})
+
+export const ExtendAdminSubscriptionResponse = zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "userName": zod.string(),
+  "email": zod.string().nullable(),
+  "status": zod.string(),
+  "planCode": zod.string().nullable(),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable(),
+  "isLifetime": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "trial": zod.union([zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "status": zod.string(),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable()
+}),zod.null()])
+})
+
+
+
+
+
+export const RevokeAdminSubscriptionParams = zod.object({
+  "userId": zod.coerce.number().int().min(1)
+})
+
+export const RevokeAdminSubscriptionResponse = zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "userName": zod.string(),
+  "email": zod.string().nullable(),
+  "status": zod.string(),
+  "planCode": zod.string().nullable(),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable(),
+  "isLifetime": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "trial": zod.union([zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "status": zod.string(),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable()
+}),zod.null()])
+})
+
+
+export const listAdminBalancesQuerySearchMax = 200;
+
+export const listAdminBalancesQueryPageDefault = 1;
+
+export const listAdminBalancesQueryPageSizeDefault = 25;
+export const listAdminBalancesQueryPageSizeMax = 100;
+
+
+
+export const ListAdminBalancesQueryParams = zod.object({
+  "search": zod.coerce.string().max(listAdminBalancesQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listAdminBalancesQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listAdminBalancesQueryPageSizeMax).default(listAdminBalancesQueryPageSizeDefault)
+})
+
+export const ListAdminBalancesResponse = zod.object({
+  "page": zod.number().int(),
+  "pageSize": zod.number().int(),
+  "total": zod.number().int()
+}).and(zod.object({
+  "items": zod.array(zod.object({
+  "userId": zod.number().int(),
+  "userName": zod.string(),
+  "email": zod.string().nullable(),
+  "balance": zod.number(),
+  "totalCredits": zod.number(),
+  "totalDebits": zod.number(),
+  "transactions": zod.array(zod.object({
+  "id": zod.number().int(),
+  "type": zod.enum(['credit', 'debit']),
+  "amount": zod.number(),
+  "description": zod.string(),
+  "reference": zod.string().nullable(),
+  "createdAt": zod.coerce.date()
+}))
+}))
+}))
+
+
+
+
+
+export const AdjustAdminBalanceParams = zod.object({
+  "userId": zod.coerce.number().int().min(1)
+})
+
+export const adjustAdminBalanceBodyAmountExclusiveMin = 0;
+
+export const adjustAdminBalanceBodyReasonMin = 3;
+export const adjustAdminBalanceBodyReasonMax = 500;
+
+
+
+export const AdjustAdminBalanceBody = zod.object({
+  "type": zod.enum(['credit', 'debit']),
+  "amount": zod.number().gt(adjustAdminBalanceBodyAmountExclusiveMin),
+  "reason": zod.string().min(adjustAdminBalanceBodyReasonMin).max(adjustAdminBalanceBodyReasonMax)
+})
+
+export const AdjustAdminBalanceResponse = zod.object({
+  "userId": zod.number().int(),
+  "userName": zod.string(),
+  "email": zod.string().nullable(),
+  "balance": zod.number(),
+  "totalCredits": zod.number(),
+  "totalDebits": zod.number(),
+  "transactions": zod.array(zod.object({
+  "id": zod.number().int(),
+  "type": zod.enum(['credit', 'debit']),
+  "amount": zod.number(),
+  "description": zod.string(),
+  "reference": zod.string().nullable(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+export const listAdminStoresQuerySearchMax = 200;
+
+export const listAdminStoresQueryPageDefault = 1;
+
+export const listAdminStoresQueryPageSizeDefault = 25;
+export const listAdminStoresQueryPageSizeMax = 100;
+
+
+
+export const ListAdminStoresQueryParams = zod.object({
+  "search": zod.coerce.string().max(listAdminStoresQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listAdminStoresQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listAdminStoresQueryPageSizeMax).default(listAdminStoresQueryPageSizeDefault)
+})
+
+export const ListAdminStoresResponse = zod.object({
+  "page": zod.number().int(),
+  "pageSize": zod.number().int(),
+  "total": zod.number().int()
+}).and(zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.string(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "ownerEmail": zod.string().nullable(),
+  "templateName": zod.string().nullable(),
+  "pagesCount": zod.number().int(),
+  "productsCount": zod.number().int(),
+  "ordersCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+}))
+
+
+
+
+
+export const GetAdminStoreParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetAdminStoreResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.string(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "ownerEmail": zod.string().nullable(),
+  "templateName": zod.string().nullable(),
+  "pagesCount": zod.number().int(),
+  "productsCount": zod.number().int(),
+  "ordersCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "pages": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "status": zod.string(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "storeId": zod.number().int().nullable(),
+  "storeName": zod.string().nullable(),
+  "productId": zod.number().int().nullable(),
+  "revisionsCount": zod.number().int(),
+  "publishedRevision": zod.number().int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "products": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "price": zod.number(),
+  "currency": zod.string(),
+  "status": zod.string(),
+  "imageUrl": zod.string().nullable(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "storeId": zod.number().int().nullable(),
+  "storeName": zod.string().nullable(),
+  "landingPagesCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+}))
+
+
+export const listAdminLandingPagesQuerySearchMax = 200;
+
+export const listAdminLandingPagesQueryPageDefault = 1;
+
+export const listAdminLandingPagesQueryPageSizeDefault = 25;
+export const listAdminLandingPagesQueryPageSizeMax = 100;
+
+
+
+export const ListAdminLandingPagesQueryParams = zod.object({
+  "search": zod.coerce.string().max(listAdminLandingPagesQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listAdminLandingPagesQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listAdminLandingPagesQueryPageSizeMax).default(listAdminLandingPagesQueryPageSizeDefault),
+  "status": zod.coerce.string().optional()
+})
+
+export const ListAdminLandingPagesResponse = zod.object({
+  "page": zod.number().int(),
+  "pageSize": zod.number().int(),
+  "total": zod.number().int()
+}).and(zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "status": zod.string(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "storeId": zod.number().int().nullable(),
+  "storeName": zod.string().nullable(),
+  "productId": zod.number().int().nullable(),
+  "revisionsCount": zod.number().int(),
+  "publishedRevision": zod.number().int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+}))
+
+
+
+
+
+export const GetAdminLandingPageParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const getAdminLandingPageResponseTwoRevisionsItemDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const getAdminLandingPageResponseTwoRevisionsItemDocumentSectionsItemBindingsMaxOne = 200;
+
+export const getAdminLandingPageResponseTwoRevisionsItemDocumentSectionsMax = 40;
+
+
+
+export const GetAdminLandingPageResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "status": zod.string(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "storeId": zod.number().int().nullable(),
+  "storeName": zod.string().nullable(),
+  "productId": zod.number().int().nullable(),
+  "revisionsCount": zod.number().int(),
+  "publishedRevision": zod.number().int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "revisions": zod.array(zod.object({
+  "id": zod.number().int(),
+  "pageId": zod.number().int(),
+  "revision": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(getAdminLandingPageResponseTwoRevisionsItemDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(getAdminLandingPageResponseTwoRevisionsItemDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(getAdminLandingPageResponseTwoRevisionsItemDocumentSectionsMax)
+}),
+  "createdBy": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+}))
+}))
+
+
+export const listAdminProductsQuerySearchMax = 200;
+
+export const listAdminProductsQueryPageDefault = 1;
+
+export const listAdminProductsQueryPageSizeDefault = 25;
+export const listAdminProductsQueryPageSizeMax = 100;
+
+
+
+export const ListAdminProductsQueryParams = zod.object({
+  "search": zod.coerce.string().max(listAdminProductsQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listAdminProductsQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listAdminProductsQueryPageSizeMax).default(listAdminProductsQueryPageSizeDefault)
+})
+
+export const ListAdminProductsResponse = zod.object({
+  "page": zod.number().int(),
+  "pageSize": zod.number().int(),
+  "total": zod.number().int()
+}).and(zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "price": zod.number(),
+  "currency": zod.string(),
+  "status": zod.string(),
+  "imageUrl": zod.string().nullable(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "storeId": zod.number().int().nullable(),
+  "storeName": zod.string().nullable(),
+  "landingPagesCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+}))
+
+
+
+
+
+export const GetAdminProductParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetAdminProductResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "price": zod.number(),
+  "currency": zod.string(),
+  "status": zod.string(),
+  "imageUrl": zod.string().nullable(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "storeId": zod.number().int().nullable(),
+  "storeName": zod.string().nullable(),
+  "landingPagesCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "description": zod.string().nullable(),
+  "inventory": zod.number().int(),
+  "sku": zod.string().nullable()
+}))
+
+
+export const listAdminOrdersQuerySearchMax = 200;
+
+export const listAdminOrdersQueryPageDefault = 1;
+
+export const listAdminOrdersQueryPageSizeDefault = 25;
+export const listAdminOrdersQueryPageSizeMax = 100;
+
+
+
+export const ListAdminOrdersQueryParams = zod.object({
+  "search": zod.coerce.string().max(listAdminOrdersQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listAdminOrdersQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listAdminOrdersQueryPageSizeMax).default(listAdminOrdersQueryPageSizeDefault),
+  "status": zod.coerce.string().optional()
+})
+
+export const ListAdminOrdersResponse = zod.object({
+  "page": zod.number().int(),
+  "pageSize": zod.number().int(),
+  "total": zod.number().int()
+}).and(zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "customerName": zod.string(),
+  "phone": zod.string(),
+  "status": zod.string(),
+  "total": zod.number(),
+  "currency": zod.string(),
+  "quantity": zod.number().int(),
+  "productName": zod.string().nullable(),
+  "storeName": zod.string().nullable(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "paymentMethod": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+}))
+
+
+
+
+
+export const GetAdminOrderParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetAdminOrderResponse = zod.object({
+  "id": zod.number().int(),
+  "customerName": zod.string(),
+  "phone": zod.string(),
+  "status": zod.string(),
+  "total": zod.number(),
+  "currency": zod.string(),
+  "quantity": zod.number().int(),
+  "productName": zod.string().nullable(),
+  "storeName": zod.string().nullable(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "paymentMethod": zod.string(),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "unitPrice": zod.number(),
+  "subtotal": zod.number(),
+  "address": zod.string().nullable(),
+  "notes": zod.string().nullable()
+}))
+
+
+export const listAdminCustomersQuerySearchMax = 200;
+
+export const listAdminCustomersQueryPageDefault = 1;
+
+export const listAdminCustomersQueryPageSizeDefault = 25;
+export const listAdminCustomersQueryPageSizeMax = 100;
+
+
+
+export const ListAdminCustomersQueryParams = zod.object({
+  "search": zod.coerce.string().max(listAdminCustomersQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listAdminCustomersQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listAdminCustomersQueryPageSizeMax).default(listAdminCustomersQueryPageSizeDefault)
+})
+
+export const ListAdminCustomersResponse = zod.object({
+  "page": zod.number().int(),
+  "pageSize": zod.number().int(),
+  "total": zod.number().int()
+}).and(zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "ordersCount": zod.number().int(),
+  "totalSpent": zod.number(),
+  "lastOrderAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+}))
+}))
+
+
+
+
+
+export const GetAdminCustomerParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetAdminCustomerResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "ordersCount": zod.number().int(),
+  "totalSpent": zod.number(),
+  "lastOrderAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "orders": zod.array(zod.object({
+  "id": zod.number().int(),
+  "customerName": zod.string(),
+  "phone": zod.string(),
+  "status": zod.string(),
+  "total": zod.number(),
+  "currency": zod.string(),
+  "quantity": zod.number().int(),
+  "productName": zod.string().nullable(),
+  "storeName": zod.string().nullable(),
+  "ownerId": zod.number().int(),
+  "ownerName": zod.string(),
+  "paymentMethod": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+}))
+
+
+export const listAdminAiUsageQuerySearchMax = 200;
+
+export const listAdminAiUsageQueryPageDefault = 1;
+
+export const listAdminAiUsageQueryPageSizeDefault = 25;
+export const listAdminAiUsageQueryPageSizeMax = 100;
+
+
+
+export const ListAdminAiUsageQueryParams = zod.object({
+  "search": zod.coerce.string().max(listAdminAiUsageQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listAdminAiUsageQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listAdminAiUsageQueryPageSizeMax).default(listAdminAiUsageQueryPageSizeDefault),
+  "status": zod.coerce.string().optional(),
+  "operation": zod.coerce.string().optional()
+})
+
+export const ListAdminAiUsageResponse = zod.object({
+  "page": zod.number().int(),
+  "pageSize": zod.number().int(),
+  "total": zod.number().int()
+}).and(zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "userName": zod.string(),
+  "email": zod.string().nullable(),
+  "storeId": zod.number().int().nullable(),
+  "pageId": zod.number().int().nullable(),
+  "operation": zod.string(),
+  "provider": zod.string().nullable(),
+  "model": zod.string().nullable(),
+  "status": zod.string(),
+  "inputTokens": zod.number().int(),
+  "outputTokens": zod.number().int(),
+  "costMicros": zod.number().int(),
+  "latencyMs": zod.number().int().nullable(),
+  "errorCode": zod.string().nullable(),
+  "createdAt": zod.coerce.date()
+}))
+}))
+
+
+export const getAdminSettingsResponseDefaultTrialDaysMax = 3650;
+
+
+
+export const GetAdminSettingsResponse = zod.object({
+  "defaultTrialDays": zod.number().int().min(1).max(getAdminSettingsResponseDefaultTrialDaysMax),
+  "updatedAt": zod.coerce.date().nullable()
+})
+
+
+export const updateAdminSettingsBodyDefaultTrialDaysMax = 3650;
+
+
+
+export const UpdateAdminSettingsBody = zod.object({
+  "defaultTrialDays": zod.number().int().min(1).max(updateAdminSettingsBodyDefaultTrialDaysMax)
+})
+
+export const updateAdminSettingsResponseDefaultTrialDaysMax = 3650;
+
+
+
+export const UpdateAdminSettingsResponse = zod.object({
+  "defaultTrialDays": zod.number().int().min(1).max(updateAdminSettingsResponseDefaultTrialDaysMax),
+  "updatedAt": zod.coerce.date().nullable()
+})
+
+
+export const listAdminAuditLogsQuerySearchMax = 200;
+
+export const listAdminAuditLogsQueryPageDefault = 1;
+
+export const listAdminAuditLogsQueryPageSizeDefault = 25;
+export const listAdminAuditLogsQueryPageSizeMax = 100;
+
+
+
+export const ListAdminAuditLogsQueryParams = zod.object({
+  "search": zod.coerce.string().max(listAdminAuditLogsQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listAdminAuditLogsQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listAdminAuditLogsQueryPageSizeMax).default(listAdminAuditLogsQueryPageSizeDefault)
+})
+
+export const ListAdminAuditLogsResponse = zod.object({
+  "page": zod.number().int(),
+  "pageSize": zod.number().int(),
+  "total": zod.number().int()
+}).and(zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "adminId": zod.number().int(),
+  "adminName": zod.string(),
+  "targetUserId": zod.number().int().nullable(),
+  "action": zod.string(),
+  "entityType": zod.string().nullable(),
+  "entityId": zod.string().nullable(),
+  "metadata": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date()
+}))
+}))
+
+

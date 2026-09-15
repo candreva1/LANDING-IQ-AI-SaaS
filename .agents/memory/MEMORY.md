@@ -1,3 +1,4 @@
 - [Template system verification](template-system-verification.md) — source-exported workspace packages need relinking/restart; native TS tests need explicit import compatibility.
 - [Store version snapshots](store-version-snapshots.md) — existing stores keep an immutable manifest and owned asset access after a template version is unpublished.
 - [Phase 4 AI provider boundary](phase-4-ai-provider.md) — keep generation server-only, structured, mockable, and explicit when provider configuration is unavailable.
+- [Custom SQL migration history](custom-sql-migration-history.md) — custom phase migrations may sit outside Drizzle's generated journal; do not regenerate them blindly.

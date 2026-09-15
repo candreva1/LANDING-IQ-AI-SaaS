@@ -270,8 +270,8 @@ function Router() {
     <Route path="/dashboard/pages/:pageId/editor" component={() => isSignedIn ? <StorePageEditor /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard" component={() => isSignedIn ? <DashboardApp /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard/:rest*" component={() => isSignedIn ? <DashboardApp /> : <SignInRedirect setLocation={setLocation} />} />
-    <Route path="/admin/templates" component={() => isSignedIn ? <AdminApp /> : <SignInRedirect setLocation={setLocation} />} />
-    <Route path="/admin/templates/:rest*" component={() => isSignedIn ? <AdminApp /> : <SignInRedirect setLocation={setLocation} />} />
+     <Route path="/admin" component={() => isSignedIn ? <AdminApp /> : <SignInRedirect setLocation={setLocation} />} />
+     <Route path="/admin/:rest*" component={() => isSignedIn ? <AdminApp /> : <SignInRedirect setLocation={setLocation} />} />
     <Route component={NotFound} />
   </Switch></ErrorBoundary>;
 }
