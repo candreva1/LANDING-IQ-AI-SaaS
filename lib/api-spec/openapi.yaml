@@ -587,6 +587,115 @@ paths:
       responses:
         "204":
           description: Deleted
+  /ai/product-extract:
+    post:
+      operationId: extractProductFromUrl
+      tags: [ai]
+      summary: Extract public product information from a URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductUrlExtractionInput" }
+      responses:
+        "200":
+          description: Extracted product information
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductExtraction" }
+        "422":
+          description: Extraction unavailable or unsafe URL
+  /ai/product-images/request-upload:
+    post:
+      operationId: requestProductImageUploadUrl
+      tags: [ai]
+      summary: Request a private product image upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductImageUploadRequest" }
+      responses:
+        "200":
+          description: Direct upload URL
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductImageUploadResponse" }
+  /ai/product-images/complete:
+    post:
+      operationId: completeProductImageUpload
+      tags: [ai]
+      summary: Validate and register an uploaded product image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductImageCompleteInput" }
+      responses:
+        "201":
+          description: Registered image
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MediaAsset" }
+  /ai/landing-pages/generate:
+    post:
+      operationId: generateAiLandingPage
+      tags: [ai]
+      summary: Generate a structured draft landing page from product information
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenerateLandingPageInput" }
+      responses:
+        "201":
+          description: Generated draft page and product
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GenerateLandingPageResponse" }
+        "401":
+          description: Authentication required
+        "403":
+          description: Active entitlement required
+        "409":
+          description: Duplicate generation request
+        "503":
+          description: AI provider unavailable
+  /public/orders:
+    post:
+      operationId: createPublicOrder
+      tags: [orders]
+      summary: Create a public order using the server-side product price
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PublicOrderInput" }
+      responses:
+        "201":
+          description: Created order
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicOrderResponse" }
+        "400":
+          description: Invalid order
+        "404":
+          description: Unpublished page or product not found
+  /public/media/{id}:
+    get:
+      operationId: getPublicMedia
+      tags: [orders]
+      summary: Serve a product image used by a published page
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Product image bytes
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        "404":
+          description: Media not found
   /orders:
     get:
       operationId: listOrders
@@ -1257,8 +1366,15 @@ components:
         storeName: { type: ["string", "null"] }
         status: { type: string, enum: [active, draft, archived] }
         imageUrl: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
+        sku: { type: ["string", "null"] }
+        category: { type: ["string", "null"] }
+        currency: { type: string }
+        benefits:
+          type: array
+          items: { type: string }
         createdAt: { type: string, format: date-time }
-      required: [id, name, price, inventory, storeId, storeName, status, imageUrl, createdAt]
+      required: [id, name, price, inventory, storeId, storeName, status, imageUrl, description, sku, category, currency, benefits, createdAt]
     ProductInput:
       type: object
       properties:
@@ -1268,6 +1384,14 @@ components:
         storeId: { type: ["integer", "null"] }
         status: { type: string, enum: [active, draft, archived] }
         imageUrl: { type: string }
+        description: { type: string, maxLength: 5000 }
+        sku: { type: string, maxLength: 100 }
+        category: { type: string, maxLength: 100 }
+        currency: { type: string, enum: [DZD, USD, EUR] }
+        benefits:
+          type: array
+          maxItems: 12
+          items: { type: string, maxLength: 300 }
       required: [name, price, inventory]
     ProductUpdate:
       type: object
@@ -1278,6 +1402,14 @@ components:
         storeId: { type: ["integer", "null"] }
         status: { type: string, enum: [active, draft, archived] }
         imageUrl: { type: string }
+        description: { type: ["string", "null"], maxLength: 5000 }
+        sku: { type: ["string", "null"], maxLength: 100 }
+        category: { type: ["string", "null"], maxLength: 100 }
+        currency: { type: string, enum: [DZD, USD, EUR] }
+        benefits:
+          type: array
+          maxItems: 12
+          items: { type: string, maxLength: 300 }
     Order:
       type: object
       properties:
@@ -1285,10 +1417,23 @@ components:
         customerName: { type: string }
         phone: { type: string }
         total: { type: number }
+        quantity: { type: integer }
+        unitPrice: { type: number }
+        subtotal: { type: number }
+        currency: { type: string }
+        paymentMethod: { type: string }
+        wilaya: { type: ["string", "null"] }
+        commune: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        productId: { type: ["integer", "null"] }
+        storeId: { type: ["integer", "null"] }
+        pageId: { type: ["integer", "null"] }
+        productNameSnapshot: { type: ["string", "null"] }
         status: { type: string, enum: [pending, confirmed, shipped, delivered, cancelled] }
         source: { type: string }
         createdAt: { type: string, format: date-time }
-      required: [id, customerName, phone, total, status, source, createdAt]
+      required: [id, customerName, phone, total, quantity, unitPrice, subtotal, currency, paymentMethod, wilaya, commune, address, notes, productId, storeId, pageId, productNameSnapshot, status, source, createdAt]
     Customer:
       type: object
       properties:
@@ -1300,6 +1445,123 @@ components:
         lastOrderAt: { type: ["string", "null"], format: date-time }
         createdAt: { type: string, format: date-time }
       required: [id, name, phone, ordersCount, totalSpent, lastOrderAt, createdAt]
+    MediaAsset:
+      type: object
+      properties:
+        id: { type: integer }
+        objectPath: { type: string }
+        originalName: { type: string }
+        mimeType: { type: string, enum: [image/png, image/jpeg, image/webp] }
+        sizeBytes: { type: integer }
+        url: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, objectPath, originalName, mimeType, sizeBytes, url, createdAt]
+    ProductUrlExtractionInput:
+      type: object
+      properties:
+        url: { type: string, format: uri, maxLength: 2048 }
+      required: [url]
+    ProductExtraction:
+      type: object
+      properties:
+        sourceUrl: { type: string }
+        name: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
+        price: { type: ["number", "null"] }
+        currency: { type: ["string", "null"] }
+        images:
+          type: array
+          items: { type: string, format: uri }
+        metadata:
+          type: object
+          additionalProperties: { type: string }
+        extractionStatus: { type: string, enum: [success, partial] }
+      required: [sourceUrl, name, description, price, currency, images, metadata, extractionStatus]
+    ProductImageUploadRequest:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        size: { type: integer, minimum: 1, maximum: 8388608 }
+        contentType: { type: string, enum: [image/png, image/jpeg, image/webp] }
+      required: [name, size, contentType]
+    ProductImageUploadResponse:
+      type: object
+      properties:
+        uploadURL: { type: string, format: uri }
+        objectPath: { type: string, pattern: "^/objects/uploads/[a-f0-9-]+$" }
+      required: [uploadURL, objectPath]
+    ProductImageCompleteInput:
+      type: object
+      properties:
+        objectPath: { type: string, pattern: "^/objects/uploads/[a-f0-9-]+$" }
+        originalName: { type: string, minLength: 1, maxLength: 200 }
+        contentType: { type: string, enum: [image/png, image/jpeg, image/webp] }
+        size: { type: integer, minimum: 1, maximum: 8388608 }
+        storeId: { type: ["integer", "null"] }
+      required: [objectPath, originalName, contentType, size]
+    GenerateLandingPageInput:
+      type: object
+      properties:
+        storeId: { type: integer, minimum: 1 }
+        pageId: { type: ["integer", "null"], minimum: 1 }
+        sourceUrl: { type: ["string", "null"], format: uri, maxLength: 2048 }
+        product:
+          type: object
+          properties:
+            name: { type: ["string", "null"], maxLength: 200 }
+            description: { type: ["string", "null"], maxLength: 5000 }
+            price: { type: ["number", "null"], minimum: 0 }
+            currency: { type: string, enum: [DZD, USD, EUR] }
+            sku: { type: ["string", "null"], maxLength: 100 }
+            category: { type: ["string", "null"], maxLength: 100 }
+            benefits:
+              type: array
+              maxItems: 12
+              items: { type: string, maxLength: 300 }
+            imageAssetIds:
+              type: array
+              maxItems: 8
+              items: { type: integer, minimum: 1 }
+          required: [currency, benefits, imageAssetIds]
+        language: { type: string, enum: [ar, fr, en] }
+        tone: { type: string, enum: [trustworthy, energetic, premium, friendly] }
+        targetAudience: { type: string, maxLength: 300 }
+        ctaStyle: { type: string, enum: [direct, soft, urgent] }
+        idempotencyKey: { type: string, minLength: 8, maxLength: 100 }
+      required: [storeId, product, language, tone, targetAudience, ctaStyle, idempotencyKey]
+    GenerateLandingPageResponse:
+      type: object
+      properties:
+        pageId: { type: integer }
+        storeId: { type: integer }
+        productId: { type: integer }
+        status: { type: string, const: draft }
+        editorPath: { type: string }
+        document: { $ref: "#/components/schemas/PageDocument" }
+      required: [pageId, storeId, productId, status, editorPath, document]
+    PublicOrderInput:
+      type: object
+      properties:
+        pageId: { type: integer, minimum: 1 }
+        productId: { type: integer, minimum: 1 }
+        customerName: { type: string, minLength: 2, maxLength: 200 }
+        phone: { type: string, minLength: 5, maxLength: 40 }
+        wilaya: { type: string, maxLength: 100 }
+        commune: { type: string, maxLength: 100 }
+        address: { type: string, maxLength: 500 }
+        notes: { type: string, maxLength: 1000 }
+        quantity: { type: integer, minimum: 1, maximum: 99 }
+        paymentMethod: { type: string, enum: [cash_on_delivery] }
+        idempotencyKey: { type: string, minLength: 8, maxLength: 100 }
+      required: [pageId, productId, customerName, phone, quantity, paymentMethod, idempotencyKey]
+    PublicOrderResponse:
+      type: object
+      properties:
+        order:
+          $ref: "#/components/schemas/Order"
+        customer:
+          $ref: "#/components/schemas/Customer"
+      required: [order, customer]
     WalletTransaction:
       type: object
       properties:

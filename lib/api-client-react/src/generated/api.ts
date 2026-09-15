@@ -29,10 +29,13 @@ import type {
   DashboardSummary,
   Domain,
   DomainInput,
+  GenerateLandingPageInput,
+  GenerateLandingPageResponse,
   HealthStatus,
   LandingPage,
   LandingPageInput,
   LandingPageUpdate,
+  MediaAsset,
   Merchant,
   MerchantUpdate,
   Order,
@@ -42,8 +45,15 @@ import type {
   Pixel,
   PixelInput,
   Product,
+  ProductExtraction,
+  ProductImageCompleteInput,
+  ProductImageUploadRequest,
+  ProductImageUploadResponse,
   ProductInput,
   ProductUpdate,
+  ProductUrlExtractionInput,
+  PublicOrderInput,
+  PublicOrderResponse,
   PublicPage,
   Store,
   StoreDetail,
@@ -2777,6 +2787,438 @@ export const useDeleteProduct = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getDeleteProductMutationOptions(options));
     }
+
+export const getExtractProductFromUrlUrl = () => {
+
+
+
+
+  return `/api/ai/product-extract`
+}
+
+/**
+ * @summary Extract public product information from a URL
+ */
+export const extractProductFromUrl = async (productUrlExtractionInput: ProductUrlExtractionInput, options?: Parameters<typeof customFetch>[1]): Promise<ProductExtraction> => {
+
+  return customFetch<ProductExtraction>(getExtractProductFromUrlUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(productUrlExtractionInput)
+  }
+);}
+
+
+
+
+
+export const getExtractProductFromUrlMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractProductFromUrl>>, TError,{data: BodyType<ProductUrlExtractionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof extractProductFromUrl>>, TError,{data: BodyType<ProductUrlExtractionInput>}, TContext> => {
+
+const mutationKey = ['extractProductFromUrl'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof extractProductFromUrl>>, {data: BodyType<ProductUrlExtractionInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  extractProductFromUrl(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExtractProductFromUrlMutationResult = NonNullable<Awaited<ReturnType<typeof extractProductFromUrl>>>
+    export type ExtractProductFromUrlMutationBody = BodyType<ProductUrlExtractionInput>
+    export type ExtractProductFromUrlMutationError = ErrorType<void>
+
+    /**
+ * @summary Extract public product information from a URL
+ */
+export const useExtractProductFromUrl = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractProductFromUrl>>, TError,{data: BodyType<ProductUrlExtractionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof extractProductFromUrl>>,
+        TError,
+        {data: BodyType<ProductUrlExtractionInput>},
+        TContext
+      > => {
+      return useMutation(getExtractProductFromUrlMutationOptions(options));
+    }
+
+export const getRequestProductImageUploadUrlUrl = () => {
+
+
+
+
+  return `/api/ai/product-images/request-upload`
+}
+
+/**
+ * @summary Request a private product image upload URL
+ */
+export const requestProductImageUploadUrl = async (productImageUploadRequest: ProductImageUploadRequest, options?: Parameters<typeof customFetch>[1]): Promise<ProductImageUploadResponse> => {
+
+  return customFetch<ProductImageUploadResponse>(getRequestProductImageUploadUrlUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(productImageUploadRequest)
+  }
+);}
+
+
+
+
+
+export const getRequestProductImageUploadUrlMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestProductImageUploadUrl>>, TError,{data: BodyType<ProductImageUploadRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestProductImageUploadUrl>>, TError,{data: BodyType<ProductImageUploadRequest>}, TContext> => {
+
+const mutationKey = ['requestProductImageUploadUrl'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestProductImageUploadUrl>>, {data: BodyType<ProductImageUploadRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestProductImageUploadUrl(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestProductImageUploadUrlMutationResult = NonNullable<Awaited<ReturnType<typeof requestProductImageUploadUrl>>>
+    export type RequestProductImageUploadUrlMutationBody = BodyType<ProductImageUploadRequest>
+    export type RequestProductImageUploadUrlMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Request a private product image upload URL
+ */
+export const useRequestProductImageUploadUrl = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestProductImageUploadUrl>>, TError,{data: BodyType<ProductImageUploadRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestProductImageUploadUrl>>,
+        TError,
+        {data: BodyType<ProductImageUploadRequest>},
+        TContext
+      > => {
+      return useMutation(getRequestProductImageUploadUrlMutationOptions(options));
+    }
+
+export const getCompleteProductImageUploadUrl = () => {
+
+
+
+
+  return `/api/ai/product-images/complete`
+}
+
+/**
+ * @summary Validate and register an uploaded product image
+ */
+export const completeProductImageUpload = async (productImageCompleteInput: ProductImageCompleteInput, options?: Parameters<typeof customFetch>[1]): Promise<MediaAsset> => {
+
+  return customFetch<MediaAsset>(getCompleteProductImageUploadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(productImageCompleteInput)
+  }
+);}
+
+
+
+
+
+export const getCompleteProductImageUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeProductImageUpload>>, TError,{data: BodyType<ProductImageCompleteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof completeProductImageUpload>>, TError,{data: BodyType<ProductImageCompleteInput>}, TContext> => {
+
+const mutationKey = ['completeProductImageUpload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeProductImageUpload>>, {data: BodyType<ProductImageCompleteInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  completeProductImageUpload(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompleteProductImageUploadMutationResult = NonNullable<Awaited<ReturnType<typeof completeProductImageUpload>>>
+    export type CompleteProductImageUploadMutationBody = BodyType<ProductImageCompleteInput>
+    export type CompleteProductImageUploadMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Validate and register an uploaded product image
+ */
+export const useCompleteProductImageUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeProductImageUpload>>, TError,{data: BodyType<ProductImageCompleteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof completeProductImageUpload>>,
+        TError,
+        {data: BodyType<ProductImageCompleteInput>},
+        TContext
+      > => {
+      return useMutation(getCompleteProductImageUploadMutationOptions(options));
+    }
+
+export const getGenerateAiLandingPageUrl = () => {
+
+
+
+
+  return `/api/ai/landing-pages/generate`
+}
+
+/**
+ * @summary Generate a structured draft landing page from product information
+ */
+export const generateAiLandingPage = async (generateLandingPageInput: GenerateLandingPageInput, options?: Parameters<typeof customFetch>[1]): Promise<GenerateLandingPageResponse> => {
+
+  return customFetch<GenerateLandingPageResponse>(getGenerateAiLandingPageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(generateLandingPageInput)
+  }
+);}
+
+
+
+
+
+export const getGenerateAiLandingPageMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateAiLandingPage>>, TError,{data: BodyType<GenerateLandingPageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateAiLandingPage>>, TError,{data: BodyType<GenerateLandingPageInput>}, TContext> => {
+
+const mutationKey = ['generateAiLandingPage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateAiLandingPage>>, {data: BodyType<GenerateLandingPageInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateAiLandingPage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateAiLandingPageMutationResult = NonNullable<Awaited<ReturnType<typeof generateAiLandingPage>>>
+    export type GenerateAiLandingPageMutationBody = BodyType<GenerateLandingPageInput>
+    export type GenerateAiLandingPageMutationError = ErrorType<void>
+
+    /**
+ * @summary Generate a structured draft landing page from product information
+ */
+export const useGenerateAiLandingPage = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateAiLandingPage>>, TError,{data: BodyType<GenerateLandingPageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateAiLandingPage>>,
+        TError,
+        {data: BodyType<GenerateLandingPageInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateAiLandingPageMutationOptions(options));
+    }
+
+export const getCreatePublicOrderUrl = () => {
+
+
+
+
+  return `/api/public/orders`
+}
+
+/**
+ * @summary Create a public order using the server-side product price
+ */
+export const createPublicOrder = async (publicOrderInput: PublicOrderInput, options?: Parameters<typeof customFetch>[1]): Promise<PublicOrderResponse> => {
+
+  return customFetch<PublicOrderResponse>(getCreatePublicOrderUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(publicOrderInput)
+  }
+);}
+
+
+
+
+
+export const getCreatePublicOrderMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPublicOrder>>, TError,{data: BodyType<PublicOrderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPublicOrder>>, TError,{data: BodyType<PublicOrderInput>}, TContext> => {
+
+const mutationKey = ['createPublicOrder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPublicOrder>>, {data: BodyType<PublicOrderInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPublicOrder(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePublicOrderMutationResult = NonNullable<Awaited<ReturnType<typeof createPublicOrder>>>
+    export type CreatePublicOrderMutationBody = BodyType<PublicOrderInput>
+    export type CreatePublicOrderMutationError = ErrorType<void>
+
+    /**
+ * @summary Create a public order using the server-side product price
+ */
+export const useCreatePublicOrder = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPublicOrder>>, TError,{data: BodyType<PublicOrderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPublicOrder>>,
+        TError,
+        {data: BodyType<PublicOrderInput>},
+        TContext
+      > => {
+      return useMutation(getCreatePublicOrderMutationOptions(options));
+    }
+
+export const getGetPublicMediaUrl = (id: number,) => {
+
+
+
+
+  return `/api/public/media/${id}`
+}
+
+/**
+ * @summary Serve a product image used by a published page
+ */
+export const getPublicMedia = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetPublicMediaUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicMediaQueryKey = (id: number,) => {
+    return [
+    `/api/public/media/${id}`
+    ] as const;
+    }
+
+
+export const getGetPublicMediaQueryOptions = <TData = Awaited<ReturnType<typeof getPublicMedia>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicMedia>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicMediaQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicMedia>>> = ({ signal }) => getPublicMedia(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicMedia>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicMediaQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicMedia>>>
+export type GetPublicMediaQueryError = ErrorType<void>
+
+
+/**
+ * @summary Serve a product image used by a published page
+ */
+
+export function useGetPublicMedia<TData = Awaited<ReturnType<typeof getPublicMedia>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicMedia>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicMediaQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListOrdersUrl = () => {
 

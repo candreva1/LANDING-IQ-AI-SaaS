@@ -5,6 +5,7 @@
  * LANDING IQ AI merchant platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { ProductUpdateCurrency } from './productUpdateCurrency';
 import type { ProductUpdateStatus } from './productUpdateStatus';
 
 export interface ProductUpdate {
@@ -18,4 +19,25 @@ export interface ProductUpdate {
   storeId?: number | null;
   status?: ProductUpdateStatus;
   imageUrl?: string;
+  /**
+     * @maxLength 5000
+     * @nullable
+     */
+  description?: string | null;
+  /**
+     * @maxLength 100
+     * @nullable
+     */
+  sku?: string | null;
+  /**
+     * @maxLength 100
+     * @nullable
+     */
+  category?: string | null;
+  currency?: ProductUpdateCurrency;
+  /**
+     * @maxItems 12
+     * @items.maxLength 300
+     */
+  benefits?: string[];
 }

@@ -659,6 +659,14 @@ export interface Product {
   status: ProductStatus;
   /** @nullable */
   imageUrl: string | null;
+  /** @nullable */
+  description: string | null;
+  /** @nullable */
+  sku: string | null;
+  /** @nullable */
+  category: string | null;
+  currency: string;
+  benefits: string[];
   createdAt: string;
 }
 
@@ -669,6 +677,15 @@ export const ProductInputStatus = {
   active: 'active',
   draft: 'draft',
   archived: 'archived',
+} as const;
+
+export type ProductInputCurrency = typeof ProductInputCurrency[keyof typeof ProductInputCurrency];
+
+
+export const ProductInputCurrency = {
+  DZD: 'DZD',
+  USD: 'USD',
+  EUR: 'EUR',
 } as const;
 
 export interface ProductInput {
@@ -682,6 +699,18 @@ export interface ProductInput {
   storeId?: number | null;
   status?: ProductInputStatus;
   imageUrl?: string;
+  /** @maxLength 5000 */
+  description?: string;
+  /** @maxLength 100 */
+  sku?: string;
+  /** @maxLength 100 */
+  category?: string;
+  currency?: ProductInputCurrency;
+  /**
+     * @maxItems 12
+     * @items.maxLength 300
+     */
+  benefits?: string[];
 }
 
 export type ProductUpdateStatus = typeof ProductUpdateStatus[keyof typeof ProductUpdateStatus];
@@ -691,6 +720,15 @@ export const ProductUpdateStatus = {
   active: 'active',
   draft: 'draft',
   archived: 'archived',
+} as const;
+
+export type ProductUpdateCurrency = typeof ProductUpdateCurrency[keyof typeof ProductUpdateCurrency];
+
+
+export const ProductUpdateCurrency = {
+  DZD: 'DZD',
+  USD: 'USD',
+  EUR: 'EUR',
 } as const;
 
 export interface ProductUpdate {
@@ -704,6 +742,27 @@ export interface ProductUpdate {
   storeId?: number | null;
   status?: ProductUpdateStatus;
   imageUrl?: string;
+  /**
+     * @maxLength 5000
+     * @nullable
+     */
+  description?: string | null;
+  /**
+     * @maxLength 100
+     * @nullable
+     */
+  sku?: string | null;
+  /**
+     * @maxLength 100
+     * @nullable
+     */
+  category?: string | null;
+  currency?: ProductUpdateCurrency;
+  /**
+     * @maxItems 12
+     * @items.maxLength 300
+     */
+  benefits?: string[];
 }
 
 export type OrderStatus = typeof OrderStatus[keyof typeof OrderStatus];
@@ -722,6 +781,27 @@ export interface Order {
   customerName: string;
   phone: string;
   total: number;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  currency: string;
+  paymentMethod: string;
+  /** @nullable */
+  wilaya: string | null;
+  /** @nullable */
+  commune: string | null;
+  /** @nullable */
+  address: string | null;
+  /** @nullable */
+  notes: string | null;
+  /** @nullable */
+  productId: number | null;
+  /** @nullable */
+  storeId: number | null;
+  /** @nullable */
+  pageId: number | null;
+  /** @nullable */
+  productNameSnapshot: string | null;
   status: OrderStatus;
   source: string;
   createdAt: string;
@@ -736,6 +816,270 @@ export interface Customer {
   /** @nullable */
   lastOrderAt: string | null;
   createdAt: string;
+}
+
+export type MediaAssetMimeType = typeof MediaAssetMimeType[keyof typeof MediaAssetMimeType];
+
+
+export const MediaAssetMimeType = {
+  'image/png': 'image/png',
+  'image/jpeg': 'image/jpeg',
+  'image/webp': 'image/webp',
+} as const;
+
+export interface MediaAsset {
+  id: number;
+  objectPath: string;
+  originalName: string;
+  mimeType: MediaAssetMimeType;
+  sizeBytes: number;
+  url: string;
+  createdAt: string;
+}
+
+export interface ProductUrlExtractionInput {
+  /** @maxLength 2048 */
+  url: string;
+}
+
+export type ProductExtractionMetadata = {[key: string]: string};
+
+export type ProductExtractionExtractionStatus = typeof ProductExtractionExtractionStatus[keyof typeof ProductExtractionExtractionStatus];
+
+
+export const ProductExtractionExtractionStatus = {
+  success: 'success',
+  partial: 'partial',
+} as const;
+
+export interface ProductExtraction {
+  sourceUrl: string;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  description: string | null;
+  /** @nullable */
+  price: number | null;
+  /** @nullable */
+  currency: string | null;
+  images: string[];
+  metadata: ProductExtractionMetadata;
+  extractionStatus: ProductExtractionExtractionStatus;
+}
+
+export type ProductImageUploadRequestContentType = typeof ProductImageUploadRequestContentType[keyof typeof ProductImageUploadRequestContentType];
+
+
+export const ProductImageUploadRequestContentType = {
+  'image/png': 'image/png',
+  'image/jpeg': 'image/jpeg',
+  'image/webp': 'image/webp',
+} as const;
+
+export interface ProductImageUploadRequest {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 8388608
+     */
+  size: number;
+  contentType: ProductImageUploadRequestContentType;
+}
+
+export interface ProductImageUploadResponse {
+  uploadURL: string;
+  /** @pattern ^/objects/uploads/[a-f0-9-]+$ */
+  objectPath: string;
+}
+
+export type ProductImageCompleteInputContentType = typeof ProductImageCompleteInputContentType[keyof typeof ProductImageCompleteInputContentType];
+
+
+export const ProductImageCompleteInputContentType = {
+  'image/png': 'image/png',
+  'image/jpeg': 'image/jpeg',
+  'image/webp': 'image/webp',
+} as const;
+
+export interface ProductImageCompleteInput {
+  /** @pattern ^/objects/uploads/[a-f0-9-]+$ */
+  objectPath: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  originalName: string;
+  contentType: ProductImageCompleteInputContentType;
+  /**
+     * @minimum 1
+     * @maximum 8388608
+     */
+  size: number;
+  /** @nullable */
+  storeId?: number | null;
+}
+
+export type GenerateLandingPageInputProductCurrency = typeof GenerateLandingPageInputProductCurrency[keyof typeof GenerateLandingPageInputProductCurrency];
+
+
+export const GenerateLandingPageInputProductCurrency = {
+  DZD: 'DZD',
+  USD: 'USD',
+  EUR: 'EUR',
+} as const;
+
+export type GenerateLandingPageInputProduct = {
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  name?: string | null;
+  /**
+     * @maxLength 5000
+     * @nullable
+     */
+  description?: string | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  price?: number | null;
+  currency: GenerateLandingPageInputProductCurrency;
+  /**
+     * @maxLength 100
+     * @nullable
+     */
+  sku?: string | null;
+  /**
+     * @maxLength 100
+     * @nullable
+     */
+  category?: string | null;
+  /**
+     * @maxItems 12
+     * @items.maxLength 300
+     */
+  benefits: string[];
+  /**
+     * @maxItems 8
+     * @items.minimum 1
+     */
+  imageAssetIds: number[];
+};
+
+export type GenerateLandingPageInputLanguage = typeof GenerateLandingPageInputLanguage[keyof typeof GenerateLandingPageInputLanguage];
+
+
+export const GenerateLandingPageInputLanguage = {
+  ar: 'ar',
+  fr: 'fr',
+  en: 'en',
+} as const;
+
+export type GenerateLandingPageInputTone = typeof GenerateLandingPageInputTone[keyof typeof GenerateLandingPageInputTone];
+
+
+export const GenerateLandingPageInputTone = {
+  trustworthy: 'trustworthy',
+  energetic: 'energetic',
+  premium: 'premium',
+  friendly: 'friendly',
+} as const;
+
+export type GenerateLandingPageInputCtaStyle = typeof GenerateLandingPageInputCtaStyle[keyof typeof GenerateLandingPageInputCtaStyle];
+
+
+export const GenerateLandingPageInputCtaStyle = {
+  direct: 'direct',
+  soft: 'soft',
+  urgent: 'urgent',
+} as const;
+
+export interface GenerateLandingPageInput {
+  /** @minimum 1 */
+  storeId: number;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  pageId?: number | null;
+  /**
+     * @maxLength 2048
+     * @nullable
+     */
+  sourceUrl?: string | null;
+  product: GenerateLandingPageInputProduct;
+  language: GenerateLandingPageInputLanguage;
+  tone: GenerateLandingPageInputTone;
+  /** @maxLength 300 */
+  targetAudience: string;
+  ctaStyle: GenerateLandingPageInputCtaStyle;
+  /**
+     * @minLength 8
+     * @maxLength 100
+     */
+  idempotencyKey: string;
+}
+
+export interface GenerateLandingPageResponse {
+  pageId: number;
+  storeId: number;
+  productId: number;
+  status: 'draft';
+  editorPath: string;
+  document: PageDocument;
+}
+
+export type PublicOrderInputPaymentMethod = typeof PublicOrderInputPaymentMethod[keyof typeof PublicOrderInputPaymentMethod];
+
+
+export const PublicOrderInputPaymentMethod = {
+  cash_on_delivery: 'cash_on_delivery',
+} as const;
+
+export interface PublicOrderInput {
+  /** @minimum 1 */
+  pageId: number;
+  /** @minimum 1 */
+  productId: number;
+  /**
+     * @minLength 2
+     * @maxLength 200
+     */
+  customerName: string;
+  /**
+     * @minLength 5
+     * @maxLength 40
+     */
+  phone: string;
+  /** @maxLength 100 */
+  wilaya?: string;
+  /** @maxLength 100 */
+  commune?: string;
+  /** @maxLength 500 */
+  address?: string;
+  /** @maxLength 1000 */
+  notes?: string;
+  /**
+     * @minimum 1
+     * @maximum 99
+     */
+  quantity: number;
+  paymentMethod: PublicOrderInputPaymentMethod;
+  /**
+     * @minLength 8
+     * @maxLength 100
+     */
+  idempotencyKey: string;
+}
+
+export interface PublicOrderResponse {
+  order: Order;
+  customer: Customer;
 }
 
 export type WalletTransactionType = typeof WalletTransactionType[keyof typeof WalletTransactionType];

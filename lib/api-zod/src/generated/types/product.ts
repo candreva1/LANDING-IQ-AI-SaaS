@@ -19,5 +19,13 @@ export interface Product {
   status: ProductStatus;
   /** @nullable */
   imageUrl: string | null;
+  /** @nullable */
+  description: string | null;
+  /** @nullable */
+  sku: string | null;
+  /** @nullable */
+  category: string | null;
+  currency: string;
+  benefits: string[];
   createdAt: Date;
 }

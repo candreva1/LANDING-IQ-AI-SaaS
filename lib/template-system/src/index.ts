@@ -10,7 +10,7 @@ const safeText = z
 
 const assetReference = z
   .string()
-  .regex(/^asset:\/\/(preview\.webp|assets\/[a-zA-Z0-9][a-zA-Z0-9._/-]*)$/);
+  .regex(/^(?:asset:\/\/(preview\.webp|assets\/[a-zA-Z0-9][a-zA-Z0-9._/-]*)|media:\/\/[1-9][0-9]*)$/);
 
 const linkSchema = z
   .object({

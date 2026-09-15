@@ -12,6 +12,27 @@ export interface Order {
   customerName: string;
   phone: string;
   total: number;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  currency: string;
+  paymentMethod: string;
+  /** @nullable */
+  wilaya: string | null;
+  /** @nullable */
+  commune: string | null;
+  /** @nullable */
+  address: string | null;
+  /** @nullable */
+  notes: string | null;
+  /** @nullable */
+  productId: number | null;
+  /** @nullable */
+  storeId: number | null;
+  /** @nullable */
+  pageId: number | null;
+  /** @nullable */
+  productNameSnapshot: string | null;
   status: OrderStatus;
   source: string;
   createdAt: Date;

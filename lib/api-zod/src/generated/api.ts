@@ -1434,6 +1434,11 @@ export const ListProductsResponseItem = zod.object({
   "storeName": zod.string().nullable(),
   "status": zod.enum(['active', 'draft', 'archived']),
   "imageUrl": zod.string().nullable(),
+  "description": zod.string().nullable(),
+  "sku": zod.string().nullable(),
+  "category": zod.string().nullable(),
+  "currency": zod.string(),
+  "benefits": zod.array(zod.string()),
   "createdAt": zod.coerce.date()
 })
 export const ListProductsResponse = zod.array(ListProductsResponseItem)
@@ -1447,6 +1452,16 @@ export const createProductBodyPriceMin = 0;
 
 export const createProductBodyInventoryMin = 0;
 
+export const createProductBodyDescriptionMax = 5000;
+
+export const createProductBodySkuMax = 100;
+
+export const createProductBodyCategoryMax = 100;
+
+export const createProductBodyBenefitsItemMax = 300;
+
+export const createProductBodyBenefitsMax = 12;
+
 
 
 export const CreateProductBody = zod.object({
@@ -1455,7 +1470,12 @@ export const CreateProductBody = zod.object({
   "inventory": zod.number().int().min(createProductBodyInventoryMin),
   "storeId": zod.number().int().nullish(),
   "status": zod.enum(['active', 'draft', 'archived']).optional(),
-  "imageUrl": zod.string().optional()
+  "imageUrl": zod.string().optional(),
+  "description": zod.string().max(createProductBodyDescriptionMax).optional(),
+  "sku": zod.string().max(createProductBodySkuMax).optional(),
+  "category": zod.string().max(createProductBodyCategoryMax).optional(),
+  "currency": zod.enum(['DZD', 'USD', 'EUR']).optional(),
+  "benefits": zod.array(zod.string().max(createProductBodyBenefitsItemMax)).max(createProductBodyBenefitsMax).optional()
 })
 
 export const CreateProductResponse = zod.object({
@@ -1467,6 +1487,11 @@ export const CreateProductResponse = zod.object({
   "storeName": zod.string().nullable(),
   "status": zod.enum(['active', 'draft', 'archived']),
   "imageUrl": zod.string().nullable(),
+  "description": zod.string().nullable(),
+  "sku": zod.string().nullable(),
+  "category": zod.string().nullable(),
+  "currency": zod.string(),
+  "benefits": zod.array(zod.string()),
   "createdAt": zod.coerce.date()
 })
 
@@ -1486,6 +1511,16 @@ export const updateProductBodyPriceMin = 0;
 
 export const updateProductBodyInventoryMin = 0;
 
+export const updateProductBodyDescriptionMax = 5000;
+
+export const updateProductBodySkuMax = 100;
+
+export const updateProductBodyCategoryMax = 100;
+
+export const updateProductBodyBenefitsItemMax = 300;
+
+export const updateProductBodyBenefitsMax = 12;
+
 
 
 export const UpdateProductBody = zod.object({
@@ -1494,7 +1529,12 @@ export const UpdateProductBody = zod.object({
   "inventory": zod.number().int().min(updateProductBodyInventoryMin).optional(),
   "storeId": zod.number().int().nullish(),
   "status": zod.enum(['active', 'draft', 'archived']).optional(),
-  "imageUrl": zod.string().optional()
+  "imageUrl": zod.string().optional(),
+  "description": zod.string().max(updateProductBodyDescriptionMax).nullish(),
+  "sku": zod.string().max(updateProductBodySkuMax).nullish(),
+  "category": zod.string().max(updateProductBodyCategoryMax).nullish(),
+  "currency": zod.enum(['DZD', 'USD', 'EUR']).optional(),
+  "benefits": zod.array(zod.string().max(updateProductBodyBenefitsItemMax)).max(updateProductBodyBenefitsMax).optional()
 })
 
 export const UpdateProductResponse = zod.object({
@@ -1506,6 +1546,11 @@ export const UpdateProductResponse = zod.object({
   "storeName": zod.string().nullable(),
   "status": zod.enum(['active', 'draft', 'archived']),
   "imageUrl": zod.string().nullable(),
+  "description": zod.string().nullable(),
+  "sku": zod.string().nullable(),
+  "category": zod.string().nullable(),
+  "currency": zod.string(),
+  "benefits": zod.array(zod.string()),
   "createdAt": zod.coerce.date()
 })
 
@@ -1524,6 +1569,248 @@ export const DeleteProductResponse = zod.void()
 
 
 /**
+ * @summary Extract public product information from a URL
+ */
+export const extractProductFromUrlBodyUrlMax = 2048;
+
+
+
+export const ExtractProductFromUrlBody = zod.object({
+  "url": zod.string().url().max(extractProductFromUrlBodyUrlMax)
+})
+
+export const ExtractProductFromUrlResponse = zod.object({
+  "sourceUrl": zod.string(),
+  "name": zod.string().nullable(),
+  "description": zod.string().nullable(),
+  "price": zod.number().nullable(),
+  "currency": zod.string().nullable(),
+  "images": zod.array(zod.string().url()),
+  "metadata": zod.record(zod.string(), zod.string()),
+  "extractionStatus": zod.enum(['success', 'partial'])
+})
+
+
+/**
+ * @summary Request a private product image upload URL
+ */
+export const requestProductImageUploadUrlBodyNameMax = 200;
+
+export const requestProductImageUploadUrlBodySizeMax = 8388608;
+
+
+
+export const RequestProductImageUploadUrlBody = zod.object({
+  "name": zod.string().min(1).max(requestProductImageUploadUrlBodyNameMax),
+  "size": zod.number().int().min(1).max(requestProductImageUploadUrlBodySizeMax),
+  "contentType": zod.enum(['image/png', 'image/jpeg', 'image/webp'])
+})
+
+export const requestProductImageUploadUrlResponseObjectPathRegExp = new RegExp('^/objects/uploads/[a-f0-9-]+$');
+
+
+export const RequestProductImageUploadUrlResponse = zod.object({
+  "uploadURL": zod.string().url(),
+  "objectPath": zod.string().regex(requestProductImageUploadUrlResponseObjectPathRegExp)
+})
+
+
+/**
+ * @summary Validate and register an uploaded product image
+ */
+export const completeProductImageUploadBodyObjectPathRegExp = new RegExp('^/objects/uploads/[a-f0-9-]+$');
+export const completeProductImageUploadBodyOriginalNameMax = 200;
+
+export const completeProductImageUploadBodySizeMax = 8388608;
+
+
+
+export const CompleteProductImageUploadBody = zod.object({
+  "objectPath": zod.string().regex(completeProductImageUploadBodyObjectPathRegExp),
+  "originalName": zod.string().min(1).max(completeProductImageUploadBodyOriginalNameMax),
+  "contentType": zod.enum(['image/png', 'image/jpeg', 'image/webp']),
+  "size": zod.number().int().min(1).max(completeProductImageUploadBodySizeMax),
+  "storeId": zod.number().int().nullish()
+})
+
+export const CompleteProductImageUploadResponse = zod.object({
+  "id": zod.number().int(),
+  "objectPath": zod.string(),
+  "originalName": zod.string(),
+  "mimeType": zod.enum(['image/png', 'image/jpeg', 'image/webp']),
+  "sizeBytes": zod.number().int(),
+  "url": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Generate a structured draft landing page from product information
+ */
+
+
+export const generateAiLandingPageBodySourceUrlMax = 2048;
+
+export const generateAiLandingPageBodyProductNameMax = 200;
+
+export const generateAiLandingPageBodyProductDescriptionMax = 5000;
+
+export const generateAiLandingPageBodyProductPriceMin = 0;
+
+export const generateAiLandingPageBodyProductSkuMax = 100;
+
+export const generateAiLandingPageBodyProductCategoryMax = 100;
+
+export const generateAiLandingPageBodyProductBenefitsItemMax = 300;
+
+export const generateAiLandingPageBodyProductBenefitsMax = 12;
+
+
+export const generateAiLandingPageBodyProductImageAssetIdsMax = 8;
+
+export const generateAiLandingPageBodyTargetAudienceMax = 300;
+
+export const generateAiLandingPageBodyIdempotencyKeyMin = 8;
+export const generateAiLandingPageBodyIdempotencyKeyMax = 100;
+
+
+
+export const GenerateAiLandingPageBody = zod.object({
+  "storeId": zod.number().int().min(1),
+  "pageId": zod.number().int().min(1).nullish(),
+  "sourceUrl": zod.string().url().max(generateAiLandingPageBodySourceUrlMax).nullish(),
+  "product": zod.object({
+  "name": zod.string().max(generateAiLandingPageBodyProductNameMax).nullish(),
+  "description": zod.string().max(generateAiLandingPageBodyProductDescriptionMax).nullish(),
+  "price": zod.number().min(generateAiLandingPageBodyProductPriceMin).nullish(),
+  "currency": zod.enum(['DZD', 'USD', 'EUR']),
+  "sku": zod.string().max(generateAiLandingPageBodyProductSkuMax).nullish(),
+  "category": zod.string().max(generateAiLandingPageBodyProductCategoryMax).nullish(),
+  "benefits": zod.array(zod.string().max(generateAiLandingPageBodyProductBenefitsItemMax)).max(generateAiLandingPageBodyProductBenefitsMax),
+  "imageAssetIds": zod.array(zod.number().int().min(1)).max(generateAiLandingPageBodyProductImageAssetIdsMax)
+}),
+  "language": zod.enum(['ar', 'fr', 'en']),
+  "tone": zod.enum(['trustworthy', 'energetic', 'premium', 'friendly']),
+  "targetAudience": zod.string().max(generateAiLandingPageBodyTargetAudienceMax),
+  "ctaStyle": zod.enum(['direct', 'soft', 'urgent']),
+  "idempotencyKey": zod.string().min(generateAiLandingPageBodyIdempotencyKeyMin).max(generateAiLandingPageBodyIdempotencyKeyMax)
+})
+
+export const generateAiLandingPageResponseDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const generateAiLandingPageResponseDocumentSectionsItemBindingsMaxOne = 200;
+
+export const generateAiLandingPageResponseDocumentSectionsMax = 40;
+
+
+
+export const GenerateAiLandingPageResponse = zod.object({
+  "pageId": zod.number().int(),
+  "storeId": zod.number().int(),
+  "productId": zod.number().int(),
+  "status": zod.literal("draft"),
+  "editorPath": zod.string(),
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(generateAiLandingPageResponseDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(generateAiLandingPageResponseDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(generateAiLandingPageResponseDocumentSectionsMax)
+})
+})
+
+
+/**
+ * @summary Create a public order using the server-side product price
+ */
+
+
+export const createPublicOrderBodyCustomerNameMin = 2;
+export const createPublicOrderBodyCustomerNameMax = 200;
+
+export const createPublicOrderBodyPhoneMin = 5;
+export const createPublicOrderBodyPhoneMax = 40;
+
+export const createPublicOrderBodyWilayaMax = 100;
+
+export const createPublicOrderBodyCommuneMax = 100;
+
+export const createPublicOrderBodyAddressMax = 500;
+
+export const createPublicOrderBodyNotesMax = 1000;
+
+export const createPublicOrderBodyQuantityMax = 99;
+
+export const createPublicOrderBodyIdempotencyKeyMin = 8;
+export const createPublicOrderBodyIdempotencyKeyMax = 100;
+
+
+
+export const CreatePublicOrderBody = zod.object({
+  "pageId": zod.number().int().min(1),
+  "productId": zod.number().int().min(1),
+  "customerName": zod.string().min(createPublicOrderBodyCustomerNameMin).max(createPublicOrderBodyCustomerNameMax),
+  "phone": zod.string().min(createPublicOrderBodyPhoneMin).max(createPublicOrderBodyPhoneMax),
+  "wilaya": zod.string().max(createPublicOrderBodyWilayaMax).optional(),
+  "commune": zod.string().max(createPublicOrderBodyCommuneMax).optional(),
+  "address": zod.string().max(createPublicOrderBodyAddressMax).optional(),
+  "notes": zod.string().max(createPublicOrderBodyNotesMax).optional(),
+  "quantity": zod.number().int().min(1).max(createPublicOrderBodyQuantityMax),
+  "paymentMethod": zod.enum(['cash_on_delivery']),
+  "idempotencyKey": zod.string().min(createPublicOrderBodyIdempotencyKeyMin).max(createPublicOrderBodyIdempotencyKeyMax)
+})
+
+export const CreatePublicOrderResponse = zod.object({
+  "order": zod.object({
+  "id": zod.number().int(),
+  "customerName": zod.string(),
+  "phone": zod.string(),
+  "total": zod.number(),
+  "quantity": zod.number().int(),
+  "unitPrice": zod.number(),
+  "subtotal": zod.number(),
+  "currency": zod.string(),
+  "paymentMethod": zod.string(),
+  "wilaya": zod.string().nullable(),
+  "commune": zod.string().nullable(),
+  "address": zod.string().nullable(),
+  "notes": zod.string().nullable(),
+  "productId": zod.number().int().nullable(),
+  "storeId": zod.number().int().nullable(),
+  "pageId": zod.number().int().nullable(),
+  "productNameSnapshot": zod.string().nullable(),
+  "status": zod.enum(['pending', 'confirmed', 'shipped', 'delivered', 'cancelled']),
+  "source": zod.string(),
+  "createdAt": zod.coerce.date()
+}),
+  "customer": zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "ordersCount": zod.number().int(),
+  "totalSpent": zod.number(),
+  "lastOrderAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Serve a product image used by a published page
+ */
+
+
+
+export const GetPublicMediaParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetPublicMediaResponse = zod.unknown()
+
+
+/**
  * @summary List the current merchant orders
  */
 export const ListOrdersResponseItem = zod.object({
@@ -1531,6 +1818,19 @@ export const ListOrdersResponseItem = zod.object({
   "customerName": zod.string(),
   "phone": zod.string(),
   "total": zod.number(),
+  "quantity": zod.number().int(),
+  "unitPrice": zod.number(),
+  "subtotal": zod.number(),
+  "currency": zod.string(),
+  "paymentMethod": zod.string(),
+  "wilaya": zod.string().nullable(),
+  "commune": zod.string().nullable(),
+  "address": zod.string().nullable(),
+  "notes": zod.string().nullable(),
+  "productId": zod.number().int().nullable(),
+  "storeId": zod.number().int().nullable(),
+  "pageId": zod.number().int().nullable(),
+  "productNameSnapshot": zod.string().nullable(),
   "status": zod.enum(['pending', 'confirmed', 'shipped', 'delivered', 'cancelled']),
   "source": zod.string(),
   "createdAt": zod.coerce.date()

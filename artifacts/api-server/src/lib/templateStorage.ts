@@ -59,6 +59,11 @@ export async function createTemplateBundleUpload(): Promise<{ uploadURL: string;
   return { uploadURL: await signUpload(fileForObjectPath(objectPath)), objectPath };
 }
 
+export async function createProductImageUpload(): Promise<{ uploadURL: string; objectPath: string }> {
+  const objectPath = `/objects/uploads/${randomUUID()}`;
+  return { uploadURL: await signUpload(fileForObjectPath(objectPath)), objectPath };
+}
+
 export async function readStoredObject(objectPath: string, maxBytes: number): Promise<Buffer> {
   const file = fileForObjectPath(objectPath);
   const [metadata] = await file.getMetadata();

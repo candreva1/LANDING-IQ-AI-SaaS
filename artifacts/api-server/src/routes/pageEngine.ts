@@ -18,6 +18,7 @@ import {
 } from "@workspace/api-zod";
 import {
   db,
+  mediaAssetsTable,
   pageRevisionsTable,
   productsTable,
   storePagesTable,
@@ -64,7 +65,7 @@ function documentFromManifest(manifest: TemplateManifest): PageDocument {
 }
 
 function collectAssetRefs(value: unknown, output = new Set<string>()): Set<string> {
-  if (typeof value === "string" && value.startsWith("asset://")) output.add(value);
+  if (typeof value === "string" && (value.startsWith("asset://") || value.startsWith("media://"))) output.add(value);
   else if (Array.isArray(value)) value.forEach((item) => collectAssetRefs(item, output));
   else if (value && typeof value === "object") Object.values(value).forEach((item) => collectAssetRefs(item, output));
   return output;
@@ -84,6 +85,11 @@ async function validateDocument(document: unknown, store: typeof storesTable.$in
     const start = asset.objectKey.indexOf("/assets/");
     return `asset://${start >= 0 ? asset.objectKey.slice(start + 1) : asset.objectKey.split("/").pop()}`;
   }));
+  const media = await db
+    .select({ id: mediaAssetsTable.id })
+    .from(mediaAssetsTable)
+    .where(eq(mediaAssetsTable.storeId, store.id));
+  media.forEach((asset) => allowed.add(`media://${asset.id}`));
   const missing = [...collectAssetRefs(parsed.data)].find((reference) => !allowed.has(reference));
   return missing ? { document: parsed.data, error: `Missing asset reference: ${missing}` } : { document: parsed.data };
 }

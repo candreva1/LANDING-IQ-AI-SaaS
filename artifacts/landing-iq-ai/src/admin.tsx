@@ -672,13 +672,17 @@ function ActionLink({ label, href, className = 't-btn' }: { label?: string; href
   return href ? <a href={href} className={className}>{label}</a> : <button type="button" className={className}>{label}</button>;
 }
 
-export function TemplateRenderer({ manifest, assets, themeOverrides }: { manifest: unknown, assets: TemplateAsset[], themeOverrides?: StoreTheme }) {
+export function TemplateRenderer({ manifest, assets, themeOverrides, publicMode = false, pageId }: { manifest: unknown, assets: TemplateAsset[], themeOverrides?: StoreTheme; publicMode?: boolean; pageId?: number }) {
   const parsed = templateManifestSchema.safeParse(manifest);
   if (!parsed.success) return <div className="p-8 text-center text-gray-500">بيانات القالب غير صالحة للمعاينة.</div>;
   const validatedManifest = parsed.data;
 
   const resolveAsset = (url: string) => {
     if (!url) return '';
+    if (url.startsWith('media://')) {
+      const mediaId = url.slice('media://'.length);
+      return `${publicMode ? '/api/public/media' : '/api/media'}/${mediaId}`;
+    }
     if (url.startsWith('asset://')) {
       const fileName = url.replace('asset://', '');
       const asset = assets.find(a => a.path === fileName);
@@ -731,7 +735,7 @@ export function TemplateRenderer({ manifest, assets, themeOverrides }: { manifes
       case 'testimonials': renderedSections.push(<TTestimonials key={section.id} id={id} data={data} />); break;
       case 'faq': renderedSections.push(<TFAQ key={section.id} id={id} data={data} />); break;
       case 'cta': renderedSections.push(<TCTA key={section.id} id={id} data={data} />); break;
-      case 'order-form': renderedSections.push(<TOrderForm key={section.id} id={id} data={data} />); break;
+      case 'order-form': renderedSections.push(<TOrderForm key={section.id} id={id} data={data} publicMode={publicMode} pageId={pageId} />); break;
       case 'footer': renderedSections.push(<TFooter key={section.id} id={id} data={data} />); break;
       default: break;
     }
@@ -913,25 +917,55 @@ const TCTA = ({ id, data }: any) => (
   </section>
 );
 
-const TOrderForm = ({ id, data }: any) => (
-  <section className="t-section t-order bg-gray-50" id={id}>
-    <div className="t-container max-w-xl">
-      <div className="t-order-box">
-        <h2 className="t-section-title !mb-2">{data.title || 'اطلب الآن'}</h2>
-        <p className="text-center mb-6 text-gray-600">الرجاء إدخال معلوماتك وسنتصل بك لتأكيد الطلب</p>
-        
-        <div className="t-form">
-          <input type="text" placeholder="الاسم الكامل" disabled className="t-input" />
-          <input type="tel" placeholder="رقم الهاتف" disabled className="t-input" />
-          <select disabled className="t-input"><option>الولاية</option></select>
-          <input type="text" placeholder="البلدية / العنوان" disabled className="t-input" />
-          <button type="button" disabled className="t-btn w-full mt-4">{data.buttonLabel || 'تأكيد الطلب'}</button>
+const TOrderForm = ({ id, data, publicMode, pageId }: any) => {
+  const [form, setForm] = useState({ customerName: '', phone: '', wilaya: '', commune: '', address: '', notes: '' });
+  const [state, setState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [message, setMessage] = useState('');
+  const productId = Number(data?.productId ?? data?.bindings?.productId ?? 0);
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!publicMode || !pageId || !productId) return;
+    setState('submitting');
+    setMessage('');
+    try {
+      const response = await fetch('/api/public/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, pageId, productId, quantity: 1, paymentMethod: 'cash_on_delivery', idempotencyKey: crypto.randomUUID() }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.message || body.error || 'تعذر إرسال الطلب');
+      setState('success');
+      setMessage('تم استلام طلبك. سنتواصل معك لتأكيده.');
+      setForm({ customerName: '', phone: '', wilaya: '', commune: '', address: '', notes: '' });
+    } catch (error) {
+      setState('error');
+      setMessage(error instanceof Error ? error.message : 'تعذر إرسال الطلب');
+    }
+  };
+  return (
+    <section className="t-section t-order bg-gray-50" id={id}>
+      <div className="t-container max-w-xl">
+        <div className="t-order-box">
+          <h2 className="t-section-title !mb-2">{data.title || 'اطلب الآن'}</h2>
+          <p className="text-center mb-6 text-gray-600">الرجاء إدخال معلوماتك وسنتصل بك لتأكيد الطلب</p>
+          <form className="t-form" onSubmit={submit}>
+            <input required minLength={2} type="text" placeholder="الاسم الكامل" value={form.customerName} onChange={(event) => setForm({ ...form, customerName: event.target.value })} disabled={!publicMode || state === 'submitting'} className="t-input" />
+            <input required minLength={5} type="tel" placeholder="رقم الهاتف" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} disabled={!publicMode || state === 'submitting'} className="t-input" />
+            <input type="text" placeholder="الولاية" value={form.wilaya} onChange={(event) => setForm({ ...form, wilaya: event.target.value })} disabled={!publicMode || state === 'submitting'} className="t-input" />
+            <input type="text" placeholder="البلدية" value={form.commune} onChange={(event) => setForm({ ...form, commune: event.target.value })} disabled={!publicMode || state === 'submitting'} className="t-input" />
+            <input type="text" placeholder="العنوان" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} disabled={!publicMode || state === 'submitting'} className="t-input" />
+            <textarea placeholder="ملاحظات (اختياري)" value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} disabled={!publicMode || state === 'submitting'} className="t-input" rows={3} />
+            <button type={publicMode ? 'submit' : 'button'} disabled={!publicMode || state === 'submitting' || !productId} className="t-btn w-full mt-4">{state === 'submitting' ? 'جارٍ إرسال الطلب...' : data.buttonLabel || 'تأكيد الطلب'}</button>
+          </form>
+          {state === 'success' && <div className="text-center mt-4 text-sm text-emerald-600">{message}</div>}
+          {state === 'error' && <div className="text-center mt-4 text-sm text-red-600">{message}</div>}
+          {!publicMode && <div className="text-center mt-4 text-sm text-gray-500">معاينة فقط - لا يمكن إرسال طلبات</div>}
         </div>
-        <div className="text-center mt-4 text-sm text-gray-500">معاينة فقط - لا يمكن إرسال طلبات</div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 const TFooter = ({ id, data }: any) => (
   <footer className="t-footer" id={id}>

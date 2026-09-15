@@ -37,6 +37,7 @@ import { DashboardApp } from '@/dashboard';
 import { AdminApp } from '@/admin';
 import { StoreBuilderApp, StorePreviewPage } from '@/store-builder';
 import { DraftPagePreview, PublicStorePage, StorePageEditor } from '@/page-editor';
+import { AiLandingPageWizard } from '@/ai-wizard';
 
 const queryClient = new QueryClient();
 
@@ -264,6 +265,7 @@ function Router() {
     <Route path="/dashboard/stores/:storeId/theme" component={() => isSignedIn ? <StoreBuilderApp /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard/stores/:storeId" component={() => isSignedIn ? <StoreBuilderApp /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard/stores" component={() => isSignedIn ? <StoreBuilderApp /> : <SignInRedirect setLocation={setLocation} />} />
+     <Route path="/dashboard/landing-pages/new" component={() => isSignedIn ? <AiLandingPageWizard /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard/pages/:pageId/preview" component={() => isSignedIn ? <DraftPagePreview /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard/pages/:pageId/editor" component={() => isSignedIn ? <StorePageEditor /> : <SignInRedirect setLocation={setLocation} />} />
     <Route path="/dashboard" component={() => isSignedIn ? <DashboardApp /> : <SignInRedirect setLocation={setLocation} />} />

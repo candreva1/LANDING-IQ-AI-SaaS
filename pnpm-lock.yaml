@@ -212,6 +212,9 @@ importers:
       yauzl:
         specifier: ^3.2.0
         version: 3.4.0
+      zod:
+        specifier: 'catalog:'
+        version: 3.25.76
     devDependencies:
       '@types/cookie-parser':
         specifier: ^1.4.10

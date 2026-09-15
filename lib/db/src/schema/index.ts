@@ -36,3 +36,4 @@ export * from "./ai-usage";
 export * from "./templates";
 export * from "./template-versions";
 export * from "./template-assets";
+export * from "./media-assets";

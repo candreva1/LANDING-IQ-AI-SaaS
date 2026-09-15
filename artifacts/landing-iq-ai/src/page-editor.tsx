@@ -637,7 +637,7 @@ export function PublicStorePage() {
   if (page.isError || !page.data) return <div className="min-h-screen bg-white p-10 text-center text-sm text-slate-500" dir="rtl">هذه الصفحة غير متاحة حالياً.</div>;
   return (
     <main className="min-h-screen bg-white" dir="rtl" data-testid="public-page">
-      <TemplateRenderer manifest={page.data.manifest} assets={page.data.assets} themeOverrides={page.data.theme} />
+       <TemplateRenderer manifest={page.data.manifest} assets={page.data.assets} themeOverrides={page.data.theme} publicMode pageId={page.data.page.id} />
     </main>
   );
 }
