@@ -1,0 +1,522 @@
+PHASE 6 — TIKTOK PIXEL AND ADMIN-CONTROLLED ACCOUNT ACTIVATION
+
+Implement Phase 6 only.
+
+IMPORTANT:
+- Do NOT rebuild the project.
+- Do NOT delete or reset existing data.
+- Do NOT modify the completed Template System.
+- Do NOT modify the MobileParts template.
+- Do NOT redesign the Phase 3 Page Engine.
+- Do NOT modify the Phase 4 AI architecture.
+- Do NOT require OpenAI credits for this phase.
+- Preserve all existing stores, pages, products, orders, customers, users, templates, and settings.
+- Use the existing Pixel, subscription, trial, entitlement, Admin RBAC, and audit-log foundations.
+- Do not create duplicate systems if an existing implementation can be extended.
+- Do not start Phase 7.
+- Complete this phase, verify it, then stop and wait for approval.
+
+==================================================
+1. INSPECT THE EXISTING IMPLEMENTATION
+==================================================
+
+Before editing, inspect:
+
+- existing Pixel database schema
+- existing Pixel API
+- existing Pixel frontend page
+- users and account status
+- subscriptions
+- trials
+- platform_settings
+- entitlement checks
+- Admin subscription controls
+- published public store/page rendering
+- public order creation
+- admin_actions/audit logs
+- OpenAPI specification
+- generated React Query/Zod clients
+
+Identify what already exists and extend it safely.
+
+Do not replace working functionality unnecessarily.
+
+==================================================
+2. TIKTOK PIXEL MANAGEMENT
+==================================================
+
+Complete the TikTok Pixel feature.
+
+The merchant should be able to configure TikTok Pixel from the existing Pixel area.
+
+Support:
+
+- TikTok Pixel ID
+- enabled/disabled state
+- store association
+- optional event configuration if the existing architecture supports it
+- save/update/delete configuration where appropriate
+- clear validation and error messages
+
+Use the existing merchant/store ownership model.
+
+Never trust storeId or merchantId from the frontend without server-side verification.
+
+A merchant must only be able to manage Pixel configuration for their own stores.
+
+==================================================
+3. PIXEL DATA VALIDATION
+==================================================
+
+Validate TikTok Pixel ID server-side.
+
+Requirements:
+
+- trim whitespace
+- reject empty values
+- reject clearly invalid characters/formats
+- enforce a reasonable maximum length
+- do not accept arbitrary JavaScript
+- do not accept HTML snippets
+- do not accept script URLs
+- do not accept tracking code pasted by users
+
+Store only the Pixel ID and safe configuration values.
+
+Use Zod or the existing validation system.
+
+==================================================
+4. PUBLIC PIXEL LOADING
+==================================================
+
+Load TikTok Pixel only on eligible public pages:
+
+- published public store pages
+- published landing pages associated with the configured store
+
+Do NOT load TikTok Pixel on:
+
+- Admin pages
+- merchant Dashboard
+- editor
+- preview unless explicitly intended and clearly controlled
+- unpublished pages
+- unrelated platform pages
+
+Use the configured store's Pixel settings.
+
+Do not accidentally load one merchant's Pixel on another merchant's store.
+
+Do not expose private secrets.
+
+The public implementation may expose the Pixel ID because it is a public tracking identifier, but must never expose API secrets or server credentials.
+
+==================================================
+5. TIKTOK EVENTS
+==================================================
+
+Implement safe standard events where the existing application has enough reliable information.
+
+At minimum support:
+
+- PageView when an eligible public page loads
+- ViewContent when a product page/landing page displays a product
+- InitiateCheckout when the customer begins the order flow, if this event can be detected reliably
+- Purchase or CompletePayment only after a valid order has been successfully created
+
+Important:
+
+- Do not send Purchase before the backend confirms order creation.
+- Do not send events using client-controlled fake totals.
+- Use server-confirmed order information where available.
+- Avoid duplicate Purchase events on page refresh.
+- Use an order/event identifier for deduplication where practical.
+- Do not claim payment completion if the platform only records an order and does not process actual payment.
+
+If the platform uses cash-on-delivery or order submission rather than online payment, use the most accurate event semantics and document the choice.
+
+Do not invent events or send false conversion data.
+
+==================================================
+6. PIXEL SCRIPT SAFETY
+==================================================
+
+Use a controlled, fixed TikTok Pixel integration.
+
+Do not allow merchants to inject arbitrary scripts.
+
+Do not use dangerouslySetInnerHTML for merchant-provided code.
+
+Do not allow custom JavaScript fields.
+
+Keep all third-party script loading limited to the official TikTok Pixel integration.
+
+Handle script loading safely and avoid loading the same Pixel multiple times on one page.
+
+==================================================
+7. ACCOUNT ACTIVATION MODEL
+==================================================
+
+Implement/complete Admin-controlled account activation.
+
+Account access must be time-limited unless the account has a valid lifetime entitlement.
+
+Supported Admin activation durations:
+
+- 30 days
+- 3 months
+- 1 year
+- lifetime
+
+Use the existing subscriptions/trials/entitlements foundation.
+
+Do not create a second entitlement system.
+
+The account should expose a clear access state:
+
+- active trial
+- active admin activation
+- active subscription
+- lifetime
+- expired
+- suspended
+
+Use server-side date calculations.
+
+Do not rely on browser time or frontend state.
+
+==================================================
+8. NEW ACCOUNT DEFAULT ACCESS
+==================================================
+
+Inspect the existing registration behavior.
+
+For newly created users:
+
+- apply the configured default trial duration if enabled
+- calculate the expiration server-side
+- do not hardcode trial duration in multiple places
+- use platform settings as the source of truth
+- preserve existing users and their current access
+
+If the project already has correct trial creation logic, do not duplicate it.
+
+==================================================
+9. ENTITLEMENT ENFORCEMENT
+==================================================
+
+Ensure protected merchant operations use the centralized entitlement service.
+
+At minimum check entitlement for operations such as:
+
+- creating stores
+- creating landing pages
+- generating AI landing pages
+- publishing stores/pages
+- other paid platform features already defined by the project
+
+When access expires:
+
+- reject protected operations server-side
+- return a clear entitlement error
+- do not delete existing data
+- do not automatically unpublish or destroy existing pages unless an explicit existing business rule requires it
+
+Suspended users must remain blocked.
+
+Admin users must retain Admin access according to the existing security design.
+
+Do not enforce access only in the frontend.
+
+==================================================
+10. ADMIN ACTIVATION UI
+==================================================
+
+Extend the existing Admin subscription/user management UI.
+
+Admin must be able to:
+
+- view current account access
+- see trial/subscription/activation status
+- activate for 30 days
+- activate for 3 months
+- activate for 1 year
+- activate lifetime
+- extend access
+- revoke/expire access where supported
+- see start and end dates
+- distinguish trial from Admin activation
+- see whether the account is suspended
+
+Use confirmation dialogs for sensitive actions.
+
+Every activation, extension, revocation, or expiry must create an Admin Audit Log.
+
+Do not permit an unauthorized user to perform these actions.
+
+==================================================
+11. USER BILLING / ACCESS STATUS
+==================================================
+
+Add or complete a user-facing account access section.
+
+The merchant should be able to see:
+
+- current plan/access type
+- active or expired status
+- start date
+- end date
+- remaining days where appropriate
+- lifetime status
+- trial status
+- a clear explanation when access is expired
+
+Do not expose internal Admin metadata unnecessarily.
+
+When access is expired, provide a clear message such as:
+
+"Your access has expired. Please contact the administrator."
+
+Do not promise online payment if it is not implemented.
+
+==================================================
+12. PLATFORM SETTINGS
+==================================================
+
+Use the existing Admin Platform Settings system.
+
+Ensure Admin can configure:
+
+- whether new-user trials are enabled
+- default trial duration
+- optionally the default trial policy
+
+Validate values server-side.
+
+Do not hardcode trial duration in frontend code.
+
+Changes to trial settings must be audited.
+
+Existing users must not be unexpectedly reset when the default trial setting changes.
+
+The setting should affect new accounts or explicitly documented future behavior only.
+
+==================================================
+13. DATE AND TIME RULES
+==================================================
+
+Use server-side UTC timestamps for stored dates.
+
+Use a consistent date library or existing project convention.
+
+For duration calculations:
+
+- 30 days means 30 calendar days or the project's documented standard
+- 3 months means calendar-month addition
+- 1 year means calendar-year addition
+- lifetime has no expiration timestamp
+
+Document the chosen behavior.
+
+Do not calculate access expiration from the user's browser clock.
+
+==================================================
+14. AUDIT LOGGING
+==================================================
+
+Audit all sensitive changes:
+
+- Pixel configuration changes
+- account activation
+- account extension
+- account revocation
+- trial setting changes
+- entitlement-related Admin actions
+- suspension/reactivation if not already covered
+
+Audit records should include:
+
+- acting Admin
+- target user/store
+- action
+- timestamp
+- safe metadata
+- previous/new values where appropriate
+
+Never log:
+- API keys
+- passwords
+- auth tokens
+- unnecessary sensitive customer information
+
+==================================================
+15. API CONTRACTS
+==================================================
+
+Extend the existing OpenAPI specification.
+
+Use existing naming conventions.
+
+Potential endpoints:
+
+GET /api/pixel
+PUT /api/pixel
+DELETE /api/pixel
+
+or the existing equivalent.
+
+Potential entitlement/access endpoints:
+
+GET /api/me/access
+GET /api/me/entitlements
+
+Potential Admin endpoints:
+
+GET /api/admin/users/:id/access
+POST /api/admin/users/:id/activate
+POST /api/admin/users/:id/extend
+POST /api/admin/users/:id/revoke
+
+Do not duplicate existing routes.
+
+All Admin endpoints must use server-side ADMIN authorization.
+
+Regenerate:
+
+- lib/api-client-react
+- lib/api-zod
+
+==================================================
+16. DATABASE
+==================================================
+
+Inspect the current schema before adding anything.
+
+Prefer existing tables:
+
+- users
+- subscriptions
+- trials
+- platform_settings
+- admin_actions
+- pixel configuration tables
+
+Only create additive migrations if genuinely necessary.
+
+Do not reset the database.
+
+Do not delete or rewrite existing records.
+
+Add indexes/constraints where appropriate.
+
+==================================================
+17. TESTING
+==================================================
+
+Add or extend tests for:
+
+1. unauthenticated Pixel API → 401
+2. USER cannot modify another store's Pixel
+3. USER cannot inject arbitrary script content
+4. valid Pixel ID is accepted
+5. invalid Pixel ID is rejected
+6. Pixel loads on eligible published public pages
+7. Pixel does not load in Admin
+8. Pixel does not load in Dashboard
+9. Pixel does not load on unpublished pages
+10. PageView event behavior
+11. ViewContent event behavior where applicable
+12. Purchase event only after successful order creation
+13. duplicate Purchase protection
+14. new user receives configured trial
+15. trial duration is read from platform settings
+16. expired entitlement blocks protected operations server-side
+17. existing active account remains usable
+18. Admin can activate 30 days
+19. Admin can activate 3 months
+20. Admin can activate 1 year
+21. Admin can activate lifetime
+22. unauthorized user cannot activate accounts
+23. activation creates audit log
+24. extension creates audit log
+25. revocation creates audit log
+26. suspended user remains blocked
+27. existing Template System tests pass
+28. existing Page Engine tests pass
+29. Phase 4 code still typechecks/builds
+30. no secret exposure in frontend bundles
+
+==================================================
+18. BUILD AND RUNTIME VERIFICATION
+==================================================
+
+Run:
+
+- migration check
+- API typecheck
+- frontend typecheck
+- library typecheck
+- API tests
+- regression tests
+- API production build
+- frontend production build using required managed artifact variables
+- health check
+- runtime log inspection
+- authorization checks
+- public page rendering checks
+
+If browser authentication is unavailable, report that limitation honestly.
+
+Do not claim authenticated browser verification without actually performing it.
+
+==================================================
+19. BACKWARD COMPATIBILITY
+==================================================
+
+Verify:
+
+- existing users remain intact
+- existing Admin accounts remain Admin
+- existing stores remain intact
+- existing pages remain intact
+- existing products remain intact
+- existing orders remain intact
+- existing customers remain intact
+- existing templates remain intact
+- existing AI provider error handling remains intact
+- existing Pixel functionality is not broken
+- no OpenAI credits are required for this phase
+
+==================================================
+20. FINAL REPORT
+==================================================
+
+Return exactly:
+
+PHASE 6 COMPLETED
+
+or
+
+PHASE 6 INCOMPLETE
+
+Then report:
+
+1. TikTok Pixel implementation
+2. Pixel API and frontend changes
+3. Public event behavior
+4. Account activation implementation
+5. Trial and entitlement behavior
+6. Admin activation controls
+7. User access-status UI
+8. Platform settings
+9. Audit logging
+10. Database migrations
+11. Security/RBAC checks
+12. Tests and results
+13. Typecheck/build results
+14. Runtime/health results
+15. Known limitations
+
+STOP after Phase 6.
+Do not begin Phase 7.
+Wait for approval.
