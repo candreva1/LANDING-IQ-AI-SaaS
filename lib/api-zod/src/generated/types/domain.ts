@@ -15,5 +15,10 @@ export interface Domain {
   landingPageId: number | null;
   /** @nullable */
   storeId: number | null;
+  /** @nullable */
+  verificationToken: string | null;
+  /** @nullable */
+  verifiedAt: Date | null;
   createdAt: Date;
+  updatedAt: Date;
 }

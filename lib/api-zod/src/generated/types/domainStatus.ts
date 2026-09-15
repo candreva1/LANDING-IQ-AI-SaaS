@@ -11,6 +11,9 @@ export type DomainStatus = typeof DomainStatus[keyof typeof DomainStatus];
 
 export const DomainStatus = {
   pending: 'pending',
+  verified: 'verified',
+  active: 'active',
+  disabled: 'disabled',
   connected: 'connected',
   failed: 'failed',
 } as const;

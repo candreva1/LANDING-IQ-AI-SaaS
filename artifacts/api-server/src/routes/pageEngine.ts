@@ -8,6 +8,11 @@ import {
   GetPageDraftResponse,
   GetPublicPageParams,
   GetPublicPageResponse,
+  GetPublicHostPageParams,
+  GetPublicHostPageResponse,
+  GetPublicHostAssetParams,
+  GetPublicHostRobotsResponse,
+  GetPublicHostSitemapResponse,
   ListPageRevisionsParams,
   ListPageRevisionsResponse,
   PublishPageParams,
@@ -37,6 +42,8 @@ import {
 import { getCurrentUser, requireAuth, requireUser } from "../middlewares/requireAuth";
 import { streamStoredObject } from "../lib/templateStorage";
 import { assetResponse, getStoreAssets, storeDetail, storeTheme } from "./storeBuilder";
+import { publicStoreUrl, requestHostname, resolvePublicStore } from "../lib/publicHost";
+import { isValidStoreSlug } from "../lib/storeSlug";
 
 const protectedRouter: IRouter = Router();
 const publicRouter: IRouter = Router();
@@ -282,9 +289,69 @@ protectedRouter.post("/pages/:pageId/publish", async (req, res): Promise<void> =
   res.json(PublishPageResponse.parse(published));
 });
 
+async function publicPagePayload(
+  context: { store: typeof storesTable.$inferSelect; page: typeof storePagesTable.$inferSelect },
+  assetPrefix: string,
+  hostname?: string,
+) {
+  const revision = await getRevision(context.page.id, "published");
+  const manifest = parseStoreManifest(context.store);
+  if (!revision || !manifest || !context.store.templateVersionId) return null;
+  const [products] = await db
+    .select({ value: count() })
+    .from(productsTable)
+    .where(eq(productsTable.storeId, context.store.id));
+  const [template] = await db
+    .select({ name: templatesTable.name })
+    .from(templateVersionsTable)
+    .innerJoin(templatesTable, eq(templatesTable.id, templateVersionsTable.templateId))
+    .where(eq(templateVersionsTable.id, context.store.templateVersionId));
+  const store = {
+    ...context.store,
+    publicUrl: publicStoreUrl(context.store.slug, context.page.slug, hostname),
+    templateName: template?.name ?? null,
+    productsCount: Number(products?.value ?? 0),
+  };
+  const assets = await getStoreAssets(context.store.templateVersionId, assetPrefix);
+  const publishedDocument = pageDocumentSchema.safeParse(revision.document);
+  if (!publishedDocument.success) return null;
+  const [pixel] = await db
+    .select({ pixelId: pixelsTable.pixelId, enabled: pixelsTable.enabled })
+    .from(pixelsTable)
+    .where(and(
+      eq(pixelsTable.merchantId, context.store.merchantId),
+      eq(pixelsTable.storeId, context.store.id),
+      eq(pixelsTable.enabled, true),
+    ))
+    .limit(1);
+  const image = assets.find((asset) => /favicon|og|preview/i.test(`${asset.path} ${asset.assetType}`))?.url ?? assets[0]?.url ?? null;
+  const title = context.store.metadataTitle?.trim() || context.page.title || context.store.name;
+  const description = context.store.metadataDescription?.trim() || `${context.page.title} - ${context.store.name}`;
+  return GetPublicPageResponse.parse({
+    store,
+    page: context.page,
+    revision,
+    manifest: { ...manifest, sections: publishedDocument.data.sections },
+    assets,
+    theme: storeTheme(context.store, manifest),
+    pixel: pixel?.pixelId ? { platform: "tiktok", pixelId: pixel.pixelId, enabled: true } : null,
+    seo: {
+      title,
+      description,
+      canonicalUrl: publicStoreUrl(context.store.slug, context.page.slug, hostname),
+      ogTitle: title,
+      ogDescription: description,
+      ogImageUrl: image,
+      faviconUrl: image,
+      twitterCard: image ? "summary_large_image" : "summary",
+      robots: "index,follow",
+    },
+  });
+}
+
 publicRouter.get("/public/stores/:storeSlug/pages/:pageSlug", async (req, res): Promise<void> => {
   const params = GetPublicPageParams.safeParse(req.params);
-  if (!params.success || !slugPattern.test(params.data.storeSlug) || !slugPattern.test(params.data.pageSlug)) {
+  if (!params.success || !isValidStoreSlug(params.data.storeSlug) || !slugPattern.test(params.data.pageSlug)) {
     res.status(404).json({ error: "Page not found" });
     return;
   }
@@ -302,46 +369,52 @@ publicRouter.get("/public/stores/:storeSlug/pages/:pageSlug", async (req, res): 
     res.status(404).json({ error: "Page not found" });
     return;
   }
-  const revision = await getRevision(context.page.id, "published");
-  const manifest = parseStoreManifest(context.store);
-  if (!revision || !manifest || !context.store.templateVersionId) {
+  const payload = await publicPagePayload(
+    context,
+    `/api/public/stores/${context.store.slug}/assets`,
+  );
+  if (!payload) {
     res.status(404).json({ error: "Page is not published" });
     return;
   }
-  const [products] = await db
-    .select({ value: count() })
-    .from(productsTable)
-    .where(eq(productsTable.storeId, context.store.id));
-  const [template] = await db
-    .select({ name: templatesTable.name })
-    .from(templateVersionsTable)
-    .innerJoin(templatesTable, eq(templatesTable.id, templateVersionsTable.templateId))
-    .where(eq(templateVersionsTable.id, context.store.templateVersionId));
-  const store = {
-    ...context.store,
-    templateName: template?.name ?? null,
-    productsCount: Number(products?.value ?? 0),
-  };
-  const assets = await getStoreAssets(context.store.templateVersionId, `/api/public/stores/${context.store.slug}/assets`);
-  const publishedDocument = pageDocumentSchema.parse(revision.document);
-  const [pixel] = await db
-    .select({ pixelId: pixelsTable.pixelId, enabled: pixelsTable.enabled })
-    .from(pixelsTable)
+  res.json(payload);
+});
+
+publicRouter.get("/public/host/pages/:pageSlug", async (req, res): Promise<void> => {
+  const params = GetPublicHostPageParams.safeParse(req.params);
+  const hostname = requestHostname(req);
+  if (!params.success || !hostname || !slugPattern.test(params.data.pageSlug)) {
+    res.status(404).json({ error: "Page not found" });
+    return;
+  }
+  const resolved = await resolvePublicStore(hostname);
+  if (!resolved) {
+    res.status(404).json({ error: "Published store not found" });
+    return;
+  }
+  const pageCondition = params.data.pageSlug === "home"
+    ? eq(storePagesTable.isHome, true)
+    : eq(storePagesTable.slug, params.data.pageSlug);
+  const [context] = await db
+    .select({ store: storesTable, page: storePagesTable })
+    .from(storesTable)
+    .innerJoin(storePagesTable, eq(storePagesTable.storeId, storesTable.id))
     .where(and(
-      eq(pixelsTable.merchantId, context.store.merchantId),
-      eq(pixelsTable.storeId, context.store.id),
-      eq(pixelsTable.enabled, true),
+      eq(storesTable.id, resolved.store.id),
+      pageCondition,
+      eq(storePagesTable.status, "published"),
     ))
     .limit(1);
-  res.json(GetPublicPageResponse.parse({
-    store,
-    page: context.page,
-    revision,
-    manifest: { ...manifest, sections: publishedDocument.sections },
-    assets,
-    theme: storeTheme(context.store, manifest),
-    pixel: pixel?.pixelId ? { platform: "tiktok", pixelId: pixel.pixelId, enabled: true } : null,
-  }));
+  if (!context) {
+    res.status(404).json({ error: "Page not found" });
+    return;
+  }
+  const payload = await publicPagePayload(context, "/api/public/host/assets", hostname);
+  if (!payload) {
+    res.status(404).json({ error: "Page is not published" });
+    return;
+  }
+  res.json(GetPublicHostPageResponse.parse(payload));
 });
 
 publicRouter.get("/public/stores/:storeSlug/assets/:id", async (req, res): Promise<void> => {
@@ -354,7 +427,11 @@ publicRouter.get("/public/stores/:storeSlug/assets/:id", async (req, res): Promi
     .select({ asset: templateAssetsTable, store: storesTable })
     .from(templateAssetsTable)
     .innerJoin(storesTable, eq(storesTable.slug, req.params.storeSlug))
-    .where(and(eq(templateAssetsTable.id, id), eq(templateAssetsTable.templateVersionId, storesTable.templateVersionId)));
+    .where(and(
+      eq(templateAssetsTable.id, id),
+      eq(templateAssetsTable.templateVersionId, storesTable.templateVersionId),
+      eq(storesTable.status, "published"),
+    ));
   if (!asset) {
     res.status(404).json({ error: "Asset not found" });
     return;
@@ -363,7 +440,13 @@ publicRouter.get("/public/stores/:storeSlug/assets/:id", async (req, res): Promi
     .select({ id: pageRevisionsTable.id })
     .from(pageRevisionsTable)
     .innerJoin(storePagesTable, eq(storePagesTable.id, pageRevisionsTable.pageId))
-    .where(and(eq(storePagesTable.storeId, asset.store.id), eq(pageRevisionsTable.status, "published")))
+    .innerJoin(storesTable, eq(storesTable.id, storePagesTable.storeId))
+    .where(and(
+      eq(storePagesTable.storeId, asset.store.id),
+      eq(storePagesTable.status, "published"),
+      eq(pageRevisionsTable.status, "published"),
+      eq(storesTable.status, "published"),
+    ))
     .limit(1);
   if (!publishedPage) {
     res.status(404).json({ error: "Asset not found" });
@@ -373,6 +456,60 @@ publicRouter.get("/public/stores/:storeSlug/assets/:id", async (req, res): Promi
   res.setHeader("Content-Type", stored.contentType);
   res.setHeader("Cache-Control", "public, max-age=3600");
   Readable.from(stored.file.createReadStream()).pipe(res);
+});
+
+publicRouter.get("/public/host/assets/:id", async (req, res): Promise<void> => {
+  const params = GetPublicHostAssetParams.safeParse(req.params);
+  const hostname = requestHostname(req);
+  const resolved = hostname ? await resolvePublicStore(hostname) : null;
+  if (!params.success || !resolved || !resolved.store.templateVersionId) {
+    res.status(404).json({ error: "Asset not found" });
+    return;
+  }
+  const [asset] = await db
+    .select({ asset: templateAssetsTable, store: storesTable })
+    .from(templateAssetsTable)
+    .innerJoin(storesTable, eq(storesTable.id, resolved.store.id))
+    .where(and(
+      eq(templateAssetsTable.id, params.data.id),
+      eq(templateAssetsTable.templateVersionId, resolved.store.templateVersionId),
+      eq(storesTable.status, "published"),
+    ))
+    .limit(1);
+  if (!asset) {
+    res.status(404).json({ error: "Asset not found" });
+    return;
+  }
+  const stored = await streamStoredObject(asset.asset.objectKey);
+  res.setHeader("Content-Type", stored.contentType);
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  Readable.from(stored.file.createReadStream()).pipe(res);
+});
+
+publicRouter.get("/public/host/robots.txt", async (req, res): Promise<void> => {
+  const hostname = requestHostname(req);
+  if (!hostname || !(await resolvePublicStore(hostname))) {
+    res.status(404).type("text/plain").send("User-agent: *\nDisallow: /\n");
+    return;
+  }
+  const body = `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /dashboard\nDisallow: /admin\nSitemap: ${publicStoreUrl("", "home", hostname).replace("://.", "://")}/api/public/host/sitemap.xml\n`;
+  res.type("text/plain").send(GetPublicHostRobotsResponse.parse(body));
+});
+
+publicRouter.get("/public/host/sitemap.xml", async (req, res): Promise<void> => {
+  const hostname = requestHostname(req);
+  const resolved = hostname ? await resolvePublicStore(hostname) : null;
+  if (!resolved) {
+    res.status(404).type("application/xml").send("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"></urlset>");
+    return;
+  }
+  const pages = await db
+    .select({ slug: storePagesTable.slug, updatedAt: storePagesTable.updatedAt })
+    .from(storePagesTable)
+    .where(and(eq(storePagesTable.storeId, resolved.store.id), eq(storePagesTable.status, "published")));
+  const urls = pages.map((page) => `<url><loc>${publicStoreUrl(resolved.store.slug, page.slug, resolved.hostname)}</loc><lastmod>${page.updatedAt.toISOString()}</lastmod></url>`).join("");
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`;
+  res.type("application/xml").send(GetPublicHostSitemapResponse.parse(xml));
 });
 
 export { protectedRouter as pageEngineRouter, publicRouter as publicPageRouter };

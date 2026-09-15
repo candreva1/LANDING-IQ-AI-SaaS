@@ -3,3 +3,4 @@
 - [Phase 4 AI provider boundary](phase-4-ai-provider.md) — keep generation server-only, structured, mockable, and explicit when provider configuration is unavailable.
 - [Custom SQL migration history](custom-sql-migration-history.md) — custom phase migrations may sit outside Drizzle's generated journal; do not regenerate them blindly.
 - [Phase 6 public pixel events](phase6-public-pixel-events.md) — public tracking must be server-authorized and purchase events must use confirmed order IDs.
+- [Phase 7 host routing](phase7-host-routing.md) — resolve storefront identity from normalized hostnames; trust forwarded hosts only behind explicit proxy configuration.

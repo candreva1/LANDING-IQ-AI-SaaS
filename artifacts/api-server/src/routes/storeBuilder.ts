@@ -12,6 +12,8 @@ import {
   GetStoreParams,
   GetStorePreviewParams,
   GetStorePreviewResponse,
+  GetStorePublishingParams,
+  GetStorePublishingResponse,
   GetStoreResponse,
   GetStoreThemeParams,
   GetStoreThemeResponse,
@@ -26,6 +28,10 @@ import {
   UpdateStoreThemeBody,
   UpdateStoreThemeParams,
   UpdateStoreThemeResponse,
+  PublishStoreParams,
+  PublishStoreResponse,
+  UnpublishStoreParams,
+  UnpublishStoreResponse,
 } from "@workspace/api-zod";
 import {
   db,
@@ -39,6 +45,9 @@ import {
 import { templateManifestSchema, type TemplateManifest } from "@workspace/template-system";
 import { getCurrentUser, requireAuth, requireUser } from "../middlewares/requireAuth";
 import { streamStoredObject } from "../lib/templateStorage";
+import { isValidStoreSlug, normalizeStoreSlug } from "../lib/storeSlug";
+import { publicStoreUrl } from "../lib/publicHost";
+import { storePublishingResponse, getStorePublishingState } from "../lib/storePublishing";
 
 const router: IRouter = Router();
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -137,6 +146,7 @@ export async function storeDetail(store: typeof storesTable.$inferSelect) {
 
   return GetStoreResponse.parse({
     ...store,
+    publicUrl: publicStoreUrl(store.slug),
     productsCount: Number(products?.value ?? 0),
     templateVersionId: store.templateVersionId,
     templateName: version?.templateName ?? null,
@@ -260,14 +270,15 @@ router.post("/stores/from-template", async (req, res): Promise<void> => {
     return;
   }
   const merchant = getCurrentUser(res);
-  if (!slugPattern.test(parsed.data.slug)) {
+  const slug = normalizeStoreSlug(parsed.data.slug);
+  if (!isValidStoreSlug(slug)) {
     res.status(400).json({ error: "Slug must contain lowercase letters, numbers, and hyphens only" });
     return;
   }
   const [existingSlug] = await db
     .select({ id: storesTable.id })
     .from(storesTable)
-    .where(and(eq(storesTable.merchantId, merchant.id), eq(storesTable.slug, parsed.data.slug)));
+    .where(and(eq(storesTable.merchantId, merchant.id), eq(storesTable.slug, slug)));
   if (existingSlug) {
     res.status(409).json({ error: "Store slug already exists" });
     return;
@@ -292,7 +303,7 @@ router.post("/stores/from-template", async (req, res): Promise<void> => {
       .values({
         merchantId: merchant.id,
         name: parsed.data.name,
-        slug: parsed.data.slug,
+        slug,
         status: "draft",
         templateVersionId: version.id,
         templateManifest: manifest.data,
@@ -319,6 +330,45 @@ router.get("/stores/:id", async (req, res): Promise<void> => {
     return;
   }
   res.json(await storeDetail(store));
+});
+
+router.get("/stores/:id/publishing", async (req, res): Promise<void> => {
+  const params = GetStorePublishingParams.safeParse(req.params);
+  if (!params.success) return void res.status(400).json({ error: "Invalid store id" });
+  const merchant = getCurrentUser(res);
+  const store = await getStoreForMerchant(params.data.id, merchant.id);
+  if (!store) return void res.status(404).json({ error: "Store not found" });
+  res.json(GetStorePublishingResponse.parse(await storePublishingResponse(store)));
+});
+
+router.post("/stores/:id/publish", async (req, res): Promise<void> => {
+  const params = PublishStoreParams.safeParse(req.params);
+  if (!params.success) return void res.status(400).json({ error: "Invalid store id" });
+  const merchant = getCurrentUser(res);
+  const store = await getStoreForMerchant(params.data.id, merchant.id);
+  if (!store) return void res.status(404).json({ error: "Store not found" });
+  const readiness = await getStorePublishingState(store);
+  if (!readiness.ready) return void res.status(409).json({ error: "Store is not ready to publish", validationErrors: readiness.validationErrors });
+  const [updated] = await db
+    .update(storesTable)
+    .set({ status: "published", updatedAt: new Date() })
+    .where(and(eq(storesTable.id, store.id), eq(storesTable.merchantId, merchant.id)))
+    .returning();
+  res.json(PublishStoreResponse.parse(await storePublishingResponse(updated)));
+});
+
+router.post("/stores/:id/unpublish", async (req, res): Promise<void> => {
+  const params = UnpublishStoreParams.safeParse(req.params);
+  if (!params.success) return void res.status(400).json({ error: "Invalid store id" });
+  const merchant = getCurrentUser(res);
+  const store = await getStoreForMerchant(params.data.id, merchant.id);
+  if (!store) return void res.status(404).json({ error: "Store not found" });
+  const [updated] = await db
+    .update(storesTable)
+    .set({ status: "unpublished", updatedAt: new Date() })
+    .where(and(eq(storesTable.id, store.id), eq(storesTable.merchantId, merchant.id)))
+    .returning();
+  res.json(UnpublishStoreResponse.parse(await storePublishingResponse(updated)));
 });
 
 router.get("/stores/:id/pages", async (req, res): Promise<void> => {

@@ -57,6 +57,7 @@ import type {
   DashboardSummary,
   Domain,
   DomainInput,
+  DomainUpdate,
   GenerateLandingPageInput,
   GenerateLandingPageResponse,
   GetPixelParams,
@@ -102,6 +103,7 @@ import type {
   StorePageInput,
   StorePageUpdate,
   StorePreview,
+  StorePublishing,
   StoreTheme,
   StoreUpdate,
   TemplateBundleInput,
@@ -1480,6 +1482,225 @@ export const useDeleteStore = <TError = ErrorType<unknown>,
       return useMutation(getDeleteStoreMutationOptions(options));
     }
 
+export const getGetStorePublishingUrl = (id: number,) => {
+
+
+
+
+  return `/api/stores/${id}/publishing`
+}
+
+/**
+ * @summary Get store publishing status and public URL
+ */
+export const getStorePublishing = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<StorePublishing> => {
+
+  return customFetch<StorePublishing>(getGetStorePublishingUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetStorePublishingQueryKey = (id: number,) => {
+    return [
+    `/api/stores/${id}/publishing`
+    ] as const;
+    }
+
+
+export const getGetStorePublishingQueryOptions = <TData = Awaited<ReturnType<typeof getStorePublishing>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStorePublishing>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetStorePublishingQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStorePublishing>>> = ({ signal }) => getStorePublishing(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStorePublishing>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetStorePublishingQueryResult = NonNullable<Awaited<ReturnType<typeof getStorePublishing>>>
+export type GetStorePublishingQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get store publishing status and public URL
+ */
+
+export function useGetStorePublishing<TData = Awaited<ReturnType<typeof getStorePublishing>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStorePublishing>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetStorePublishingQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPublishStoreUrl = (id: number,) => {
+
+
+
+
+  return `/api/stores/${id}/publish`
+}
+
+/**
+ * @summary Publish a merchant-owned store
+ */
+export const publishStore = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<StorePublishing> => {
+
+  return customFetch<StorePublishing>(getPublishStoreUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPublishStoreMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishStore>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof publishStore>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['publishStore'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishStore>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  publishStore(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublishStoreMutationResult = NonNullable<Awaited<ReturnType<typeof publishStore>>>
+
+    export type PublishStoreMutationError = ErrorType<void>
+
+    /**
+ * @summary Publish a merchant-owned store
+ */
+export const usePublishStore = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishStore>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof publishStore>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getPublishStoreMutationOptions(options));
+    }
+
+export const getUnpublishStoreUrl = (id: number,) => {
+
+
+
+
+  return `/api/stores/${id}/unpublish`
+}
+
+/**
+ * @summary Unpublish a merchant-owned store
+ */
+export const unpublishStore = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<StorePublishing> => {
+
+  return customFetch<StorePublishing>(getUnpublishStoreUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getUnpublishStoreMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unpublishStore>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unpublishStore>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['unpublishStore'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unpublishStore>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  unpublishStore(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnpublishStoreMutationResult = NonNullable<Awaited<ReturnType<typeof unpublishStore>>>
+
+    export type UnpublishStoreMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Unpublish a merchant-owned store
+ */
+export const useUnpublishStore = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unpublishStore>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof unpublishStore>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getUnpublishStoreMutationOptions(options));
+    }
+
 export const getListStorePagesUrl = (id: number,) => {
 
 
@@ -2601,6 +2822,314 @@ export function useGetPublicStoreAsset<TData = Awaited<ReturnType<typeof getPubl
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetPublicStoreAssetQueryOptions(storeSlug,id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublicHostPageUrl = (pageSlug: string,) => {
+
+
+
+
+  return `/api/public/host/pages/${pageSlug}`
+}
+
+/**
+ * @summary Render a published page resolved from the request hostname
+ */
+export const getPublicHostPage = async (pageSlug: string, options?: Parameters<typeof customFetch>[1]): Promise<PublicPage> => {
+
+  return customFetch<PublicPage>(getGetPublicHostPageUrl(pageSlug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicHostPageQueryKey = (pageSlug: string,) => {
+    return [
+    `/api/public/host/pages/${pageSlug}`
+    ] as const;
+    }
+
+
+export const getGetPublicHostPageQueryOptions = <TData = Awaited<ReturnType<typeof getPublicHostPage>>, TError = ErrorType<void>>(pageSlug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicHostPage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicHostPageQueryKey(pageSlug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicHostPage>>> = ({ signal }) => getPublicHostPage(pageSlug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: pageSlug !== null && pageSlug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicHostPage>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicHostPageQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicHostPage>>>
+export type GetPublicHostPageQueryError = ErrorType<void>
+
+
+/**
+ * @summary Render a published page resolved from the request hostname
+ */
+
+export function useGetPublicHostPage<TData = Awaited<ReturnType<typeof getPublicHostPage>>, TError = ErrorType<void>>(
+ pageSlug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicHostPage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicHostPageQueryOptions(pageSlug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublicHostAssetUrl = (id: number,) => {
+
+
+
+
+  return `/api/public/host/assets/${id}`
+}
+
+/**
+ * @summary Get an asset for the published store resolved from the request hostname
+ */
+export const getPublicHostAsset = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetPublicHostAssetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicHostAssetQueryKey = (id: number,) => {
+    return [
+    `/api/public/host/assets/${id}`
+    ] as const;
+    }
+
+
+export const getGetPublicHostAssetQueryOptions = <TData = Awaited<ReturnType<typeof getPublicHostAsset>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicHostAsset>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicHostAssetQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicHostAsset>>> = ({ signal }) => getPublicHostAsset(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicHostAsset>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicHostAssetQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicHostAsset>>>
+export type GetPublicHostAssetQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get an asset for the published store resolved from the request hostname
+ */
+
+export function useGetPublicHostAsset<TData = Awaited<ReturnType<typeof getPublicHostAsset>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicHostAsset>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicHostAssetQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublicHostRobotsUrl = () => {
+
+
+
+
+  return `/api/public/host/robots.txt`
+}
+
+/**
+ * @summary Get robots.txt for the published store resolved from the request hostname
+ */
+export const getPublicHostRobots = async ( options?: Parameters<typeof customFetch>[1]): Promise<string> => {
+
+  return customFetch<string>(getGetPublicHostRobotsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicHostRobotsQueryKey = () => {
+    return [
+    `/api/public/host/robots.txt`
+    ] as const;
+    }
+
+
+export const getGetPublicHostRobotsQueryOptions = <TData = Awaited<ReturnType<typeof getPublicHostRobots>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicHostRobots>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicHostRobotsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicHostRobots>>> = ({ signal }) => getPublicHostRobots({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicHostRobots>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicHostRobotsQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicHostRobots>>>
+export type GetPublicHostRobotsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get robots.txt for the published store resolved from the request hostname
+ */
+
+export function useGetPublicHostRobots<TData = Awaited<ReturnType<typeof getPublicHostRobots>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicHostRobots>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicHostRobotsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublicHostSitemapUrl = () => {
+
+
+
+
+  return `/api/public/host/sitemap.xml`
+}
+
+/**
+ * @summary Get a sitemap for the published store resolved from the request hostname
+ */
+export const getPublicHostSitemap = async ( options?: Parameters<typeof customFetch>[1]): Promise<string> => {
+
+  return customFetch<string>(getGetPublicHostSitemapUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicHostSitemapQueryKey = () => {
+    return [
+    `/api/public/host/sitemap.xml`
+    ] as const;
+    }
+
+
+export const getGetPublicHostSitemapQueryOptions = <TData = Awaited<ReturnType<typeof getPublicHostSitemap>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicHostSitemap>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicHostSitemapQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicHostSitemap>>> = ({ signal }) => getPublicHostSitemap({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicHostSitemap>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicHostSitemapQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicHostSitemap>>>
+export type GetPublicHostSitemapQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get a sitemap for the published store resolved from the request hostname
+ */
+
+export function useGetPublicHostSitemap<TData = Awaited<ReturnType<typeof getPublicHostSitemap>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicHostSitemap>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicHostSitemapQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -3870,6 +4399,78 @@ export const useCreateDomain = <TError = ErrorType<unknown>,
       return useMutation(getCreateDomainMutationOptions(options));
     }
 
+export const getUpdateDomainUrl = (id: number,) => {
+
+
+
+
+  return `/api/domains/${id}`
+}
+
+/**
+ * @summary Update custom domain status
+ */
+export const updateDomain = async (id: number,
+    domainUpdate: DomainUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Domain> => {
+
+  return customFetch<Domain>(getUpdateDomainUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(domainUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateDomainMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateDomain>>, TError,{id: number;data: BodyType<DomainUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateDomain>>, TError,{id: number;data: BodyType<DomainUpdate>}, TContext> => {
+
+const mutationKey = ['updateDomain'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateDomain>>, {id: number;data: BodyType<DomainUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateDomain(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateDomainMutationResult = NonNullable<Awaited<ReturnType<typeof updateDomain>>>
+    export type UpdateDomainMutationBody = BodyType<DomainUpdate>
+    export type UpdateDomainMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update custom domain status
+ */
+export const useUpdateDomain = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateDomain>>, TError,{id: number;data: BodyType<DomainUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateDomain>>,
+        TError,
+        {id: number;data: BodyType<DomainUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateDomainMutationOptions(options));
+    }
+
 export const getDeleteDomainUrl = (id: number,) => {
 
 
@@ -3939,6 +4540,77 @@ export const useDeleteDomain = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteDomainMutationOptions(options));
+    }
+
+export const getVerifyDomainUrl = (id: number,) => {
+
+
+
+
+  return `/api/domains/${id}/verify`
+}
+
+/**
+ * @summary Verify custom domain DNS ownership
+ */
+export const verifyDomain = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Domain> => {
+
+  return customFetch<Domain>(getVerifyDomainUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getVerifyDomainMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyDomain>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyDomain>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['verifyDomain'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyDomain>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  verifyDomain(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyDomainMutationResult = NonNullable<Awaited<ReturnType<typeof verifyDomain>>>
+
+    export type VerifyDomainMutationError = ErrorType<void>
+
+    /**
+ * @summary Verify custom domain DNS ownership
+ */
+export const useVerifyDomain = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyDomain>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyDomain>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getVerifyDomainMutationOptions(options));
     }
 
 export const getRequestTemplateUploadUrlUrl = () => {
@@ -5690,6 +6362,136 @@ export function useGetAdminStore<TData = Awaited<ReturnType<typeof getAdminStore
 
 
 
+
+export const getPublishAdminStoreUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/stores/${id}/publish`
+}
+
+export const publishAdminStore = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<StorePublishing> => {
+
+  return customFetch<StorePublishing>(getPublishAdminStoreUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPublishAdminStoreMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishAdminStore>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof publishAdminStore>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['publishAdminStore'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishAdminStore>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  publishAdminStore(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublishAdminStoreMutationResult = NonNullable<Awaited<ReturnType<typeof publishAdminStore>>>
+
+    export type PublishAdminStoreMutationError = ErrorType<void>
+
+    export const usePublishAdminStore = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishAdminStore>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof publishAdminStore>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getPublishAdminStoreMutationOptions(options));
+    }
+
+export const getUnpublishAdminStoreUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/stores/${id}/unpublish`
+}
+
+export const unpublishAdminStore = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<StorePublishing> => {
+
+  return customFetch<StorePublishing>(getUnpublishAdminStoreUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getUnpublishAdminStoreMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unpublishAdminStore>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unpublishAdminStore>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['unpublishAdminStore'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unpublishAdminStore>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  unpublishAdminStore(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnpublishAdminStoreMutationResult = NonNullable<Awaited<ReturnType<typeof unpublishAdminStore>>>
+
+    export type UnpublishAdminStoreMutationError = ErrorType<unknown>
+
+    export const useUnpublishAdminStore = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unpublishAdminStore>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof unpublishAdminStore>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getUnpublishAdminStoreMutationOptions(options));
+    }
 
 export const getListAdminLandingPagesUrl = (params?: ListAdminLandingPagesParams,) => {
   const normalizedParams = new URLSearchParams();

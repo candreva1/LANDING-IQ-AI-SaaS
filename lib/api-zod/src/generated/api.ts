@@ -270,9 +270,12 @@ export const CreateStoreFromTemplateResponse = zod.object({
   "id": zod.number().int(),
   "name": zod.string(),
   "slug": zod.string(),
-  "status": zod.enum(['draft', 'published', 'paused']),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
   "templateVersionId": zod.number().int().nullable(),
   "templateName": zod.string().nullable(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
   "productsCount": zod.number().int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -321,9 +324,12 @@ export const ListStoresResponseItem = zod.object({
   "id": zod.number().int(),
   "name": zod.string(),
   "slug": zod.string(),
-  "status": zod.enum(['draft', 'published', 'paused']),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
   "templateVersionId": zod.number().int().nullish(),
   "templateName": zod.string().nullish(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
   "productsCount": zod.number().int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -341,16 +347,19 @@ export const ListStoresResponse = zod.array(ListStoresResponseItem)
 export const CreateStoreBody = zod.object({
   "name": zod.string().min(1),
   "slug": zod.string().min(1),
-  "status": zod.enum(['draft', 'published', 'paused']).optional()
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']).optional()
 })
 
 export const CreateStoreResponse = zod.object({
   "id": zod.number().int(),
   "name": zod.string(),
   "slug": zod.string(),
-  "status": zod.enum(['draft', 'published', 'paused']),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
   "templateVersionId": zod.number().int().nullish(),
   "templateName": zod.string().nullish(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
   "productsCount": zod.number().int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -380,9 +389,12 @@ export const GetStoreResponse = zod.object({
   "id": zod.number().int(),
   "name": zod.string(),
   "slug": zod.string(),
-  "status": zod.enum(['draft', 'published', 'paused']),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
   "templateVersionId": zod.number().int().nullable(),
   "templateName": zod.string().nullable(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
   "productsCount": zod.number().int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -445,7 +457,7 @@ export const updateStoreBodyMetadataDescriptionMax = 500;
 export const UpdateStoreBody = zod.object({
   "name": zod.string().min(1).optional(),
   "slug": zod.string().min(1).optional(),
-  "status": zod.enum(['draft', 'published', 'paused']).optional(),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']).optional(),
   "metadataTitle": zod.string().max(updateStoreBodyMetadataTitleMax).nullish(),
   "metadataDescription": zod.string().max(updateStoreBodyMetadataDescriptionMax).nullish()
 })
@@ -454,9 +466,12 @@ export const UpdateStoreResponse = zod.object({
   "id": zod.number().int(),
   "name": zod.string(),
   "slug": zod.string(),
-  "status": zod.enum(['draft', 'published', 'paused']),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
   "templateVersionId": zod.number().int().nullish(),
   "templateName": zod.string().nullish(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
   "productsCount": zod.number().int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -474,6 +489,102 @@ export const DeleteStoreParams = zod.object({
 })
 
 export const DeleteStoreResponse = zod.void()
+
+
+/**
+ * @summary Get store publishing status and public URL
+ */
+
+
+
+export const GetStorePublishingParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetStorePublishingResponse = zod.object({
+  "store": zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
+  "templateVersionId": zod.number().int().nullish(),
+  "templateName": zod.string().nullish(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
+  "productsCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
+  "publicUrl": zod.string().url(),
+  "ready": zod.boolean(),
+  "validationErrors": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Publish a merchant-owned store
+ */
+
+
+
+export const PublishStoreParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const PublishStoreResponse = zod.object({
+  "store": zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
+  "templateVersionId": zod.number().int().nullish(),
+  "templateName": zod.string().nullish(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
+  "productsCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
+  "publicUrl": zod.string().url(),
+  "ready": zod.boolean(),
+  "validationErrors": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Unpublish a merchant-owned store
+ */
+
+
+
+export const UnpublishStoreParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const UnpublishStoreResponse = zod.object({
+  "store": zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
+  "templateVersionId": zod.number().int().nullish(),
+  "templateName": zod.string().nullish(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
+  "productsCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
+  "publicUrl": zod.string().url(),
+  "ready": zod.boolean(),
+  "validationErrors": zod.array(zod.string())
+})
 
 
 /**
@@ -730,9 +841,12 @@ export const GetStorePreviewResponse = zod.object({
   "id": zod.number().int(),
   "name": zod.string(),
   "slug": zod.string(),
-  "status": zod.enum(['draft', 'published', 'paused']),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
   "templateVersionId": zod.number().int().nullable(),
   "templateName": zod.string().nullable(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
   "productsCount": zod.number().int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -869,9 +983,12 @@ export const GetPageEditorResponse = zod.object({
   "id": zod.number().int(),
   "name": zod.string(),
   "slug": zod.string(),
-  "status": zod.enum(['draft', 'published', 'paused']),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
   "templateVersionId": zod.number().int().nullable(),
   "templateName": zod.string().nullable(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
   "productsCount": zod.number().int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -1173,9 +1290,12 @@ export const GetPageDraftPreviewResponse = zod.object({
   "id": zod.number().int(),
   "name": zod.string(),
   "slug": zod.string(),
-  "status": zod.enum(['draft', 'published', 'paused']),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
   "templateVersionId": zod.number().int().nullable(),
   "templateName": zod.string().nullable(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
   "productsCount": zod.number().int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -1352,9 +1472,12 @@ export const GetPublicPageResponse = zod.object({
   "id": zod.number().int(),
   "name": zod.string(),
   "slug": zod.string(),
-  "status": zod.enum(['draft', 'published', 'paused']),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
   "templateVersionId": zod.number().int().nullish(),
   "templateName": zod.string().nullish(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
   "productsCount": zod.number().int(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -1423,7 +1546,18 @@ export const GetPublicPageResponse = zod.object({
   "platform": zod.enum(['tiktok']),
   "pixelId": zod.string().regex(getPublicPageResponsePixelOnePixelIdRegExp),
   "enabled": zod.boolean()
-}),zod.null()])
+}),zod.null()]),
+  "seo": zod.object({
+  "title": zod.string(),
+  "description": zod.string(),
+  "canonicalUrl": zod.string().url(),
+  "ogTitle": zod.string(),
+  "ogDescription": zod.string(),
+  "ogImageUrl": zod.string().url().nullable(),
+  "faviconUrl": zod.string().url().nullable(),
+  "twitterCard": zod.enum(['summary', 'summary_large_image']),
+  "robots": zod.string()
+}).optional()
 })
 
 
@@ -1439,6 +1573,147 @@ export const GetPublicStoreAssetParams = zod.object({
 })
 
 export const GetPublicStoreAssetResponse = zod.unknown()
+
+
+/**
+ * @summary Render a published page resolved from the request hostname
+ */
+export const GetPublicHostPageParams = zod.object({
+  "pageSlug": zod.coerce.string()
+})
+
+export const getPublicHostPageResponseRevisionDocumentSectionsItemIdRegExp = new RegExp('^[a-z][a-z0-9-]{0,63}$');
+export const getPublicHostPageResponseRevisionDocumentSectionsItemBindingsMaxOne = 200;
+
+export const getPublicHostPageResponseRevisionDocumentSectionsMax = 40;
+
+export const getPublicHostPageResponseThemeColorsPrimaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicHostPageResponseThemeColorsSecondaryRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicHostPageResponseThemeColorsBackgroundRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicHostPageResponseThemeColorsSurfaceRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicHostPageResponseThemeColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicHostPageResponseThemeColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicHostPageResponseThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicHostPageResponsePixelOnePixelIdRegExp = new RegExp('^[0-9]{5,32}$');
+
+
+export const GetPublicHostPageResponse = zod.object({
+  "store": zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
+  "templateVersionId": zod.number().int().nullish(),
+  "templateName": zod.string().nullish(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
+  "productsCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "page": zod.object({
+  "id": zod.number().int(),
+  "storeId": zod.number().int(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "pageType": zod.enum(['home', 'page']),
+  "position": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "isHome": zod.boolean(),
+  "config": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "revision": zod.object({
+  "id": zod.number().int(),
+  "pageId": zod.number().int(),
+  "revision": zod.number().int(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "document": zod.object({
+  "schemaVersion": zod.enum(['1.0']),
+  "sections": zod.array(zod.object({
+  "id": zod.string().regex(getPublicHostPageResponseRevisionDocumentSectionsItemIdRegExp),
+  "type": zod.enum(['navigation', 'hero', 'product', 'benefits', 'features', 'gallery', 'testimonials', 'faq', 'cta', 'order-form', 'footer']),
+  "enabled": zod.boolean(),
+  "props": zod.record(zod.string(), zod.unknown()),
+  "bindings": zod.record(zod.string(), zod.string().max(getPublicHostPageResponseRevisionDocumentSectionsItemBindingsMaxOne)).optional()
+})).min(1).max(getPublicHostPageResponseRevisionDocumentSectionsMax)
+}),
+  "createdBy": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable()
+}),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "assets": zod.array(zod.object({
+  "id": zod.number().int(),
+  "path": zod.string(),
+  "fileName": zod.string(),
+  "mimeType": zod.string(),
+  "sizeBytes": zod.number().int(),
+  "assetType": zod.enum(['preview', 'asset']),
+  "url": zod.string()
+})),
+  "theme": zod.object({
+  "colors": zod.object({
+  "primary": zod.string().regex(getPublicHostPageResponseThemeColorsPrimaryRegExp).optional(),
+  "secondary": zod.string().regex(getPublicHostPageResponseThemeColorsSecondaryRegExp).optional(),
+  "background": zod.string().regex(getPublicHostPageResponseThemeColorsBackgroundRegExp).optional(),
+  "surface": zod.string().regex(getPublicHostPageResponseThemeColorsSurfaceRegExp).optional(),
+  "muted": zod.string().regex(getPublicHostPageResponseThemeColorsMutedRegExp).optional(),
+  "border": zod.string().regex(getPublicHostPageResponseThemeColorsBorderRegExp).optional(),
+  "text": zod.string().regex(getPublicHostPageResponseThemeColorsTextRegExp).optional()
+}).optional(),
+  "typography": zod.object({
+  "heading": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional(),
+  "body": zod.enum(['Tajawal', 'Cairo', 'Arial', 'sans-serif']).optional()
+}).optional(),
+  "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
+  "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
+}),
+  "pixel": zod.union([zod.object({
+  "platform": zod.enum(['tiktok']),
+  "pixelId": zod.string().regex(getPublicHostPageResponsePixelOnePixelIdRegExp),
+  "enabled": zod.boolean()
+}),zod.null()]),
+  "seo": zod.object({
+  "title": zod.string(),
+  "description": zod.string(),
+  "canonicalUrl": zod.string().url(),
+  "ogTitle": zod.string(),
+  "ogDescription": zod.string(),
+  "ogImageUrl": zod.string().url().nullable(),
+  "faviconUrl": zod.string().url().nullable(),
+  "twitterCard": zod.enum(['summary', 'summary_large_image']),
+  "robots": zod.string()
+}).optional()
+})
+
+
+/**
+ * @summary Get an asset for the published store resolved from the request hostname
+ */
+
+
+
+export const GetPublicHostAssetParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetPublicHostAssetResponse = zod.unknown()
+
+
+/**
+ * @summary Get robots.txt for the published store resolved from the request hostname
+ */
+export const GetPublicHostRobotsResponse = zod.string()
+
+
+/**
+ * @summary Get a sitemap for the published store resolved from the request hostname
+ */
+export const GetPublicHostSitemapResponse = zod.unknown()
 
 
 /**
@@ -1943,10 +2218,13 @@ export const UpdatePixelResponse = zod.object({
 export const ListDomainsResponseItem = zod.object({
   "id": zod.number().int(),
   "name": zod.string(),
-  "status": zod.enum(['pending', 'connected', 'failed']),
+  "status": zod.enum(['pending', 'verified', 'active', 'disabled', 'connected', 'failed']),
   "landingPageId": zod.number().int().nullable(),
   "storeId": zod.number().int().nullable(),
-  "createdAt": zod.coerce.date()
+  "verificationToken": zod.string().nullable(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
 })
 export const ListDomainsResponse = zod.array(ListDomainsResponseItem)
 
@@ -1966,10 +2244,40 @@ export const CreateDomainBody = zod.object({
 export const CreateDomainResponse = zod.object({
   "id": zod.number().int(),
   "name": zod.string(),
-  "status": zod.enum(['pending', 'connected', 'failed']),
+  "status": zod.enum(['pending', 'verified', 'active', 'disabled', 'connected', 'failed']),
   "landingPageId": zod.number().int().nullable(),
   "storeId": zod.number().int().nullable(),
-  "createdAt": zod.coerce.date()
+  "verificationToken": zod.string().nullable(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update custom domain status
+ */
+
+
+
+export const UpdateDomainParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const UpdateDomainBody = zod.object({
+  "status": zod.enum(['active', 'disabled'])
+})
+
+export const UpdateDomainResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "status": zod.enum(['pending', 'verified', 'active', 'disabled', 'connected', 'failed']),
+  "landingPageId": zod.number().int().nullable(),
+  "storeId": zod.number().int().nullable(),
+  "verificationToken": zod.string().nullable(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
 })
 
 
@@ -1984,6 +2292,29 @@ export const DeleteDomainParams = zod.object({
 })
 
 export const DeleteDomainResponse = zod.void()
+
+
+/**
+ * @summary Verify custom domain DNS ownership
+ */
+
+
+
+export const VerifyDomainParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const VerifyDomainResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "status": zod.enum(['pending', 'verified', 'active', 'disabled', 'connected', 'failed']),
+  "landingPageId": zod.number().int().nullable(),
+  "storeId": zod.number().int().nullable(),
+  "verificationToken": zod.string().nullable(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
 
 
 /**
@@ -2783,6 +3114,64 @@ export const GetAdminStoreResponse = zod.object({
   "updatedAt": zod.coerce.date()
 }))
 }))
+
+
+
+
+
+export const PublishAdminStoreParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const PublishAdminStoreResponse = zod.object({
+  "store": zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
+  "templateVersionId": zod.number().int().nullish(),
+  "templateName": zod.string().nullish(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
+  "productsCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
+  "publicUrl": zod.string().url(),
+  "ready": zod.boolean(),
+  "validationErrors": zod.array(zod.string())
+})
+
+
+
+
+
+export const UnpublishAdminStoreParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const UnpublishAdminStoreResponse = zod.object({
+  "store": zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
+  "templateVersionId": zod.number().int().nullish(),
+  "templateName": zod.string().nullish(),
+  "publicUrl": zod.string().url(),
+  "metadataTitle": zod.string().nullable(),
+  "metadataDescription": zod.string().nullable(),
+  "productsCount": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "status": zod.enum(['draft', 'published', 'unpublished', 'paused']),
+  "publicUrl": zod.string().url(),
+  "ready": zod.boolean(),
+  "validationErrors": zod.array(zod.string())
+})
 
 
 export const listAdminLandingPagesQuerySearchMax = 200;

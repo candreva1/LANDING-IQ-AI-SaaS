@@ -12,5 +12,6 @@ export type StoreUpdateStatus = typeof StoreUpdateStatus[keyof typeof StoreUpdat
 export const StoreUpdateStatus = {
   draft: 'draft',
   published: 'published',
+  unpublished: 'unpublished',
   paused: 'paused',
 } as const;

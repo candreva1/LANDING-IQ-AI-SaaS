@@ -3,9 +3,12 @@ import {
   ArrowRight,
   Check,
   ChevronLeft,
+  CircleAlert,
   CircleHelp,
   Eye,
+  ExternalLink,
   FileText,
+  Globe2,
   LayoutTemplate,
   LoaderCircle,
   Package,
@@ -19,6 +22,8 @@ import {
   ShoppingBag,
   Store as StoreIcon,
   Trash2,
+  Undo2,
+  Upload,
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
@@ -26,6 +31,7 @@ import { Link, Route, Switch, useLocation, useParams } from 'wouter';
 import {
   getGetStorePreviewQueryKey,
   getGetStoreQueryKey,
+  getGetStorePublishingQueryKey,
   getGetStoreThemeQueryKey,
   getListStorePagesQueryKey,
   getListStoresQueryKey,
@@ -33,12 +39,15 @@ import {
   useCreateStorePage,
   useGetStore,
   useGetStorePreview,
+  useGetStorePublishing,
   useGetStoreTheme,
   useListAvailableTemplates,
   useListOrders,
   useListProducts,
   useListStorePages,
   useListStores,
+  usePublishStore,
+  useUnpublishStore,
   useUpdateStore,
   useUpdateStorePage,
   useUpdateStoreTheme,
@@ -77,6 +86,59 @@ function BuilderState({ children, loading, error, empty, retry }: { children: Re
   return <>{children}</>;
 }
 
+function StorePublishingControls({ store }: { store: Store }) {
+  const publishing = useGetStorePublishing(store.id, { query: { queryKey: getGetStorePublishingQueryKey(store.id) } });
+  const publish = usePublishStore();
+  const unpublish = useUnpublishStore();
+  const client = useQueryClient();
+  const data = publishing.data;
+  const publicUrl = data?.publicUrl || store.publicUrl;
+  const isPublished = (data?.status ?? store.status) === 'published';
+  const refresh = () => {
+    client.invalidateQueries({ queryKey: getGetStorePublishingQueryKey(store.id) });
+    client.invalidateQueries({ queryKey: getGetStoreQueryKey(store.id) });
+    client.invalidateQueries({ queryKey: getListStoresQueryKey() });
+  };
+  const publishNow = () => publish.mutate({ id: store.id }, { onSuccess: refresh });
+  const unpublishNow = () => {
+    if (window.confirm('إلغاء نشر هذا المتجر؟ سيبقى محفوظاً في لوحة التحكم.')) {
+      unpublish.mutate({ id: store.id }, { onSuccess: refresh });
+    }
+  };
+  return (
+    <div className="builder-publishing-card" data-testid={`publishing-store-${store.id}`}>
+      <div className="builder-publishing-head">
+        <div>
+          <span className="builder-section-label">الوصول العام</span>
+          <strong>{isPublished ? 'متجرك منشور' : 'المتجر غير منشور'}</strong>
+        </div>
+        <span className={`builder-publishing-status ${isPublished ? 'is-live' : 'is-draft'}`}>
+          <span /> {isPublished ? 'منشور' : 'غير منشور'}
+        </span>
+      </div>
+      <a className="builder-public-url" href={publicUrl || undefined} target="_blank" rel="noreferrer" aria-disabled={!publicUrl} onClick={(event) => !publicUrl && event.preventDefault()}>
+        <Globe2 size={14} /><span dir="ltr">{publicUrl || 'سيظهر الرابط بعد تجهيز المتجر'}</span><ExternalLink size={13} />
+      </a>
+      {data && !data.ready && data.validationErrors.length > 0 && (
+        <div className="builder-readiness-errors" role="status">
+          <CircleAlert size={15} />
+          <div><strong>أكمل هذه المتطلبات قبل النشر</strong><ul>{data.validationErrors.map((error) => <li key={error}>{error}</li>)}</ul></div>
+        </div>
+      )}
+      <div className="builder-publishing-actions">
+        {isPublished ? (
+          <>
+            <a className="dash-button dash-button-soft" href={publicUrl || undefined} target="_blank" rel="noreferrer" aria-disabled={!publicUrl} onClick={(event) => !publicUrl && event.preventDefault()}><ExternalLink size={14} /> فتح المتجر</a>
+            <button className="dash-button dash-button-ghost" onClick={unpublishNow} disabled={unpublish.isPending}><Undo2 size={14} /> {unpublish.isPending ? 'جارٍ الإلغاء...' : 'إلغاء النشر'}</button>
+          </>
+        ) : (
+          <button className="dash-button dash-button-primary" onClick={publishNow} disabled={!data || publish.isPending || unpublish.isPending || !data.ready}><Upload size={14} /> {publish.isPending ? 'جارٍ النشر...' : 'نشر المتجر'}</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function StoreCard({ store }: { store: Store }) {
   return <article className="builder-store-card" data-testid={`card-store-${store.id}`}>
     <div className="builder-store-visual">
@@ -87,6 +149,7 @@ function StoreCard({ store }: { store: Store }) {
     <div className="builder-store-card-body">
       <div className="builder-card-title"><div><h2>{store.name}</h2><span className="mono">/{store.slug}</span></div><span className="builder-card-date">{date(store.updatedAt)}</span></div>
       <div className="builder-card-meta"><span><Package size={14} /> {store.productsCount} منتجات</span><span><LayoutTemplate size={14} /> {store.templateName ?? 'قالب غير محدد'}</span></div>
+       <StorePublishingControls store={store} />
       <div className="builder-card-actions">
         <Link href={`/dashboard/stores/${store.id}`} className="dash-button dash-button-primary" data-testid={`link-store-detail-${store.id}`}>فتح المتجر <ArrowRight size={14} /></Link>
         <Link href={`/preview/store/${store.id}`} className="dash-button dash-button-soft" data-testid={`link-store-preview-${store.id}`}><Eye size={14} /> معاينة</Link>
@@ -189,7 +252,7 @@ export function StoreDetailPage() {
   const pages = useListStorePages(storeId, { query: { queryKey: getListStorePagesQueryKey(storeId) } });
   if (store.isLoading) return <BuilderState loading>{null}</BuilderState>;
   if (store.isError || !store.data) return <BuilderState error retry={() => store.refetch}>{null}</BuilderState>;
-  return <><StoreDetailHeader store={store.data} /><StoreOverview store={store.data} /><div className="builder-detail-grid"><PageManager storeId={storeId} pages={pages.data ?? []} /><aside className="builder-side-stack"><section className="panel builder-template-summary"><div className="panel-head"><div><span className="builder-section-label">الهوية المرئية</span><h2>{store.data.templateName ?? 'قالب المتجر'}</h2></div><Palette size={19} /></div><p>عدّل ألوان المتجر والمسافات والخطوط الآمنة دون لمس بنية القالب.</p><Link href={`/dashboard/stores/${storeId}/theme`} className="dash-button dash-button-soft" data-testid="link-store-theme"><Palette size={15} /> تخصيص المظهر</Link></section><section className="panel builder-safety-card"><ShieldCheck size={20} /><div><strong>متجرك محمي</strong><p>تغييرات القالب والبيانات تمر عبر إعدادات آمنة ومحددة.</p></div></section></aside></div></>;
+  return <><StoreDetailHeader store={store.data} /><StorePublishingControls store={store.data} /><StoreOverview store={store.data} /><div className="builder-detail-grid"><PageManager storeId={storeId} pages={pages.data ?? []} /><aside className="builder-side-stack"><section className="panel builder-template-summary"><div className="panel-head"><div><span className="builder-section-label">الهوية المرئية</span><h2>{store.data.templateName ?? 'قالب المتجر'}</h2></div><Palette size={19} /></div><p>عدّل ألوان المتجر والمسافات والخطوط الآمنة دون لمس بنية القالب.</p><Link href={`/dashboard/stores/${storeId}/theme`} className="dash-button dash-button-soft" data-testid="link-store-theme"><Palette size={15} /> تخصيص المظهر</Link></section><section className="panel builder-safety-card"><ShieldCheck size={20} /><div><strong>متجرك محمي</strong><p>تغييرات القالب والبيانات تمر عبر إعدادات آمنة ومحددة.</p></div></section></aside></div></>;
 }
 
 export function StoreSettingsPage() {
@@ -200,7 +263,7 @@ export function StoreSettingsPage() {
   const client = useQueryClient();
   const [ready, setReady] = useState(false);
   const [form, setForm] = useState({ name: '', slug: '', status: 'draft' as 'draft' | 'published' | 'paused', metadataTitle: '', metadataDescription: '' });
-  useEffect(() => { if (store.data && !ready) { const detail = store.data as StoreDetail & { metadataTitle?: string | null; metadataDescription?: string | null }; setForm({ name: detail.name, slug: detail.slug, status: detail.status, metadataTitle: detail.metadataTitle ?? '', metadataDescription: detail.metadataDescription ?? '' }); setReady(true); } }, [store.data, ready]);
+  useEffect(() => { if (store.data && !ready) { const detail = store.data as StoreDetail & { metadataTitle?: string | null; metadataDescription?: string | null }; setForm({ name: detail.name, slug: detail.slug, status: detail.status === 'unpublished' ? 'draft' : detail.status, metadataTitle: detail.metadataTitle ?? '', metadataDescription: detail.metadataDescription ?? '' }); setReady(true); } }, [store.data, ready]);
   const submit = (event: FormEvent) => { event.preventDefault(); update.mutate({ id: storeId, data: { ...form, metadataTitle: form.metadataTitle || null, metadataDescription: form.metadataDescription || null } }, { onSuccess: () => { client.invalidateQueries({ queryKey: getGetStoreQueryKey(storeId) }); client.invalidateQueries({ queryKey: getListStoresQueryKey() }); } }); };
   return <><PageHead eyebrow="إدارة المتجر" title="إعدادات المتجر" description="حدّث بيانات المتجر الأساسية وحالة ظهوره وبياناته الوصفية." action={<Link href={`/dashboard/stores/${storeId}`} className="dash-button dash-button-ghost" data-testid="link-back-store"><ChevronLeft size={15} /> العودة للمتجر</Link>} /><BuilderState loading={store.isLoading} error={store.isError} retry={() => store.refetch()}><section className="panel builder-settings-panel"><div className="builder-settings-intro"><span className="builder-settings-icon"><Settings size={20} /></span><div><h2>بيانات المتجر</h2><p>هذه البيانات تظهر في لوحة الإدارة ورابط متجرك.</p></div></div><form className="dash-form builder-settings-form" onSubmit={submit}><div className="field-row"><label className="dash-field"><span>اسم المتجر</span><input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required data-testid="input-settings-store-name" /></label><label className="dash-field"><span>الرابط المختصر</span><input dir="ltr" value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value.replace(/[^a-z0-9-]/g, '') })} required data-testid="input-settings-store-slug" /></label></div><label className="dash-field"><span>الحالة</span><select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value as typeof form.status })} data-testid="select-store-status"><option value="draft">مسودة</option><option value="published">منشور</option><option value="paused">متوقف</option></select></label><div className="builder-form-divider"><span>تحسين الظهور في محركات البحث</span></div><label className="dash-field"><span>عنوان الصفحة</span><input value={form.metadataTitle} onChange={(event) => setForm({ ...form, metadataTitle: event.target.value })} maxLength={200} placeholder={form.name || 'عنوان متجرك'} data-testid="input-metadata-title" /></label><label className="dash-field"><span>الوصف التعريفي</span><textarea value={form.metadataDescription} onChange={(event) => setForm({ ...form, metadataDescription: event.target.value })} maxLength={500} rows={4} placeholder="وصف مختصر يظهر عند مشاركة المتجر..." data-testid="input-metadata-description" /></label><div className="modal-actions"><Button type="submit" disabled={update.isPending} data-testid="button-save-store-settings">{update.isPending ? 'جارٍ الحفظ...' : <><Save size={15} /> حفظ التغييرات</>}</Button></div></form></section></BuilderState></>;
 }

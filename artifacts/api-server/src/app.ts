@@ -13,6 +13,8 @@ import {
 
 const app: Express = express();
 
+app.set("trust proxy", process.env.TRUST_PROXY === "true");
+
 app.use(
   pinoHttp({
     logger,

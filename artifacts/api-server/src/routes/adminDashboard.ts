@@ -21,6 +21,8 @@ import {
   GetAdminProductResponse,
   GetAdminStoreParams,
   GetAdminStoreResponse,
+  PublishAdminStoreParams,
+  PublishAdminStoreResponse,
   GetAdminUserParams,
   GetAdminUserResponse,
   GetAdminSettingsResponse,
@@ -54,6 +56,8 @@ import {
   UpdateAdminUserStatusBody,
   UpdateAdminUserStatusParams,
   UpdateAdminUserStatusResponse,
+  UnpublishAdminStoreParams,
+  UnpublishAdminStoreResponse,
 } from "@workspace/api-zod";
 import {
   adminActionsTable,
@@ -80,6 +84,7 @@ import {
   requireRole,
   requireUser,
 } from "../middlewares/requireAuth";
+import { getStorePublishingState, storePublishingResponse } from "../lib/storePublishing";
 
 const router: IRouter = Router();
 router.use("/admin", requireAuth, requireUser, requireRole("ADMIN"));
@@ -490,6 +495,30 @@ router.get("/admin/stores/:id", async (req, res): Promise<void> => {
   const pages = await Promise.all(await db.select().from(storePagesTable).where(eq(storePagesTable.storeId, store.id)).then((items) => items.map(pageView)));
   const products = await Promise.all(await db.select().from(productsTable).where(eq(productsTable.storeId, store.id)).then((items) => items.map(productView)));
   res.json(GetAdminStoreResponse.parse({ ...(await storeSummary(store)), pages: pages.map(({ revisions: _revisions, ...page }) => page), products: products.map(({ description: _description, inventory: _inventory, sku: _sku, ...product }) => product) }));
+});
+
+router.post("/admin/stores/:id/publish", async (req, res): Promise<void> => {
+  const params = PublishAdminStoreParams.safeParse(req.params);
+  if (!params.success) return void res.status(400).json({ error: "Invalid store id" });
+  const admin = getCurrentUser(res);
+  const [store] = await db.select().from(storesTable).where(eq(storesTable.id, params.data.id));
+  if (!store) return void res.status(404).json({ error: "Store not found" });
+  const readiness = await getStorePublishingState(store);
+  if (!readiness.ready) return void res.status(409).json({ error: "Store is not ready to publish", validationErrors: readiness.validationErrors });
+  const [updated] = await db.update(storesTable).set({ status: "published", updatedAt: new Date() }).where(eq(storesTable.id, store.id)).returning();
+  await writeAudit(admin.id, "store_published", store.merchantId, "store", store.id, { source: "admin" });
+  res.json(PublishAdminStoreResponse.parse(await storePublishingResponse(updated)));
+});
+
+router.post("/admin/stores/:id/unpublish", async (req, res): Promise<void> => {
+  const params = UnpublishAdminStoreParams.safeParse(req.params);
+  if (!params.success) return void res.status(400).json({ error: "Invalid store id" });
+  const admin = getCurrentUser(res);
+  const [store] = await db.select().from(storesTable).where(eq(storesTable.id, params.data.id));
+  if (!store) return void res.status(404).json({ error: "Store not found" });
+  const [updated] = await db.update(storesTable).set({ status: "unpublished", updatedAt: new Date() }).where(eq(storesTable.id, store.id)).returning();
+  await writeAudit(admin.id, "store_unpublished", store.merchantId, "store", store.id, { source: "admin" });
+  res.json(UnpublishAdminStoreResponse.parse(await storePublishingResponse(updated)));
 });
 
 router.get("/admin/landing-pages", async (req, res): Promise<void> => {

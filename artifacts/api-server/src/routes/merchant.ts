@@ -1,4 +1,6 @@
 import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
+import { randomBytes } from "node:crypto";
+import { resolveTxt } from "node:dns/promises";
 import { Router, type IRouter } from "express";
 import {
   CreateDomainBody,
@@ -36,6 +38,11 @@ import {
   CreateProductResponse,
   CreateDomainResponse,
   DeleteDomainResponse,
+  UpdateDomainBody,
+  UpdateDomainParams,
+  UpdateDomainResponse,
+  VerifyDomainParams,
+  VerifyDomainResponse,
   DeleteLandingPageResponse,
   DeleteProductResponse,
   DeleteStoreResponse,
@@ -56,6 +63,9 @@ import {
 } from "@workspace/db";
 import { getCurrentUser, requireAuth, requireUser } from "../middlewares/requireAuth";
 import { getEntitlementStatus } from "../lib/entitlement";
+import { isValidStoreSlug, normalizeStoreSlug } from "../lib/storeSlug";
+import { publicStoreDomain, publicStoreUrl } from "../lib/publicHost";
+import { normalizeCustomHostname, verificationRecord, verificationValue } from "../lib/domainValidation";
 
 const router: IRouter = Router();
 
@@ -267,7 +277,7 @@ router.get("/stores", async (_req, res): Promise<void> => {
     .where(and(eq(productsTable.merchantId, merchant.id)))
     .groupBy(productsTable.storeId);
   const counts = new Map(productCounts.map((item) => [item.storeId, Number(item.value)]));
-  res.json(ListStoresResponse.parse(stores.map(({ store, templateName }) => ({ ...store, templateName: templateName ?? null, productsCount: counts.get(store.id) ?? 0 }))));
+  res.json(ListStoresResponse.parse(stores.map(({ store, templateName }) => ({ ...store, publicUrl: publicStoreUrl(store.slug), templateName: templateName ?? null, productsCount: counts.get(store.id) ?? 0 }))));
 });
 
 router.post("/stores", async (req, res): Promise<void> => {
@@ -286,9 +296,13 @@ router.patch("/stores/:id", async (req, res): Promise<void> => {
     return;
   }
   const merchant = getCurrentUser(res);
+  if (body.data.slug && !isValidStoreSlug(body.data.slug)) {
+    res.status(400).json({ error: "Store slug is invalid or reserved" });
+    return;
+  }
   const [store] = await db
     .update(storesTable)
-    .set({ ...body.data, updatedAt: new Date() })
+    .set({ ...body.data, ...(body.data.slug ? { slug: normalizeStoreSlug(body.data.slug) } : {}), updatedAt: new Date() })
     .where(and(eq(storesTable.id, params.data.id), eq(storesTable.merchantId, merchant.id)))
     .returning();
   if (!store) {
@@ -296,7 +310,7 @@ router.patch("/stores/:id", async (req, res): Promise<void> => {
     return;
   }
   const productsCount = await db.select({ value: count() }).from(productsTable).where(eq(productsTable.storeId, store.id));
-  res.json(UpdateStoreResponse.parse({ ...store, productsCount: Number(productsCount[0]?.value ?? 0) }));
+  res.json(UpdateStoreResponse.parse({ ...store, publicUrl: publicStoreUrl(store.slug), productsCount: Number(productsCount[0]?.value ?? 0) }));
 });
 
 router.delete("/stores/:id", async (req, res): Promise<void> => {
@@ -491,6 +505,21 @@ router.post("/domains", async (req, res): Promise<void> => {
     return;
   }
   const merchant = getCurrentUser(res);
+  let hostname: string;
+  try {
+    hostname = normalizeCustomHostname(parsed.data.name);
+    if (hostname === publicStoreDomain() || hostname.endsWith(`.${publicStoreDomain()}`)) {
+      throw new Error("Use a separate custom domain instead of a LANDING IQ AI hostname");
+    }
+  } catch (error) {
+    res.status(400).json({ error: error instanceof Error ? error.message : "Invalid hostname" });
+    return;
+  }
+  const [existingDomain] = await db.select({ id: domainsTable.id }).from(domainsTable).where(eq(domainsTable.name, hostname)).limit(1);
+  if (existingDomain) {
+    res.status(409).json({ error: "This domain is already connected" });
+    return;
+  }
   if (parsed.data.landingPageId) {
     const page = await db.select({ id: landingPagesTable.id }).from(landingPagesTable).where(and(eq(landingPagesTable.id, parsed.data.landingPageId), eq(landingPagesTable.merchantId, merchant.id)));
     if (!page[0]) {
@@ -505,8 +534,80 @@ router.post("/domains", async (req, res): Promise<void> => {
       return;
     }
   }
-  const [domain] = await db.insert(domainsTable).values({ ...parsed.data, merchantId: merchant.id }).returning();
+  let domain: typeof domainsTable.$inferSelect | undefined;
+  try {
+    [domain] = await db.insert(domainsTable).values({
+      ...parsed.data,
+      name: hostname,
+      merchantId: merchant.id,
+      status: "pending",
+      verificationToken: randomBytes(24).toString("hex"),
+      verifiedAt: null,
+    }).returning();
+  } catch {
+    res.status(409).json({ error: "This domain is already connected" });
+    return;
+  }
   res.status(201).json(CreateDomainResponse.parse(domain));
+});
+
+router.patch("/domains/:id", async (req, res): Promise<void> => {
+  const params = UpdateDomainParams.safeParse(req.params);
+  const body = UpdateDomainBody.safeParse(req.body);
+  if (!params.success || !body.success) {
+    res.status(400).json({ error: "Invalid domain update" });
+    return;
+  }
+  const merchant = getCurrentUser(res);
+  const [domain] = await db
+    .update(domainsTable)
+    .set({ status: body.data.status, updatedAt: new Date() })
+    .where(and(eq(domainsTable.id, params.data.id), eq(domainsTable.merchantId, merchant.id)))
+    .returning();
+  if (!domain) {
+    res.status(404).json({ error: "Domain not found" });
+    return;
+  }
+  res.json(UpdateDomainResponse.parse(domain));
+});
+
+router.post("/domains/:id/verify", async (req, res): Promise<void> => {
+  const params = VerifyDomainParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid domain id" });
+    return;
+  }
+  const merchant = getCurrentUser(res);
+  const [domain] = await db
+    .select()
+    .from(domainsTable)
+    .where(and(eq(domainsTable.id, params.data.id), eq(domainsTable.merchantId, merchant.id)))
+    .limit(1);
+  if (!domain) {
+    res.status(404).json({ error: "Domain not found" });
+    return;
+  }
+  if (!domain.verificationToken) {
+    res.status(409).json({ error: "This domain does not have a verification token" });
+    return;
+  }
+  try {
+    const records = await resolveTxt(verificationRecord(domain.name, domain.verificationToken));
+    const values = records.flat();
+    if (!values.includes(verificationValue(domain.verificationToken))) {
+      res.status(409).json({ error: "Verification TXT record was not found", record: verificationRecord(domain.name, domain.verificationToken), value: verificationValue(domain.verificationToken) });
+      return;
+    }
+  } catch {
+    res.status(409).json({ error: "Verification TXT record was not found", record: verificationRecord(domain.name, domain.verificationToken), value: verificationValue(domain.verificationToken) });
+    return;
+  }
+  const [verified] = await db
+    .update(domainsTable)
+    .set({ status: "active", verifiedAt: new Date(), updatedAt: new Date() })
+    .where(eq(domainsTable.id, domain.id))
+    .returning();
+  res.json(VerifyDomainResponse.parse(verified));
 });
 
 router.delete("/domains/:id", async (req, res): Promise<void> => {

@@ -6,6 +6,7 @@ import {
   BarChart3,
   Bell,
   Boxes,
+  Check,
   ChevronLeft,
   CircleHelp,
   Code2,
@@ -61,11 +62,13 @@ import {
   useListOrders,
   useListProducts,
   useListStores,
+  useUpdateDomain,
   useUpdateLandingPage,
   useUpdateMe,
   useUpdatePixel,
   useUpdateProduct,
   useUpdateStore,
+  useVerifyDomain,
   type Customer,
   type Domain,
   type LandingPage,
@@ -102,6 +105,8 @@ export function StatusPill({ value }: { value: string }) {
     active: 'نشط',
     archived: 'مؤرشف',
     pending: 'قيد الانتظار',
+    verified: 'تم التحقق',
+    disabled: 'معطل',
     confirmed: 'مؤكد',
     shipped: 'تم الشحن',
     delivered: 'تم التسليم',
@@ -287,9 +292,49 @@ function PixelPage() {
 }
 
 function DomainsPage() {
-  const query = useListDomains(); const pages = useListLandingPages(); const stores = useListStores(); const client = useQueryClient(); const create = useCreateDomain(); const remove = useDeleteDomain(); const [modal, setModal] = useState(false);
-  const submit = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget)); create.mutate({ data: { name: String(data.name), landingPageId: data.landingPageId ? Number(data.landingPageId) : null, storeId: data.storeId ? Number(data.storeId) : null } }, { onSuccess: () => { client.invalidateQueries({ queryKey: getListDomainsQueryKey() }); setModal(false); } }); };
-  return <><PageHead eyebrow="حضورك الرقمي" title="النطاقات" description="اربط نطاقك الخاص بصفحاتك ومتاجرك." action={<Button onClick={() => setModal(true)}><Plus size={16} /> ربط نطاق</Button>} /><QueryState loading={query.isLoading} error={query.isError} empty={!query.isLoading && !query.data?.length}><div className="domain-list">{(query.data ?? []).map((domain: Domain) => <div className="domain-row" key={domain.id}><span className="domain-icon"><Globe2 size={19} /></span><div><strong>{domain.name}</strong><small>تمت الإضافة في {date(domain.createdAt)}</small></div><StatusPill value={domain.status} /><span className="domain-target">{domain.storeId ? 'متجر' : domain.landingPageId ? 'صفحة هبوط' : 'غير مربوط'}</span><button className="icon-button danger" onClick={() => window.confirm('إزالة هذا النطاق؟') && remove.mutate({ id: domain.id }, { onSuccess: () => client.invalidateQueries({ queryKey: getListDomainsQueryKey() }) })} aria-label={`حذف ${domain.name}`}><Trash2 size={16} /></button></div>)}</div></QueryState>{modal && <Modal title="ربط نطاق جديد" onClose={() => setModal(false)}><form className="dash-form" onSubmit={submit}><Field name="name" label="اسم النطاق" value="" placeholder="example.dz" /><label className="dash-field"><span>اربطه بصفحة هبوط</span><select name="landingPageId" defaultValue=""><option value="">بدون صفحة</option>{(pages.data ?? []).map((page) => <option value={page.id} key={page.id}>{page.name}</option>)}</select></label><label className="dash-field"><span>اربطه بمتجر</span><select name="storeId" defaultValue=""><option value="">بدون متجر</option>{(stores.data ?? []).map((store) => <option value={store.id} key={store.id}>{store.name}</option>)}</select></label><div className="modal-actions"><Button type="submit" disabled={create.isPending}>{create.isPending ? 'جارٍ الربط...' : 'ربط النطاق'}</Button></div></form></Modal>}</>;
+  const query = useListDomains();
+  const pages = useListLandingPages();
+  const stores = useListStores();
+  const client = useQueryClient();
+  const create = useCreateDomain();
+  const update = useUpdateDomain();
+  const verify = useVerifyDomain();
+  const remove = useDeleteDomain();
+  const [modal, setModal] = useState(false);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    create.mutate({ data: { name: String(data.name).trim().toLowerCase(), landingPageId: data.landingPageId ? Number(data.landingPageId) : null, storeId: data.storeId ? Number(data.storeId) : null } }, {
+      onSuccess: () => { client.invalidateQueries({ queryKey: getListDomainsQueryKey() }); setModal(false); },
+    });
+  };
+  const refresh = () => client.invalidateQueries({ queryKey: getListDomainsQueryKey() });
+  return <>
+    <PageHead eyebrow="حضورك الرقمي" title="النطاقات" description="اربط نطاقك الخاص بصفحاتك ومتاجرك، وتابع التحقق والنشر من مكان واحد." action={<Button onClick={() => setModal(true)}><Plus size={16} /> ربط نطاق</Button>} />
+    <section className="domain-guidance"><Globe2 size={19} /><div><strong>اجعل علامتك أقرب لعملائك</strong><p>أضف نطاقك، انسخ سجل التحقق إلى مزود النطاق، ثم اضغط تحقق. تبقى صفحات الهبوط القديمة ظاهرة هنا وتعمل كما كانت.</p></div></section>
+    <QueryState loading={query.isLoading} error={query.isError} empty={!query.isLoading && !query.data?.length}>
+      <div className="domain-list">
+        {(query.data ?? []).map((domain: Domain) => {
+          const isPending = domain.status === 'pending' || domain.status === 'verified';
+          const isDisabled = domain.status === 'disabled';
+          return <div className="domain-row domain-row-rich" key={domain.id}>
+            <span className="domain-icon"><Globe2 size={19} /></span>
+            <div className="domain-main"><strong dir="ltr">{domain.name}</strong><small>تمت الإضافة في {date(domain.createdAt)}</small></div>
+            <StatusPill value={domain.status} />
+            <span className="domain-target">{domain.storeId ? `متجر · ${stores.data?.find((store) => store.id === domain.storeId)?.name ?? 'مرتبط'}` : domain.landingPageId ? `صفحة هبوط · ${pages.data?.find((page) => page.id === domain.landingPageId)?.name ?? 'مرتبطة'}` : 'غير مربوط'}</span>
+            <div className="domain-actions">
+              {isPending && domain.verificationToken && <button className="dash-button dash-button-soft" onClick={() => verify.mutate({ id: domain.id }, { onSuccess: refresh })} disabled={verify.isPending}><Check size={14} /> {verify.isPending ? 'جارٍ التحقق...' : 'تحقق الآن'}</button>}
+              {domain.verificationToken && isPending && <div className="domain-verification"><span>سجل DNS TXT</span><code dir="ltr">{domain.verificationToken}</code><small>أضف TXT باسم نطاقك أو @ بالقيمة أعلاه.</small></div>}
+              {(domain.status === 'active' || domain.status === 'connected') && <button className="dash-button dash-button-ghost" onClick={() => update.mutate({ id: domain.id, data: { status: 'disabled' } }, { onSuccess: refresh })} disabled={update.isPending}>تعطيل</button>}
+              {isDisabled && <button className="dash-button dash-button-soft" onClick={() => update.mutate({ id: domain.id, data: { status: 'active' } }, { onSuccess: refresh })} disabled={update.isPending}>تفعيل</button>}
+              <button className="icon-button danger" onClick={() => window.confirm('إزالة هذا النطاق؟') && remove.mutate({ id: domain.id }, { onSuccess: refresh })} aria-label={`حذف ${domain.name}`}><Trash2 size={16} /></button>
+            </div>
+          </div>;
+        })}
+      </div>
+    </QueryState>
+    {modal && <Modal title="ربط نطاق جديد" onClose={() => setModal(false)}><form className="dash-form" onSubmit={submit}><Field name="name" label="اسم النطاق" value="" placeholder="example.dz" /><label className="dash-field"><span>اربطه بصفحة هبوط</span><select name="landingPageId" defaultValue=""><option value="">بدون صفحة</option>{(pages.data ?? []).map((page) => <option value={page.id} key={page.id}>{page.name}</option>)}</select></label><label className="dash-field"><span>اربطه بمتجر</span><select name="storeId" defaultValue=""><option value="">بدون متجر</option>{(stores.data ?? []).map((store) => <option value={store.id} key={store.id}>{store.name}</option>)}</select></label><div className="modal-actions"><Button type="submit" disabled={create.isPending}>{create.isPending ? 'جارٍ الربط...' : 'ربط النطاق'}</Button></div></form></Modal>}
+  </>;
 }
 
 function SettingsPage() {

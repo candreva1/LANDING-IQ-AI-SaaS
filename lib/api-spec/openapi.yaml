@@ -29,6 +29,10 @@ tags:
     description: Meta Pixel configuration
   - name: domains
     description: Custom domain management
+  - name: publishing
+    description: Store publishing and public URLs
+  - name: public-pages
+    description: Public published storefront pages
   - name: admin
     description: Administrative authorization checks
   - name: admin-templates
@@ -297,6 +301,50 @@ paths:
       responses:
         "204":
           description: Deleted
+  /stores/{id}/publishing:
+    get:
+      operationId: getStorePublishing
+      tags: [publishing]
+      summary: Get store publishing status and public URL
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Store publishing status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorePublishing"
+  /stores/{id}/publish:
+    post:
+      operationId: publishStore
+      tags: [publishing]
+      summary: Publish a merchant-owned store
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Published store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorePublishing"
+        "409":
+          description: Store is not ready to publish
+  /stores/{id}/unpublish:
+    post:
+      operationId: unpublishStore
+      tags: [publishing]
+      summary: Unpublish a merchant-owned store
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Unpublished store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorePublishing"
   /stores/{id}/pages:
     get:
       operationId: listStorePages
@@ -541,6 +589,66 @@ paths:
               schema: { type: string, format: binary }
         "404":
           description: Asset not found
+  /public/host/pages/{pageSlug}:
+    get:
+      operationId: getPublicHostPage
+      tags: [public-pages]
+      summary: Render a published page resolved from the request hostname
+      parameters:
+        - name: pageSlug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Published host-routed page data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicPage"
+        "404":
+          description: Unknown or unpublished host/page
+  /public/host/assets/{id}:
+    get:
+      operationId: getPublicHostAsset
+      tags: [public-pages]
+      summary: Get an asset for the published store resolved from the request hostname
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Public template asset
+          content:
+            "*/*":
+              schema: { type: string, format: binary }
+        "404":
+          description: Asset not found
+  /public/host/robots.txt:
+    get:
+      operationId: getPublicHostRobots
+      tags: [public-pages]
+      summary: Get robots.txt for the published store resolved from the request hostname
+      responses:
+        "200":
+          description: Robots policy
+          content:
+            text/plain:
+              schema: { type: string }
+        "404":
+          description: Unknown or unpublished host
+  /public/host/sitemap.xml:
+    get:
+      operationId: getPublicHostSitemap
+      tags: [public-pages]
+      summary: Get a sitemap for the published store resolved from the request hostname
+      responses:
+        "200":
+          description: Store sitemap
+          content:
+            application/xml:
+              schema: { type: string }
+        "404":
+          description: Unknown or unpublished host
   /products:
     get:
       operationId: listProducts
@@ -816,6 +924,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/Domain"
   /domains/{id}:
+    patch:
+      operationId: updateDomain
+      tags: [domains]
+      summary: Update custom domain status
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DomainUpdate"
+      responses:
+        "200":
+          description: Updated domain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Domain"
     delete:
       operationId: deleteDomain
       tags: [domains]
@@ -825,6 +952,22 @@ paths:
       responses:
         "204":
           description: Deleted
+  /domains/{id}/verify:
+    post:
+      operationId: verifyDomain
+      tags: [domains]
+      summary: Verify custom domain DNS ownership
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Verified domain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Domain"
+        "409":
+          description: DNS verification record was not found
   /admin/template-uploads/request-url:
     post:
       operationId: requestTemplateUploadUrl
@@ -1158,6 +1301,30 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminStoreDetail" }
+  /admin/stores/{id}/publish:
+    post:
+      operationId: publishAdminStore
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Published store
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StorePublishing" }
+        "409":
+          description: Store is not ready to publish
+  /admin/stores/{id}/unpublish:
+    post:
+      operationId: unpublishAdminStore
+      tags: [admin-dashboard]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Unpublished store
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StorePublishing" }
   /admin/landing-pages:
     get:
       operationId: listAdminLandingPages
@@ -1882,26 +2049,29 @@ components:
         id: { type: integer }
         name: { type: string }
         slug: { type: string }
-        status: { type: string, enum: [draft, published, paused] }
+        status: { type: string, enum: [draft, published, unpublished, paused] }
         templateVersionId: { type: ["integer", "null"] }
         templateName: { type: ["string", "null"] }
+        publicUrl: { type: string, format: uri }
+        metadataTitle: { type: ["string", "null"] }
+        metadataDescription: { type: ["string", "null"] }
         productsCount: { type: integer }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
-      required: [id, name, slug, status, productsCount, createdAt, updatedAt]
+      required: [id, name, slug, status, publicUrl, metadataTitle, metadataDescription, productsCount, createdAt, updatedAt]
     StoreInput:
       type: object
       properties:
         name: { type: string, minLength: 1 }
         slug: { type: string, minLength: 1 }
-        status: { type: string, enum: [draft, published, paused] }
+        status: { type: string, enum: [draft, published, unpublished, paused] }
       required: [name, slug]
     StoreUpdate:
       type: object
       properties:
         name: { type: string, minLength: 1 }
         slug: { type: string, minLength: 1 }
-        status: { type: string, enum: [draft, published, paused] }
+        status: { type: string, enum: [draft, published, unpublished, paused] }
         metadataTitle: { type: ["string", "null"], maxLength: 200 }
         metadataDescription: { type: ["string", "null"], maxLength: 500 }
     StoreFromTemplateInput:
@@ -1993,6 +2163,17 @@ components:
               type: array
               items: { $ref: "#/components/schemas/StorePage" }
           required: [templateVersionId, templateName, templateVersion, templateManifest, theme, pages]
+    StorePublishing:
+      type: object
+      properties:
+        store: { $ref: "#/components/schemas/Store" }
+        status: { type: string, enum: [draft, published, unpublished, paused] }
+        publicUrl: { type: string, format: uri }
+        ready: { type: boolean }
+        validationErrors:
+          type: array
+          items: { type: string }
+      required: [store, status, publicUrl, ready, validationErrors]
     StorePreview:
       type: object
       properties:
@@ -2085,7 +2266,21 @@ components:
           anyOf:
             - $ref: "#/components/schemas/PublicPixel"
             - { type: "null" }
+        seo: { $ref: "#/components/schemas/PublicSeo" }
       required: [store, page, revision, manifest, assets, theme, pixel]
+    PublicSeo:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string }
+        canonicalUrl: { type: string, format: uri }
+        ogTitle: { type: string }
+        ogDescription: { type: string }
+        ogImageUrl: { type: ["string", "null"], format: uri }
+        faviconUrl: { type: ["string", "null"], format: uri }
+        twitterCard: { type: string, enum: [summary, summary_large_image] }
+        robots: { type: string }
+      required: [title, description, canonicalUrl, ogTitle, ogDescription, ogImageUrl, faviconUrl, twitterCard, robots]
     PublicPixel:
       type: object
       properties:
@@ -2353,11 +2548,14 @@ components:
       properties:
         id: { type: integer }
         name: { type: string }
-        status: { type: string, enum: [pending, connected, failed] }
+        status: { type: string, enum: [pending, verified, active, disabled, connected, failed] }
         landingPageId: { type: ["integer", "null"] }
         storeId: { type: ["integer", "null"] }
+        verificationToken: { type: ["string", "null"] }
+        verifiedAt: { type: ["string", "null"], format: date-time }
         createdAt: { type: string, format: date-time }
-      required: [id, name, status, landingPageId, storeId, createdAt]
+        updatedAt: { type: string, format: date-time }
+      required: [id, name, status, landingPageId, storeId, verificationToken, verifiedAt, createdAt, updatedAt]
     DomainInput:
       type: object
       properties:
@@ -2365,3 +2563,8 @@ components:
         landingPageId: { type: ["integer", "null"] }
         storeId: { type: ["integer", "null"] }
       required: [name]
+    DomainUpdate:
+      type: object
+      properties:
+        status: { type: string, enum: [active, disabled] }
+      required: [status]

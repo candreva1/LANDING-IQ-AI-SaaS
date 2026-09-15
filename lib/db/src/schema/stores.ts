@@ -24,6 +24,7 @@ export const storesTable = pgTable(
   },
   (table) => ({
     merchantSlug: uniqueIndex("stores_merchant_slug_idx").on(table.merchantId, table.slug),
+    publicSlug: uniqueIndex("stores_public_slug_idx").on(table.slug),
     templateVersionIdx: index("stores_template_version_idx").on(table.templateVersionId),
   }),
 );

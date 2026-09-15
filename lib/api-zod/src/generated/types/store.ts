@@ -16,6 +16,11 @@ export interface Store {
   templateVersionId?: number | null;
   /** @nullable */
   templateName?: string | null;
+  publicUrl: string;
+  /** @nullable */
+  metadataTitle: string | null;
+  /** @nullable */
+  metadataDescription: string | null;
   productsCount: number;
   createdAt: Date;
   updatedAt: Date;

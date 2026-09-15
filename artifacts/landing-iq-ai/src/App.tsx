@@ -36,7 +36,7 @@ import { publishableKeyFromHost } from '@clerk/react/internal';
 import { DashboardApp } from '@/dashboard';
 import { AdminApp } from '@/admin';
 import { StoreBuilderApp, StorePreviewPage } from '@/store-builder';
-import { DraftPagePreview, PublicStorePage, StorePageEditor } from '@/page-editor';
+import { DraftPagePreview, HostPublicStorePage, PublicStorePage, StorePageEditor } from '@/page-editor';
 import { AiLandingPageWizard } from '@/ai-wizard';
 
 const queryClient = new QueryClient();
@@ -254,6 +254,14 @@ function Router() {
   const [location, setLocation] = useLocation();
   const { isLoaded, isSignedIn } = useAuth();
   if (!isLoaded) return <div className="auth-loading"><div className="auth-loading-mark">ϟ</div><span>جارٍ تجهيز مساحة العمل...</span></div>;
+  const hostname = window.location.hostname.toLowerCase();
+  const configuredPublicHosts = String(import.meta.env.VITE_PUBLIC_HOSTS ?? '').split(',').map((host) => host.trim().toLowerCase()).filter(Boolean);
+  const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname.endsWith('.replit.dev') || hostname.endsWith('.replit.app');
+  const isPublicHost = !isLocalHost && (hostname.endsWith('.landingiq.store') || configuredPublicHosts.includes(hostname) || (!hostname.includes('landingiq') && hostname !== 'www.landingiq.store'));
+  const isPublicPath = location === '/' || (!location.startsWith('/dashboard') && !location.startsWith('/admin') && !location.startsWith('/sign-in') && !location.startsWith('/sign-up') && !location.startsWith('/preview'));
+  if (isPublicHost) {
+    return <ErrorBoundary resetKey={location}>{isPublicPath ? <HostPublicStorePage /> : <NotFound />}</ErrorBoundary>;
+  }
   return <ErrorBoundary resetKey={location}><Switch>
     <Route path="/" component={() => isSignedIn ? <DashboardApp /> : <Home />} />
     <Route path="/sign-in/*?" component={() => <div className="auth-page"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} forceRedirectUrl={`${basePath}/dashboard`} /></div>} />

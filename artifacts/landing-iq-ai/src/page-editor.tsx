@@ -23,7 +23,9 @@ import { useParams } from 'wouter';
 import { Link } from 'wouter';
 import {
   getGetPageEditorQueryKey,
+  getGetPublicHostPageQueryKey,
   getGetPublicPageQueryKey,
+  useGetPublicHostPage,
   useGetPublicPage,
   useGetPageEditor,
   usePublishPage,
@@ -637,7 +639,95 @@ export function PublicStorePage() {
   if (page.isError || !page.data) return <div className="min-h-screen bg-white p-10 text-center text-sm text-slate-500" dir="rtl">هذه الصفحة غير متاحة حالياً.</div>;
   return (
     <main className="min-h-screen bg-white" dir="rtl" data-testid="public-page">
+        <PublicPageSeo seo={page.data.seo} />
         <TemplateRenderer manifest={page.data.manifest} assets={page.data.assets} themeOverrides={page.data.theme} publicMode pageId={page.data.page.id} pixel={page.data.pixel} />
+    </main>
+  );
+}
+
+function safeUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value, window.location.origin);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function setMeta(attribute: 'name' | 'property', key: string, content: string) {
+  let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+  element.content = content;
+}
+
+function PublicPageSeo({ seo }: { seo?: NonNullable<import('@workspace/api-client-react').PublicPage['seo']> }) {
+  useEffect(() => {
+    if (!seo) return;
+    document.title = seo.title;
+    setMeta('name', 'description', seo.description);
+    setMeta('name', 'robots', seo.robots);
+    setMeta('property', 'og:title', seo.ogTitle);
+    setMeta('property', 'og:description', seo.ogDescription);
+    setMeta('property', 'og:type', 'website');
+    setMeta('property', 'og:url', safeUrl(seo.canonicalUrl) ?? window.location.href);
+    if (seo.ogImageUrl) setMeta('property', 'og:image', safeUrl(seo.ogImageUrl) ?? '');
+    setMeta('name', 'twitter:card', seo.twitterCard);
+    setMeta('name', 'twitter:title', seo.ogTitle);
+    setMeta('name', 'twitter:description', seo.ogDescription);
+    if (seo.ogImageUrl) setMeta('name', 'twitter:image', safeUrl(seo.ogImageUrl) ?? '');
+
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = safeUrl(seo.canonicalUrl) ?? window.location.href;
+
+    let structuredData = document.head.querySelector<HTMLScriptElement>('script[data-public-seo="true"]');
+    if (!structuredData) {
+      structuredData = document.createElement('script');
+      structuredData.type = 'application/ld+json';
+      structuredData.dataset.publicSeo = 'true';
+      document.head.appendChild(structuredData);
+    }
+    structuredData.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: seo.title,
+      description: seo.description,
+      url: safeUrl(seo.canonicalUrl) ?? window.location.href,
+    });
+
+    if (seo.faviconUrl) {
+      let favicon = document.head.querySelector<HTMLLinkElement>('link[data-public-favicon="true"]');
+      if (!favicon) {
+        favicon = document.createElement('link');
+        favicon.rel = 'icon';
+        favicon.dataset.publicFavicon = 'true';
+        document.head.appendChild(favicon);
+      }
+      favicon.href = safeUrl(seo.faviconUrl) ?? '';
+    }
+  }, [seo]);
+  return null;
+}
+
+export function HostPublicStorePage() {
+  const pageSlug = window.location.pathname.replace(/^\/+|\/+$/g, '') || 'home';
+  const page = useGetPublicHostPage(pageSlug, { query: { retry: false, queryKey: getGetPublicHostPageQueryKey(pageSlug) } });
+
+  if (page.isLoading) return <div className="min-h-screen bg-white p-10 text-center text-sm text-slate-500" dir="rtl">جارٍ تحميل الصفحة...</div>;
+  if (page.isError || !page.data) return <div className="min-h-screen bg-white p-10 text-center text-sm text-slate-500" dir="rtl">هذه الصفحة غير متاحة حالياً.</div>;
+  return (
+    <main className="min-h-screen bg-white" dir="rtl" data-testid="public-host-page">
+      <PublicPageSeo seo={page.data.seo} />
+      <TemplateRenderer manifest={page.data.manifest} assets={page.data.assets} themeOverrides={page.data.theme} publicMode pageId={page.data.page.id} pixel={page.data.pixel} />
     </main>
   );
 }

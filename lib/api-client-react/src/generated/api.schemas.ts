@@ -751,6 +751,7 @@ export type StoreStatus = typeof StoreStatus[keyof typeof StoreStatus];
 export const StoreStatus = {
   draft: 'draft',
   published: 'published',
+  unpublished: 'unpublished',
   paused: 'paused',
 } as const;
 
@@ -763,6 +764,11 @@ export interface Store {
   templateVersionId?: number | null;
   /** @nullable */
   templateName?: string | null;
+  publicUrl: string;
+  /** @nullable */
+  metadataTitle: string | null;
+  /** @nullable */
+  metadataDescription: string | null;
   productsCount: number;
   createdAt: string;
   updatedAt: string;
@@ -774,6 +780,7 @@ export type StoreInputStatus = typeof StoreInputStatus[keyof typeof StoreInputSt
 export const StoreInputStatus = {
   draft: 'draft',
   published: 'published',
+  unpublished: 'unpublished',
   paused: 'paused',
 } as const;
 
@@ -791,6 +798,7 @@ export type StoreUpdateStatus = typeof StoreUpdateStatus[keyof typeof StoreUpdat
 export const StoreUpdateStatus = {
   draft: 'draft',
   published: 'published',
+  unpublished: 'unpublished',
   paused: 'paused',
 } as const;
 
@@ -1007,6 +1015,24 @@ export type StoreDetail = Store & ({
   pages: StorePage[];
 });
 
+export type StorePublishingStatus = typeof StorePublishingStatus[keyof typeof StorePublishingStatus];
+
+
+export const StorePublishingStatus = {
+  draft: 'draft',
+  published: 'published',
+  unpublished: 'unpublished',
+  paused: 'paused',
+} as const;
+
+export interface StorePublishing {
+  store: Store;
+  status: StorePublishingStatus;
+  publicUrl: string;
+  ready: boolean;
+  validationErrors: string[];
+}
+
 export type StorePreviewManifest = { [key: string]: unknown };
 
 export interface StorePreview {
@@ -1049,6 +1075,28 @@ export interface PublicPixel {
   enabled: boolean;
 }
 
+export type PublicSeoTwitterCard = typeof PublicSeoTwitterCard[keyof typeof PublicSeoTwitterCard];
+
+
+export const PublicSeoTwitterCard = {
+  summary: 'summary',
+  summary_large_image: 'summary_large_image',
+} as const;
+
+export interface PublicSeo {
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  ogTitle: string;
+  ogDescription: string;
+  /** @nullable */
+  ogImageUrl: string | null;
+  /** @nullable */
+  faviconUrl: string | null;
+  twitterCard: PublicSeoTwitterCard;
+  robots: string;
+}
+
 export interface PublicPage {
   store: Store;
   page: StorePage;
@@ -1057,6 +1105,7 @@ export interface PublicPage {
   assets: TemplateAsset[];
   theme: StoreTheme;
   pixel: PublicPixel | null;
+  seo?: PublicSeo;
 }
 
 export type ProductStatus = typeof ProductStatus[keyof typeof ProductStatus];
@@ -1570,6 +1619,9 @@ export type DomainStatus = typeof DomainStatus[keyof typeof DomainStatus];
 
 export const DomainStatus = {
   pending: 'pending',
+  verified: 'verified',
+  active: 'active',
+  disabled: 'disabled',
   connected: 'connected',
   failed: 'failed',
 } as const;
@@ -1582,7 +1634,12 @@ export interface Domain {
   landingPageId: number | null;
   /** @nullable */
   storeId: number | null;
+  /** @nullable */
+  verificationToken: string | null;
+  /** @nullable */
+  verifiedAt: string | null;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface DomainInput {
@@ -1592,6 +1649,18 @@ export interface DomainInput {
   landingPageId?: number | null;
   /** @nullable */
   storeId?: number | null;
+}
+
+export type DomainUpdateStatus = typeof DomainUpdateStatus[keyof typeof DomainUpdateStatus];
+
+
+export const DomainUpdateStatus = {
+  active: 'active',
+  disabled: 'disabled',
+} as const;
+
+export interface DomainUpdate {
+  status: DomainUpdateStatus;
 }
 
 export type SearchParameter = string;
