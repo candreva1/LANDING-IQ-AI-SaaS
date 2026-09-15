@@ -1,0 +1,118 @@
+PHASE 4 — AI PROVIDER ACTIVATION AND REAL END-TO-END TEST
+
+The Phase 4 implementation is already complete.
+
+Do NOT rebuild anything.
+Do NOT modify the template system.
+Do NOT modify the MobileParts template.
+Do NOT change the Page Engine architecture.
+Do NOT delete or reset any data.
+
+The OPENAI_API_KEY has now been configured as a Replit server-side Secret.
+
+Your task is ONLY to activate and verify the existing AI provider integration.
+
+1. Verify that the backend can read:
+   OPENAI_API_KEY
+
+2. Confirm that the key is NEVER exposed to:
+   - frontend code
+   - browser bundles
+   - VITE variables
+   - API responses
+   - logs
+
+3. Use the existing AI service already implemented in Phase 4.
+Do not create a second AI architecture.
+
+4. Perform a real AI generation test using a safe test product.
+
+Verify:
+- AI request succeeds
+- structured JSON is returned
+- Zod validation succeeds
+- no arbitrary HTML/JS/CSS is generated
+- no fabricated price/specifications/testimonials/guarantees
+- Arabic RTL content can be generated
+- page sections are valid existing Page Engine sections
+
+5. Verify the complete real flow:
+
+Product information
+→ AI generation
+→ Landing Page created
+→ Page remains DRAFT
+→ Page opens in Phase 3 editor
+→ Preview works
+→ Publish manually
+→ Public page becomes accessible
+
+6. Verify the real public order flow:
+
+Public landing page
+→ customer fills order form
+→ backend validates product/page
+→ backend reads server-side product price
+→ backend calculates total
+→ order is saved
+→ customer is created/updated
+→ price snapshot is stored
+→ duplicate submission/idempotency protection works
+
+7. Verify that the frontend cannot manipulate:
+- merchantId
+- productId ownership
+- product price
+- order total
+
+8. Verify AI usage logging.
+
+9. Run:
+- API typecheck
+- frontend typecheck
+- library typecheck
+- API build
+- frontend production build
+- existing tests
+- relevant Phase 4 tests
+- health check
+
+10. Perform runtime verification and inspect logs for:
+- provider errors
+- database errors
+- authentication errors
+- unexpected 500 responses
+- leaked secrets
+
+If the OpenAI API key is invalid, unavailable, or rejected:
+- DO NOT fabricate a successful result
+- report the exact provider-level failure
+- do not change unrelated code
+
+IMPORTANT:
+This is NOT a new implementation phase.
+This is ONLY provider activation + real end-to-end verification.
+
+At the end report:
+
+PHASE 4 AI PROVIDER VERIFICATION — PASSED
+
+or
+
+PHASE 4 AI PROVIDER VERIFICATION — FAILED
+
+Then list:
+- AI provider result
+- real generation result
+- draft result
+- publish result
+- public page result
+- real order result
+- customer result
+- AI usage logging result
+- tests
+- builds
+- any remaining limitation
+
+STOP after this verification.
+Do not begin Phase 5.
