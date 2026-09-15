@@ -20,7 +20,7 @@ export class AiProviderError extends Error {
 }
 
 function providerConfig() {
-  const baseUrl = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? process.env.OPENAI_BASE_URL;
+  const baseUrl = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1";
   const apiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? process.env.OPENAI_API_KEY;
   if (!baseUrl || !apiKey) throw new AiProviderError("AI_PROVIDER_UNAVAILABLE", "خدمة الذكاء الاصطناعي غير مهيأة حالياً.");
   return { baseUrl: baseUrl.replace(/\/+$/, ""), apiKey };
@@ -53,7 +53,7 @@ export async function generateLandingContent(input: {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL ?? "gpt-5.6-terra",
+        model: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
         max_completion_tokens: 3000,
         response_format: { type: "json_object" },
         messages: [{ role: "system", content: "You return strict JSON and never executable content." }, { role: "user", content: prompt }],
