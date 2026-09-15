@@ -1,0 +1,703 @@
+PHASE 7 — PRODUCTION PUBLISHING, LANDINGIQ SUBDOMAINS & CUSTOM DOMAINS
+
+We are continuing the existing Landing IQ SaaS project.
+
+IMPORTANT:
+- DO NOT rebuild the project from scratch.
+- DO NOT delete or reset existing data.
+- DO NOT remove or break any existing working functionality.
+- Implement ONLY Phase 7.
+- Preserve all previous phases and their behavior.
+- Work incrementally and safely.
+- After implementation, run all available checks and report the results.
+- Do NOT move to Phase 8.
+- Do NOT fabricate successful tests.
+
+CURRENT PLATFORM STATE
+
+The platform already has:
+
+- Clerk authentication
+- USER / ADMIN RBAC
+- merchant dashboard
+- stores
+- published template system
+- versioned JSON templates
+- page engine
+- draft/published page revisions
+- page editor
+- public landing pages
+- AI landing page generation
+- products
+- public order submission
+- customers
+- orders
+- subscriptions/trials
+- Admin dashboard
+- Admin-controlled account activation
+- TikTok Pixel
+- server-side entitlement checks
+- merchant/store ownership checks
+- Zod validation
+- PostgreSQL + Drizzle
+- Express API
+- React/Vite frontend
+- OpenAPI generated clients
+
+The existing functionality and database records MUST remain intact.
+
+==================================================
+PHASE 7 OBJECTIVE
+==================================================
+
+Create the production publishing system.
+
+Every published store should have a public default URL:
+
+https://{storeSlug}.landingiq.store
+
+Example:
+
+https://mobileparts.landingiq.store
+https://myshop.landingiq.store
+https://nike.landingiq.store
+
+Later merchants can connect a custom domain:
+
+https://www.example.com
+
+The Landing IQ subdomain is the default public storefront URL.
+
+Do NOT use:
+
+https://landingiq.store/{storeSlug}
+
+as the primary storefront URL.
+
+==================================================
+1. STORE PUBLISHING STATE
+==================================================
+
+Add a proper store publishing state if the existing schema does not already support it.
+
+Possible states:
+
+- DRAFT
+- PUBLISHED
+- UNPUBLISHED
+
+Use the project's existing conventions if an equivalent structure already exists.
+
+Requirements:
+
+- New stores remain unpublished by default.
+- Publishing requires a valid store.
+- Only the merchant who owns the store can publish/unpublish it.
+- Admin can inspect/manage publishing state.
+- Unpublished stores must not be publicly accessible.
+- Draft content must never accidentally become public.
+- Existing page-level draft/published revision rules remain unchanged.
+- Publishing the store must NOT automatically publish draft pages.
+- Store publishing must work with the existing page engine.
+
+If a store is published but has no valid published homepage, return a safe validation error rather than exposing draft content.
+
+==================================================
+2. LANDINGIQ.STORE SUBDOMAIN
+==================================================
+
+Implement the canonical public storefront URL:
+
+https://{storeSlug}.landingiq.store
+
+Requirements:
+
+- storeSlug must be unique.
+- Normalize and validate store slugs safely.
+- Prevent invalid characters.
+- Prevent reserved platform names such as:
+  admin
+  api
+  app
+  dashboard
+  login
+  sign-in
+  sign-up
+  www
+  support
+  help
+  billing
+  settings
+  assets
+  static
+  public
+
+Use a robust reserved-slug mechanism rather than hardcoding checks in multiple places.
+
+Do NOT allow merchants to impersonate platform routes.
+
+The system should generate/display the public URL for every store.
+
+Example:
+
+storeSlug = "mobileparts"
+
+public URL:
+
+https://mobileparts.landingiq.store
+
+==================================================
+3. PUBLIC HOST ROUTING
+==================================================
+
+Implement host-based public storefront routing.
+
+The application must be able to determine the store from:
+
+1. Landing IQ subdomain:
+   {storeSlug}.landingiq.store
+
+2. Verified custom domain:
+   example.com
+   www.example.com
+
+The routing logic must:
+
+- identify the correct store
+- verify the store is published
+- verify the domain is active/verified where required
+- serve only published content
+- preserve merchant/store isolation
+- return 404 for unknown stores/domains
+- return a safe response for unpublished stores
+
+Do not rely on a frontend-provided merchantId or storeId for public routing.
+
+The server must derive the store from the request hostname.
+
+==================================================
+4. CUSTOM DOMAINS
+==================================================
+
+Implement custom domain support.
+
+A store can have one or more domain records if the existing architecture supports this safely.
+
+Each domain should contain appropriate fields such as:
+
+- id
+- storeId
+- hostname
+- status
+- verification token
+- verifiedAt
+- createdAt
+- updatedAt
+
+Use the existing domains table if possible instead of creating unnecessary duplicate structures.
+
+Possible domain states:
+
+- PENDING
+- VERIFIED
+- ACTIVE
+- DISABLED
+
+Keep the implementation simple and production-safe.
+
+==================================================
+5. DOMAIN VALIDATION
+==================================================
+
+Validate custom domains server-side.
+
+Reject:
+
+- malformed hostnames
+- protocols such as http:// or https://
+- paths
+- query strings
+- fragments
+- localhost
+- IP addresses
+- internal/private network addresses
+- obviously unsafe hostnames
+- Landing IQ reserved infrastructure domains
+
+Normalize domains:
+
+- lowercase
+- remove trailing dot
+- safely handle www
+- store canonical hostname
+
+Do not allow:
+
+javascript:
+data:
+file:
+or arbitrary URLs.
+
+Prevent domain takeover/conflicts.
+
+A domain may not belong to multiple stores.
+
+==================================================
+6. DOMAIN VERIFICATION
+==================================================
+
+Implement a safe ownership verification flow.
+
+Use DNS verification.
+
+For example, provide the merchant with a verification record such as:
+
+Type: TXT
+
+Host:
+_landingiq
+
+Value:
+landingiq-verification=<secure-random-token>
+
+The exact DNS verification design can use the project's existing infrastructure, but it must be secure.
+
+Requirements:
+
+- Generate cryptographically secure verification tokens.
+- Never use predictable tokens.
+- Store verification tokens server-side.
+- Allow merchant to request verification.
+- Provide verification instructions in the dashboard.
+- Verify DNS TXT record server-side where technically possible.
+- Never mark a domain VERIFIED just because the frontend says it is verified.
+- Do not expose secrets unnecessarily.
+
+If actual DNS verification cannot be completed in the current Replit environment, implement the complete data/API/UI flow and clearly report the infrastructure limitation instead of pretending verification succeeded.
+
+==================================================
+7. DOMAIN MANAGEMENT UI
+==================================================
+
+Update:
+
+/dashboard/domains
+
+or the existing Domains page.
+
+The merchant should be able to:
+
+- see the default Landing IQ URL
+- add a custom domain
+- see domain status
+- see verification instructions
+- trigger verification
+- remove/disable a custom domain
+- understand which domain is currently active
+
+Example:
+
+Default URL
+https://mobileparts.landingiq.store
+
+Custom domain
+www.mobileparts.com
+
+Status: Pending verification
+
+After successful verification:
+
+Status: Active
+
+Keep the UI consistent with the existing dashboard design.
+
+==================================================
+8. STORE PUBLISH UI
+==================================================
+
+Update the Store Builder / Store Settings.
+
+Provide a clear:
+
+Publish Store
+
+button.
+
+When published:
+
+- show published status
+- show public URL
+- provide Open Store / Preview Store action
+- allow Unpublish
+
+When unpublished:
+
+- clearly show unpublished status
+- prevent public access
+
+Do not expose a misleading "published" state if publishing validation fails.
+
+==================================================
+9. PUBLIC STORE CONTENT
+==================================================
+
+Public storefronts must use:
+
+- published store state
+- published page revisions
+- published template/version
+- current safe theme
+- existing product/page data
+
+Never expose:
+
+- draft revisions
+- unpublished pages
+- admin data
+- merchant-private information
+- internal database IDs unnecessarily
+- private AI usage information
+- subscription/admin information
+
+Existing TemplateRenderer must continue to be used.
+
+Do NOT introduce arbitrary HTML/JS execution.
+
+==================================================
+10. SEO
+==================================================
+
+Add production-ready SEO metadata for published storefronts.
+
+Support:
+
+- page title
+- meta description
+- canonical URL
+- Open Graph title
+- Open Graph description
+- Open Graph image where available
+- Twitter/social metadata where appropriate
+
+Use safe escaped values.
+
+Default values may be generated from existing store/page metadata if explicit values do not exist.
+
+Do not fabricate product claims.
+
+==================================================
+11. FAVICON
+==================================================
+
+Add safe favicon support.
+
+If an existing store logo/site icon exists, use it where appropriate.
+
+If the platform already has an asset system, reuse it.
+
+Do not introduce arbitrary external script or executable resources.
+
+==================================================
+12. ROBOTS.TXT
+==================================================
+
+Implement robots.txt behavior for public stores where appropriate.
+
+Published stores should be crawlable by default unless configured otherwise.
+
+Admin/dashboard routes must not be publicly indexed.
+
+Draft/unpublished content must not be exposed through robots or sitemap.
+
+==================================================
+13. SITEMAP
+==================================================
+
+Implement a basic sitemap for published storefronts if appropriate.
+
+Only include:
+
+- published store
+- published pages
+
+Do not include:
+
+- drafts
+- unpublished pages
+- admin routes
+- private merchant routes
+
+Make the implementation compatible with both:
+
+https://store.landingiq.store
+
+and verified custom domains.
+
+==================================================
+14. TIKTOK PIXEL
+==================================================
+
+Preserve the Phase 6 TikTok Pixel behavior.
+
+For published public storefronts:
+
+- PageView must continue working.
+- CompletePayment must continue to fire only after confirmed server-side order creation.
+- Do not expose TikTok Pixel configuration in admin/dashboard responses unnecessarily.
+- Do not execute arbitrary tracking scripts.
+- Continue using the existing safe pixel implementation.
+
+The pixel must work on:
+
+https://{storeSlug}.landingiq.store
+
+and on verified custom domains.
+
+==================================================
+15. ORDERS
+==================================================
+
+Preserve Phase 4 order behavior.
+
+Orders from public storefronts must continue to:
+
+- validate server-side
+- calculate totals server-side
+- create/update merchant-scoped customers
+- use idempotency protection
+- preserve product/price snapshots
+- preserve payment method
+- remain associated with the correct store
+
+A custom domain must never cause orders to be assigned to another store.
+
+==================================================
+16. SECURITY
+==================================================
+
+This phase is production-facing, so enforce:
+
+- host-based store resolution
+- merchant ownership checks
+- Admin RBAC
+- domain uniqueness
+- domain verification
+- safe hostname parsing
+- no frontend trust for store identity
+- no arbitrary HTML
+- no arbitrary JavaScript
+- no arbitrary CSS execution
+- no SSRF
+- no draft leakage
+- no cross-store data leakage
+
+Be especially careful with:
+
+X-Forwarded-Host
+Host
+Forwarded
+
+Do not blindly trust spoofable headers.
+
+Use the hosting/runtime's trusted proxy configuration appropriately.
+
+==================================================
+17. CLOUDFLARE / REPLIT COMPATIBILITY
+==================================================
+
+The current project is developed/deployed with Replit and the production public domain will use:
+
+landingiq.store
+
+The implementation should be compatible with Cloudflare Pages / Workers style host-based routing where applicable.
+
+Do not hardcode development-only localhost behavior.
+
+Use environment variables for:
+
+- production base domain
+- development base domain if necessary
+- any DNS verification configuration
+
+Example conceptual variable:
+
+PUBLIC_STORE_DOMAIN=landingiq.store
+
+Do NOT expose secrets through VITE variables.
+
+==================================================
+18. API
+==================================================
+
+Add/update APIs as required.
+
+Potential endpoints:
+
+GET
+/api/stores/:storeId/publishing
+
+POST
+/api/stores/:storeId/publish
+
+POST
+/api/stores/:storeId/unpublish
+
+GET
+/api/domains
+
+POST
+/api/domains
+
+POST
+/api/domains/:id/verify
+
+PATCH
+/api/domains/:id
+
+DELETE
+/api/domains/:id
+
+Use the project's existing API conventions.
+
+All merchant endpoints must derive the authenticated merchant from Clerk.
+
+Never trust a merchantId supplied by the browser.
+
+Admin endpoints must use existing requireRole ADMIN protection.
+
+Update OpenAPI.
+
+Regenerate:
+
+- React Query client
+- Zod schemas
+- any generated API types
+
+==================================================
+19. DATABASE
+==================================================
+
+Use an additive migration only.
+
+NEVER reset the database.
+
+NEVER delete existing production/development data.
+
+Reuse existing domain infrastructure when appropriate.
+
+Add only the required fields/tables/indexes/constraints.
+
+Add unique constraints where required for:
+
+- storeSlug
+- domain hostname
+
+Use indexes for public hostname resolution.
+
+==================================================
+20. TESTING
+==================================================
+
+After implementation run:
+
+1. workspace typecheck
+2. API typecheck
+3. frontend typecheck
+4. API production build
+5. frontend production build
+6. database migration
+7. API tests
+8. health endpoint
+9. unauthenticated endpoint checks
+10. public routing tests
+11. store isolation tests
+12. domain validation tests
+13. publish/unpublish tests
+14. draft leakage tests
+15. SEO metadata tests
+
+At minimum verify:
+
+A. Unpublished store cannot be publicly viewed.
+
+B. Published store:
+https://mobileparts.landingiq.store
+
+resolves to the correct store.
+
+C. Unknown subdomain returns safe 404.
+
+D. Store A cannot access Store B.
+
+E. Draft page is never publicly exposed.
+
+F. Published page remains publicly accessible.
+
+G. Unpublishing immediately prevents public storefront access.
+
+H. Duplicate custom domains are rejected.
+
+I. Invalid domains are rejected.
+
+J. Admin endpoints remain protected.
+
+K. Merchant endpoints remain ownership protected.
+
+L. Existing order functionality remains intact.
+
+M. Existing TikTok Pixel behavior remains intact.
+
+==================================================
+21. IMPORTANT EXISTING DATA
+==================================================
+
+There is existing development data.
+
+DO NOT RESET IT.
+
+Existing functionality from previous phases must remain.
+
+Especially preserve:
+
+- users
+- admin role
+- stores
+- templates
+- template versions
+- pages
+- page revisions
+- products
+- orders
+- customers
+- subscriptions
+- trials
+- AI usage
+- TikTok Pixel configuration
+- admin actions
+- platform settings
+
+==================================================
+22. FINAL REPORT
+==================================================
+
+When finished, report:
+
+1. Files changed
+2. Database migration created/applied
+3. APIs added/changed
+4. Frontend pages changed
+5. Publishing behavior
+6. Subdomain routing behavior
+7. Custom domain behavior
+8. SEO implementation
+9. Security protections
+10. Tests executed and exact results
+11. Any limitations caused by Replit/Cloudflare/DNS infrastructure
+
+Do not claim a custom domain is live unless actual DNS/hosting configuration has been completed and verified.
+
+Do not claim SSL is configured unless the hosting infrastructure confirms it.
+
+Do not move to Phase 8.
+
+STOP after Phase 7.
