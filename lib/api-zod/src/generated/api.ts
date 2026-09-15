@@ -32,6 +32,19 @@ export const GetMeResponse = zod.object({
 
 
 /**
+ * @summary Get the current merchant access entitlement
+ */
+export const GetAccessStatusResponse = zod.object({
+  "active": zod.boolean(),
+  "source": zod.enum(['admin', 'subscription', 'trial', 'none']),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable(),
+  "isLifetime": zod.boolean(),
+  "status": zod.string()
+})
+
+
+/**
  * @summary Update the current merchant profile
  */
 
@@ -1331,6 +1344,7 @@ export const getPublicPageResponseThemeColorsSurfaceRegExp = new RegExp('^#[0-9a
 export const getPublicPageResponseThemeColorsMutedRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getPublicPageResponseThemeColorsBorderRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
 export const getPublicPageResponseThemeColorsTextRegExp = new RegExp('^#[0-9a-fA-F]{6}$');
+export const getPublicPageResponsePixelOnePixelIdRegExp = new RegExp('^[0-9]{5,32}$');
 
 
 export const GetPublicPageResponse = zod.object({
@@ -1404,7 +1418,12 @@ export const GetPublicPageResponse = zod.object({
 }).optional(),
   "radius": zod.enum(['none', 'small', 'medium', 'large']).optional(),
   "spacing": zod.enum(['compact', 'comfortable', 'spacious']).optional()
-})
+}),
+  "pixel": zod.union([zod.object({
+  "platform": zod.enum(['tiktok']),
+  "pixelId": zod.string().regex(getPublicPageResponsePixelOnePixelIdRegExp),
+  "enabled": zod.boolean()
+}),zod.null()])
 })
 
 
@@ -1872,29 +1891,49 @@ export const GetWalletResponse = zod.object({
 
 
 /**
- * @summary Get Meta Pixel settings
+ * @summary Get TikTok Pixel settings
  */
+
+
+
+export const GetPixelQueryParams = zod.object({
+  "storeId": zod.coerce.number().int().min(1).optional()
+})
+
 export const GetPixelResponse = zod.object({
   "id": zod.number().int().nullable(),
+  "storeId": zod.number().int().nullable(),
   "pixelId": zod.string().nullable(),
   "enabled": zod.boolean(),
-  "accessTokenConfigured": zod.boolean()
+  "accessTokenConfigured": zod.boolean(),
+  "platform": zod.enum(['tiktok'])
 })
 
 
 /**
- * @summary Update Meta Pixel settings
+ * @summary Update TikTok Pixel settings
  */
+
+export const updatePixelBodyPixelIdMin = 5;
+export const updatePixelBodyPixelIdMax = 32;
+
+
+export const updatePixelBodyPixelIdRegExp = new RegExp('^[0-9]{5,32}$');
+
+
 export const UpdatePixelBody = zod.object({
-  "pixelId": zod.string(),
+  "storeId": zod.number().int().min(1).nullish(),
+  "pixelId": zod.string().min(updatePixelBodyPixelIdMin).max(updatePixelBodyPixelIdMax).regex(updatePixelBodyPixelIdRegExp),
   "enabled": zod.boolean()
 })
 
 export const UpdatePixelResponse = zod.object({
   "id": zod.number().int().nullable(),
+  "storeId": zod.number().int().nullable(),
   "pixelId": zod.string().nullable(),
   "enabled": zod.boolean(),
-  "accessTokenConfigured": zod.boolean()
+  "accessTokenConfigured": zod.boolean(),
+  "platform": zod.enum(['tiktok'])
 })
 
 

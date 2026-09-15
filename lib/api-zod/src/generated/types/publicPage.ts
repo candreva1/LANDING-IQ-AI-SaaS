@@ -7,6 +7,7 @@
  */
 import type { PageRevision } from './pageRevision';
 import type { PublicPageManifest } from './publicPageManifest';
+import type { PublicPixel } from './publicPixel';
 import type { Store } from './store';
 import type { StorePage } from './storePage';
 import type { StoreTheme } from './storeTheme';
@@ -19,4 +20,5 @@ export interface PublicPage {
   manifest: PublicPageManifest;
   assets: TemplateAsset[];
   theme: StoreTheme;
+  pixel: PublicPixel | null;
 }

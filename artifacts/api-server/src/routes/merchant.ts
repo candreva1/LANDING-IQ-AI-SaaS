@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   CreateDomainBody,
@@ -8,6 +8,7 @@ import {
   DeleteLandingPageParams,
   DeleteProductParams,
   DeleteStoreParams,
+  GetAccessStatusResponse,
   GetDashboardSummaryResponse,
   GetMeResponse,
   GetPixelResponse,
@@ -54,6 +55,7 @@ import {
   walletTransactionsTable,
 } from "@workspace/db";
 import { getCurrentUser, requireAuth, requireUser } from "../middlewares/requireAuth";
+import { getEntitlementStatus } from "../lib/entitlement";
 
 const router: IRouter = Router();
 
@@ -102,6 +104,11 @@ router.get("/me", async (req, res): Promise<void> => {
   const merchant = getCurrentUser(res);
   const wallet = await getWalletTotals(merchant.id);
   res.json(GetMeResponse.parse(merchantResponse(merchant, wallet.balance)));
+});
+
+router.get("/me/access-status", async (_req, res): Promise<void> => {
+  const merchant = getCurrentUser(res);
+  res.json(GetAccessStatusResponse.parse(await getEntitlementStatus(merchant)));
 });
 
 router.patch("/me", async (req, res): Promise<void> => {
@@ -415,15 +422,22 @@ router.get("/wallet", async (_req, res): Promise<void> => {
   );
 });
 
-router.get("/pixel", async (_req, res): Promise<void> => {
+router.get("/pixel", async (req, res): Promise<void> => {
   const merchant = getCurrentUser(res);
-  const [pixel] = await db.select().from(pixelsTable).where(eq(pixelsTable.merchantId, merchant.id));
+  const requestedStoreId = req.query.storeId ? Number(req.query.storeId) : undefined;
+  const [pixel] = await db.select().from(pixelsTable).where(
+    requestedStoreId && Number.isInteger(requestedStoreId)
+      ? and(eq(pixelsTable.merchantId, merchant.id), eq(pixelsTable.storeId, requestedStoreId))
+      : eq(pixelsTable.merchantId, merchant.id),
+  );
   res.json(
     GetPixelResponse.parse({
       id: pixel?.id ?? null,
+      storeId: pixel?.storeId ?? null,
       pixelId: pixel?.pixelId ?? null,
       enabled: pixel?.enabled ?? false,
       accessTokenConfigured: false,
+      platform: "tiktok",
     }),
   );
 });
@@ -435,15 +449,33 @@ router.put("/pixel", async (req, res): Promise<void> => {
     return;
   }
   const merchant = getCurrentUser(res);
-  const [pixel] = await db
-    .insert(pixelsTable)
-    .values({ merchantId: merchant.id, pixelId: parsed.data.pixelId, enabled: parsed.data.enabled })
-    .onConflictDoUpdate({
-      target: pixelsTable.merchantId,
-      set: { pixelId: parsed.data.pixelId, enabled: parsed.data.enabled },
-    })
-    .returning();
-  res.json(UpdatePixelResponse.parse({ ...pixel, accessTokenConfigured: false }));
+  if (parsed.data.storeId) {
+    const [store] = await db
+      .select({ id: storesTable.id })
+      .from(storesTable)
+      .where(and(eq(storesTable.id, parsed.data.storeId), eq(storesTable.merchantId, merchant.id)));
+    if (!store) {
+      res.status(400).json({ error: "Store does not belong to this merchant" });
+      return;
+    }
+  }
+  const pixelStoreFilter = parsed.data.storeId
+    ? eq(pixelsTable.storeId, parsed.data.storeId)
+    : isNull(pixelsTable.storeId);
+  const [existing] = await db
+    .select({ id: pixelsTable.id })
+    .from(pixelsTable)
+    .where(and(eq(pixelsTable.merchantId, merchant.id), pixelStoreFilter))
+    .limit(1);
+  const [pixel] = existing
+    ? await db.update(pixelsTable)
+      .set({ pixelId: parsed.data.pixelId, enabled: parsed.data.enabled })
+      .where(eq(pixelsTable.id, existing.id))
+      .returning()
+    : await db.insert(pixelsTable)
+      .values({ merchantId: merchant.id, storeId: parsed.data.storeId ?? null, pixelId: parsed.data.pixelId, enabled: parsed.data.enabled })
+      .returning();
+  res.json(UpdatePixelResponse.parse({ ...pixel, accessTokenConfigured: false, platform: "tiktok" }));
 });
 
 router.get("/domains", async (_req, res): Promise<void> => {

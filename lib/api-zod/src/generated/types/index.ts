@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './accessStatus';
+export * from './accessStatusSource';
 export * from './activity';
 export * from './adminActivation';
 export * from './adminActivationDuration';
@@ -73,6 +75,7 @@ export * from './generateLandingPageInputProduct';
 export * from './generateLandingPageInputProductCurrency';
 export * from './generateLandingPageInputTone';
 export * from './generateLandingPageResponse';
+export * from './getPixelParams';
 export * from './healthStatus';
 export * from './landingPage';
 export * from './landingPageInput';
@@ -114,6 +117,7 @@ export * from './pageSectionType';
 export * from './pageSizeParameter';
 export * from './pixel';
 export * from './pixelInput';
+export * from './pixelPlatform';
 export * from './product';
 export * from './productExtraction';
 export * from './productExtractionExtractionStatus';
@@ -136,6 +140,8 @@ export * from './publicOrderInputPaymentMethod';
 export * from './publicOrderResponse';
 export * from './publicPage';
 export * from './publicPageManifest';
+export * from './publicPixel';
+export * from './publicPixelPlatform';
 export * from './searchParameter';
 export * from './store';
 export * from './storeDetail';

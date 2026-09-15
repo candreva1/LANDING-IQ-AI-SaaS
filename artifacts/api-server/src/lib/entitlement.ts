@@ -1,10 +1,22 @@
 import { and, eq, lte, or, isNull, gte } from "drizzle-orm";
 import { db, subscriptionsTable, trialsTable, type User } from "@workspace/db";
 
-export async function hasActiveAiEntitlement(merchant: User, now = new Date()): Promise<boolean> {
-  if (merchant.role === "ADMIN") return true;
+export type EntitlementSource = "admin" | "subscription" | "trial" | "none";
+export type EntitlementStatus = {
+  active: boolean;
+  source: EntitlementSource;
+  startsAt: Date | null;
+  endsAt: Date | null;
+  isLifetime: boolean;
+  status: string;
+};
+
+export async function getEntitlementStatus(merchant: User, now = new Date()): Promise<EntitlementStatus> {
+  if (merchant.role === "ADMIN") {
+    return { active: true, source: "admin", startsAt: null, endsAt: null, isLifetime: true, status: "active" };
+  }
   const [subscription] = await db
-    .select({ id: subscriptionsTable.id })
+    .select({ startsAt: subscriptionsTable.startsAt, endsAt: subscriptionsTable.endsAt, isLifetime: subscriptionsTable.isLifetime, status: subscriptionsTable.status })
     .from(subscriptionsTable)
     .where(
       and(
@@ -15,9 +27,18 @@ export async function hasActiveAiEntitlement(merchant: User, now = new Date()): 
       ),
     )
     .limit(1);
-  if (subscription) return true;
+  if (subscription) {
+    return {
+      active: true,
+      source: "subscription",
+      startsAt: subscription.startsAt,
+      endsAt: subscription.endsAt,
+      isLifetime: subscription.isLifetime,
+      status: subscription.status,
+    };
+  }
   const [trial] = await db
-    .select({ id: trialsTable.id })
+    .select({ startsAt: trialsTable.startsAt, endsAt: trialsTable.endsAt, status: trialsTable.status })
     .from(trialsTable)
     .where(
       and(
@@ -28,5 +49,12 @@ export async function hasActiveAiEntitlement(merchant: User, now = new Date()): 
       ),
     )
     .limit(1);
-  return Boolean(trial);
+  if (trial) {
+    return { active: true, source: "trial", startsAt: trial.startsAt, endsAt: trial.endsAt, isLifetime: false, status: trial.status };
+  }
+  return { active: false, source: "none", startsAt: null, endsAt: null, isLifetime: false, status: "inactive" };
+}
+
+export async function hasActiveAiEntitlement(merchant: User, now = new Date()): Promise<boolean> {
+  return (await getEntitlementStatus(merchant, now)).active;
 }

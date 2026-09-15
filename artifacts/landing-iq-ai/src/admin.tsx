@@ -15,11 +15,13 @@ import {
   usePreviewAdminTemplateVersion,
   type AdminTemplate,
   type AdminTemplateDetail,
-  type AdminTemplateVersion,
+   type AdminTemplateVersion,
    type TemplateAsset,
-   type StoreTheme
+   type StoreTheme,
+   type PublicPixel,
+   type Order
 } from '@workspace/api-client-react';
-import { useState, useMemo, type FormEvent, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, useMemo, type FormEvent, type CSSProperties, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { templateManifestSchema } from '@workspace/template-system';
 import {
@@ -722,7 +724,68 @@ function ActionLink({ label, href, className = 't-btn' }: { label?: string; href
   return href ? <a href={href} className={className}>{label}</a> : <button type="button" className={className}>{label}</button>;
 }
 
-export function TemplateRenderer({ manifest, assets, themeOverrides, publicMode = false, pageId }: { manifest: unknown, assets: TemplateAsset[], themeOverrides?: StoreTheme; publicMode?: boolean; pageId?: number }) {
+function TikTokPixel({ pixel, publicMode }: { pixel?: PublicPixel | null; publicMode: boolean }) {
+  useEffect(() => {
+    if (!publicMode || !pixel?.enabled || !pixel.pixelId) return;
+    const win = window as typeof window & {
+      ttq?: {
+        push: (...args: unknown[]) => number;
+        load: (id: string) => void;
+        page: () => void;
+        track: (event: string, data?: Record<string, unknown>) => void;
+      };
+    };
+    const existingScript = document.querySelector<HTMLScriptElement>('script[data-tiktok-pixel="true"]');
+    if (!win.ttq) {
+      const queue = [] as unknown as {
+        push: (...args: unknown[]) => number;
+        load: (id: string) => void;
+        page: () => void;
+        track: (event: string, data?: Record<string, unknown>) => void;
+      };
+      queue.push = Array.prototype.push.bind(queue) as unknown as (...args: unknown[]) => number;
+      win.ttq = {
+        push: queue.push,
+        load: (id) => { queue.push(['load', id]); },
+        page: () => { queue.push(['page']); },
+        track: (event, data) => { queue.push(['track', event, data]); },
+      };
+    }
+    win.ttq.load(pixel.pixelId);
+    win.ttq.page();
+    if (!existingScript) {
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=${encodeURIComponent(pixel.pixelId)}&lib=ttq`;
+      script.dataset.tiktokPixel = 'true';
+      document.head.appendChild(script);
+    }
+    return () => {
+      document.querySelector<HTMLScriptElement>('script[data-tiktok-pixel="true"]')?.remove();
+      delete win.ttq;
+    };
+  }, [pixel, publicMode]);
+  return null;
+}
+
+export function trackTikTokCompletePayment(pixel: PublicPixel | null | undefined, order: Pick<Order, 'id' | 'total' | 'currency' | 'productId' | 'quantity'>) {
+  if (!pixel?.enabled || !pixel.pixelId || typeof window === 'undefined') return;
+  const key = `tiktok-complete-payment:${pixel.pixelId}:${order.id}`;
+  if (window.sessionStorage.getItem(key)) return;
+  const win = window as typeof window & {
+    ttq?: { track: (event: string, data?: Record<string, unknown>) => void };
+  };
+  win.ttq?.track('CompletePayment', {
+    value: order.total,
+    currency: order.currency,
+    content_id: order.productId ? String(order.productId) : undefined,
+    quantity: order.quantity,
+    payment_method: 'cash_on_delivery',
+  });
+  window.sessionStorage.setItem(key, '1');
+}
+
+export function TemplateRenderer({ manifest, assets, themeOverrides, publicMode = false, pageId, pixel }: { manifest: unknown, assets: TemplateAsset[], themeOverrides?: StoreTheme; publicMode?: boolean; pageId?: number; pixel?: PublicPixel | null }) {
   const parsed = templateManifestSchema.safeParse(manifest);
   if (!parsed.success) return <div className="p-8 text-center text-gray-500">بيانات القالب غير صالحة للمعاينة.</div>;
   const validatedManifest = parsed.data;
@@ -785,12 +848,13 @@ export function TemplateRenderer({ manifest, assets, themeOverrides, publicMode 
       case 'testimonials': renderedSections.push(<TTestimonials key={section.id} id={id} data={data} />); break;
       case 'faq': renderedSections.push(<TFAQ key={section.id} id={id} data={data} />); break;
       case 'cta': renderedSections.push(<TCTA key={section.id} id={id} data={data} />); break;
-      case 'order-form': renderedSections.push(<TOrderForm key={section.id} id={id} data={data} publicMode={publicMode} pageId={pageId} />); break;
+       case 'order-form': renderedSections.push(<TOrderForm key={section.id} id={id} data={data} publicMode={publicMode} pageId={pageId} pixel={pixel} />); break;
       case 'footer': renderedSections.push(<TFooter key={section.id} id={id} data={data} />); break;
       default: break;
     }
   }
   return <div className="t-renderer-root" style={rootStyle} dir="rtl">
+    {publicMode && <TikTokPixel pixel={pixel} publicMode={publicMode} />}
     {renderedSections}
   </div>;
 }
@@ -967,7 +1031,7 @@ const TCTA = ({ id, data }: any) => (
   </section>
 );
 
-const TOrderForm = ({ id, data, publicMode, pageId }: any) => {
+const TOrderForm = ({ id, data, publicMode, pageId, pixel }: any) => {
   const [form, setForm] = useState({ customerName: '', phone: '', wilaya: '', commune: '', address: '', notes: '' });
   const [state, setState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
@@ -984,7 +1048,9 @@ const TOrderForm = ({ id, data, publicMode, pageId }: any) => {
         body: JSON.stringify({ ...form, pageId, productId, quantity: 1, paymentMethod: 'cash_on_delivery', idempotencyKey: crypto.randomUUID() }),
       });
       const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(body.message || body.error || 'تعذر إرسال الطلب');
+       if (!response.ok) throw new Error(body.message || body.error || 'تعذر إرسال الطلب');
+       if (!body.order) throw new Error('تعذر تأكيد الطلب');
+       trackTikTokCompletePayment(pixel, body.order);
       setState('success');
       setMessage('تم استلام طلبك. سنتواصل معك لتأكيده.');
       setForm({ customerName: '', phone: '', wilaya: '', commune: '', address: '', notes: '' });

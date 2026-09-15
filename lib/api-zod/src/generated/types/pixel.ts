@@ -5,12 +5,16 @@
  * LANDING IQ AI merchant platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { PixelPlatform } from './pixelPlatform';
 
 export interface Pixel {
   /** @nullable */
   id: number | null;
   /** @nullable */
+  storeId: number | null;
+  /** @nullable */
   pixelId: string | null;
   enabled: boolean;
   accessTokenConfigured: boolean;
+  platform: PixelPlatform;
 }

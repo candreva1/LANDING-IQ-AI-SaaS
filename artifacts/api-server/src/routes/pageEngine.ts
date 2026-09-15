@@ -26,6 +26,7 @@ import {
   templateAssetsTable,
   templateVersionsTable,
   templatesTable,
+  pixelsTable,
 } from "@workspace/db";
 import {
   pageDocumentSchema,
@@ -291,7 +292,12 @@ publicRouter.get("/public/stores/:storeSlug/pages/:pageSlug", async (req, res): 
     .select({ store: storesTable, page: storePagesTable })
     .from(storesTable)
     .innerJoin(storePagesTable, eq(storePagesTable.storeId, storesTable.id))
-    .where(and(eq(storesTable.slug, params.data.storeSlug), eq(storePagesTable.slug, params.data.pageSlug)));
+    .where(and(
+      eq(storesTable.slug, params.data.storeSlug),
+      eq(storePagesTable.slug, params.data.pageSlug),
+      eq(storesTable.status, "published"),
+      eq(storePagesTable.status, "published"),
+    ));
   if (!context) {
     res.status(404).json({ error: "Page not found" });
     return;
@@ -318,6 +324,15 @@ publicRouter.get("/public/stores/:storeSlug/pages/:pageSlug", async (req, res): 
   };
   const assets = await getStoreAssets(context.store.templateVersionId, `/api/public/stores/${context.store.slug}/assets`);
   const publishedDocument = pageDocumentSchema.parse(revision.document);
+  const [pixel] = await db
+    .select({ pixelId: pixelsTable.pixelId, enabled: pixelsTable.enabled })
+    .from(pixelsTable)
+    .where(and(
+      eq(pixelsTable.merchantId, context.store.merchantId),
+      eq(pixelsTable.storeId, context.store.id),
+      eq(pixelsTable.enabled, true),
+    ))
+    .limit(1);
   res.json(GetPublicPageResponse.parse({
     store,
     page: context.page,
@@ -325,6 +340,7 @@ publicRouter.get("/public/stores/:storeSlug/pages/:pageSlug", async (req, res): 
     manifest: { ...manifest, sections: publishedDocument.sections },
     assets,
     theme: storeTheme(context.store, manifest),
+    pixel: pixel?.pixelId ? { platform: "tiktok", pixelId: pixel.pixelId, enabled: true } : null,
   }));
 });
 

@@ -7,6 +7,16 @@
  */
 
 export interface PixelInput {
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  storeId?: number | null;
+  /**
+     * @minLength 5
+     * @maxLength 32
+     * @pattern ^[0-9]{5,32}$
+     */
   pixelId: string;
   enabled: boolean;
 }

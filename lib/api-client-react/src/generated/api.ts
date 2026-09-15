@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccessStatus,
   AdminActivation,
   AdminAiUsagePage,
   AdminAuditLogPage,
@@ -58,6 +59,7 @@ import type {
   DomainInput,
   GenerateLandingPageInput,
   GenerateLandingPageResponse,
+  GetPixelParams,
   HealthStatus,
   LandingPage,
   LandingPageInput,
@@ -292,12 +294,89 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Err
 
 
 
+export const getGetAccessStatusUrl = () => {
+
+
+
+
+  return `/api/me/access-status`
+}
+
+/**
+ * @summary Get the current merchant access entitlement
+ */
+export const getAccessStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<AccessStatus> => {
+
+  return customFetch<AccessStatus>(getGetAccessStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAccessStatusQueryKey = () => {
+    return [
+    `/api/me/access-status`
+    ] as const;
+    }
+
+
+export const getGetAccessStatusQueryOptions = <TData = Awaited<ReturnType<typeof getAccessStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAccessStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAccessStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAccessStatus>>> = ({ signal }) => getAccessStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAccessStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAccessStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getAccessStatus>>>
+export type GetAccessStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get the current merchant access entitlement
+ */
+
+export function useGetAccessStatus<TData = Awaited<ReturnType<typeof getAccessStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAccessStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAccessStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getUpdateMeUrl = () => {
 
 
 
 
-  return `/api/me`
+  return `/api/me/access-status`
 }
 
 /**
@@ -3488,20 +3567,27 @@ export function useGetWallet<TData = Awaited<ReturnType<typeof getWallet>>, TErr
 
 
 
-export const getGetPixelUrl = () => {
+export const getGetPixelUrl = (params?: GetPixelParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/pixel`
+  return stringifiedParams.length > 0 ? `/api/pixel?${stringifiedParams}` : `/api/pixel`
 }
 
 /**
- * @summary Get Meta Pixel settings
+ * @summary Get TikTok Pixel settings
  */
-export const getPixel = async ( options?: Parameters<typeof customFetch>[1]): Promise<Pixel> => {
+export const getPixel = async (params?: GetPixelParams, options?: Parameters<typeof customFetch>[1]): Promise<Pixel> => {
 
-  return customFetch<Pixel>(getGetPixelUrl(),
+  return customFetch<Pixel>(getGetPixelUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3514,23 +3600,23 @@ export const getPixel = async ( options?: Parameters<typeof customFetch>[1]): Pr
 
 
 
-export const getGetPixelQueryKey = () => {
+export const getGetPixelQueryKey = (params?: GetPixelParams,) => {
     return [
-    `/api/pixel`
+    `/api/pixel`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetPixelQueryOptions = <TData = Awaited<ReturnType<typeof getPixel>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPixel>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetPixelQueryOptions = <TData = Awaited<ReturnType<typeof getPixel>>, TError = ErrorType<unknown>>(params?: GetPixelParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPixel>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetPixelQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetPixelQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPixel>>> = ({ signal }) => getPixel({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPixel>>> = ({ signal }) => getPixel(params, { signal, ...requestOptions });
 
 
 
@@ -3544,15 +3630,15 @@ export type GetPixelQueryError = ErrorType<unknown>
 
 
 /**
- * @summary Get Meta Pixel settings
+ * @summary Get TikTok Pixel settings
  */
 
 export function useGetPixel<TData = Awaited<ReturnType<typeof getPixel>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPixel>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params?: GetPixelParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPixel>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetPixelQueryOptions(options)
+  const queryOptions = getGetPixelQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -3574,7 +3660,7 @@ export const getUpdatePixelUrl = () => {
 }
 
 /**
- * @summary Update Meta Pixel settings
+ * @summary Update TikTok Pixel settings
  */
 export const updatePixel = async (pixelInput: PixelInput, options?: Parameters<typeof customFetch>[1]): Promise<Pixel> => {
 
@@ -3623,7 +3709,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdatePixelMutationError = ErrorType<unknown>
 
     /**
- * @summary Update Meta Pixel settings
+ * @summary Update TikTok Pixel settings
  */
 export const useUpdatePixel = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePixel>>, TError,{data: BodyType<PixelInput>}, TContext>, request?: SecondParameter<typeof customFetch>}

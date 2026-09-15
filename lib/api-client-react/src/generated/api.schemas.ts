@@ -1035,6 +1035,20 @@ export interface PageEditor {
 
 export type PublicPageManifest = { [key: string]: unknown };
 
+export type PublicPixelPlatform = typeof PublicPixelPlatform[keyof typeof PublicPixelPlatform];
+
+
+export const PublicPixelPlatform = {
+  tiktok: 'tiktok',
+} as const;
+
+export interface PublicPixel {
+  platform: PublicPixelPlatform;
+  /** @pattern ^[0-9]{5,32}$ */
+  pixelId: string;
+  enabled: boolean;
+}
+
 export interface PublicPage {
   store: Store;
   page: StorePage;
@@ -1042,6 +1056,7 @@ export interface PublicPage {
   manifest: PublicPageManifest;
   assets: TemplateAsset[];
   theme: StoreTheme;
+  pixel: PublicPixel | null;
 }
 
 export type ProductStatus = typeof ProductStatus[keyof typeof ProductStatus];
@@ -1495,18 +1510,59 @@ export interface WalletSummary {
   transactions: WalletTransaction[];
 }
 
+export type PixelPlatform = typeof PixelPlatform[keyof typeof PixelPlatform];
+
+
+export const PixelPlatform = {
+  tiktok: 'tiktok',
+} as const;
+
 export interface Pixel {
   /** @nullable */
   id: number | null;
   /** @nullable */
+  storeId: number | null;
+  /** @nullable */
   pixelId: string | null;
   enabled: boolean;
   accessTokenConfigured: boolean;
+  platform: PixelPlatform;
 }
 
 export interface PixelInput {
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  storeId?: number | null;
+  /**
+     * @minLength 5
+     * @maxLength 32
+     * @pattern ^[0-9]{5,32}$
+     */
   pixelId: string;
   enabled: boolean;
+}
+
+export type AccessStatusSource = typeof AccessStatusSource[keyof typeof AccessStatusSource];
+
+
+export const AccessStatusSource = {
+  admin: 'admin',
+  subscription: 'subscription',
+  trial: 'trial',
+  none: 'none',
+} as const;
+
+export interface AccessStatus {
+  active: boolean;
+  source: AccessStatusSource;
+  /** @nullable */
+  startsAt: string | null;
+  /** @nullable */
+  endsAt: string | null;
+  isLifetime: boolean;
+  status: string;
 }
 
 export type DomainStatus = typeof DomainStatus[keyof typeof DomainStatus];
@@ -1543,6 +1599,13 @@ export type SearchParameter = string;
 export type PageParameter = number;
 
 export type PageSizeParameter = number;
+
+export type GetPixelParams = {
+/**
+ * @minimum 1
+ */
+storeId?: number;
+};
 
 export type ListAdminUsersParams = {
 /**

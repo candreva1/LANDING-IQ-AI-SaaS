@@ -2,3 +2,4 @@
 - [Store version snapshots](store-version-snapshots.md) — existing stores keep an immutable manifest and owned asset access after a template version is unpublished.
 - [Phase 4 AI provider boundary](phase-4-ai-provider.md) — keep generation server-only, structured, mockable, and explicit when provider configuration is unavailable.
 - [Custom SQL migration history](custom-sql-migration-history.md) — custom phase migrations may sit outside Drizzle's generated journal; do not regenerate them blindly.
+- [Phase 6 public pixel events](phase6-public-pixel-events.md) — public tracking must be server-authorized and purchase events must use confirmed order IDs.

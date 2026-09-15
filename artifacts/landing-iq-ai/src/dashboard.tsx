@@ -51,6 +51,7 @@ import {
   useDeleteProduct,
   useDeleteStore,
   useGetDashboardSummary,
+  useGetAccessStatus,
   useGetMe,
   useGetPixel,
   useGetWallet,
@@ -88,7 +89,7 @@ const navItems = [
 const manageItems = [
   { href: '/dashboard/wallet', label: 'المحفظة', icon: WalletCards },
   { href: '/dashboard/analytics', label: 'التحليلات', icon: BarChart3 },
-  { href: '/dashboard/pixel', label: 'Meta Pixel', icon: Code2 },
+  { href: '/dashboard/pixel', label: 'TikTok Pixel', icon: Code2 },
   { href: '/dashboard/domains', label: 'النطاقات', icon: Globe2 },
   { href: '/dashboard/settings', label: 'الإعدادات', icon: Settings },
 ];
@@ -139,6 +140,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
   const { user } = useUser();
   const { signOut } = useClerk();
+  const access = useGetAccessStatus();
   const [mobileOpen, setMobileOpen] = useState(false);
   const isNavActive = (href: string) => location === href || (href !== '/dashboard' && location.startsWith(`${href}/`));
   const current = [...navItems, ...manageItems].find((item) => isNavActive(item.href));
@@ -159,7 +161,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     {mobileOpen && <button className="sidebar-overlay" onClick={closeMobile} aria-label="إغلاق القائمة" />}
     <main className="dashboard-main">
       <header className="dashboard-topbar"><button className="mobile-sidebar-toggle icon-button" onClick={() => setMobileOpen(true)} aria-label="فتح القائمة"><Menu size={20} /></button><div className="topbar-title"><span>لوحة التحكم</span><strong>{current?.label ?? 'نظرة عامة'}</strong></div><div className="topbar-actions"><button className="icon-button" aria-label="الإشعارات"><Bell size={18} /><i className="notification-dot" /></button><div className="topbar-user"><span className="topbar-avatar">{initials}</span><span><strong>{user?.fullName || user?.firstName || 'التاجر'}</strong><small>{user?.emailAddresses[0]?.emailAddress || 'حساب نشط'}</small></span><ChevronLeft size={14} /></div></div></header>
-      <div className="dashboard-content">{children}</div>
+      <div className="dashboard-content">
+        {access.data && !access.data.active && <div className="panel mb-4 border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status"><strong>الوصول إلى الميزات المدفوعة متوقف حالياً.</strong><span className="mr-2">تواصل مع الإدارة لتفعيل التجربة أو الاشتراك.</span></div>}
+        {children}
+      </div>
     </main>
   </div>;
 }
@@ -255,10 +260,30 @@ function AnalyticsPage() {
 }
 
 function PixelPage() {
-  const query = useGetPixel(); const client = useQueryClient(); const update = useUpdatePixel(); const [pixelId, setPixelId] = useState(''); const [enabled, setEnabled] = useState(true); const [ready, setReady] = useState(false);
-  useEffect(() => { if (query.data && !ready) { setPixelId(query.data.pixelId ?? ''); setEnabled(query.data.enabled); setReady(true); } }, [query.data, ready]);
-  const submit = (event: FormEvent) => { event.preventDefault(); update.mutate({ data: { pixelId, enabled } }, { onSuccess: () => client.invalidateQueries({ queryKey: getGetPixelQueryKey() }) }); };
-  return <><PageHead eyebrow="قياس الأداء" title="Meta Pixel" description="اربط البكسل لتفهم سلوك زوارك وتحسن إعلاناتك." /><QueryState loading={query.isLoading} error={query.isError}><section className="settings-layout"><div className="settings-main"><form className="panel settings-card" onSubmit={submit}><div className="settings-card-head"><div className="settings-icon"><Code2 size={20} /></div><div><h2>إعدادات البكسل</h2><p>تُحفظ إعداداتك وتطبق على أصولك المنشورة.</p></div><label className="toggle"><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /><span /></label></div><Field name="pixelId" label="معرّف Meta Pixel" value={pixelId} onChange={setPixelId} placeholder="مثال: 123456789012345" /><div className="pixel-note"><Zap size={17} /><span>تأكد من نسخ المعرّف من Events Manager بدون مسافات.</span></div><div className="modal-actions"><Button type="submit" disabled={update.isPending}>{update.isPending ? 'جارٍ الحفظ...' : 'حفظ الإعدادات'}</Button></div></form></div><aside className="settings-aside"><div className="aside-check"><span className={query.data?.enabled ? 'check-dot on' : 'check-dot'} /> <strong>{query.data?.enabled ? 'البكسل مفعل' : 'البكسل غير مفعل'}</strong><p>{query.data?.accessTokenConfigured ? 'الاتصال مكتمل ويمكنك البدء بالقياس.' : 'احفظ المعرّف لتفعيل القياس على صفحاتك.'}</p></div><div className="aside-help"><CircleHelp size={18} /><strong>ما فائدة البكسل؟</strong><p>يساعدك على معرفة الحملات التي تحقق نتائج حقيقية وتحسين تكلفة اكتساب العميل.</p></div></aside></section></QueryState></>;
+  const stores = useListStores();
+  const [storeId, setStoreId] = useState<number | undefined>();
+  const query = useGetPixel(storeId ? { storeId } : undefined);
+  const client = useQueryClient();
+  const update = useUpdatePixel();
+  const [pixelId, setPixelId] = useState('');
+  const [enabled, setEnabled] = useState(true);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (query.data && !ready) {
+      setPixelId(query.data.pixelId ?? '');
+      setEnabled(query.data.enabled);
+      setStoreId(query.data.storeId ?? stores.data?.[0]?.id);
+      setReady(true);
+    }
+  }, [query.data, ready, stores.data]);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    update.mutate(
+      { data: { storeId: storeId ?? null, pixelId, enabled } },
+      { onSuccess: () => client.invalidateQueries({ queryKey: getGetPixelQueryKey() }) },
+    );
+  };
+  return <><PageHead eyebrow="قياس الأداء" title="TikTok Pixel" description="اربط TikTok Pixel بمتجر محدد لقياس الزيارات والطلبات على صفحاته المنشورة." /><QueryState loading={query.isLoading || stores.isLoading} error={query.isError || stores.isError}><section className="settings-layout"><div className="settings-main"><form className="panel settings-card" onSubmit={submit}><div className="settings-card-head"><div className="settings-icon"><Code2 size={20} /></div><div><h2>إعدادات TikTok Pixel</h2><p>يُحمّل فقط على الصفحات العامة المنشورة للمتجر المختار.</p></div><label className="toggle"><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /><span /></label></div><label className="dash-field"><span>المتجر</span><select value={storeId ?? ''} onChange={(event) => setStoreId(event.target.value ? Number(event.target.value) : undefined)} required><option value="" disabled>اختر متجراً</option>{(stores.data ?? []).map((store) => <option key={store.id} value={store.id}>{store.name}</option>)}</select></label><Field name="pixelId" label="معرّف TikTok Pixel" value={pixelId} onChange={setPixelId} placeholder="مثال: 123456789012345" /><div className="pixel-note"><Zap size={17} /><span>يُقبل معرّف TikTok فقط. لا يتم حفظ أو تشغيل أي JavaScript أو كود مخصص.</span></div><div className="modal-actions"><Button type="submit" disabled={update.isPending || !storeId || !pixelId}>{update.isPending ? 'جارٍ الحفظ...' : 'حفظ الإعدادات'}</Button></div></form></div><aside className="settings-aside"><div className="aside-check"><span className={query.data?.enabled ? 'check-dot on' : 'check-dot'} /> <strong>{query.data?.enabled ? 'البكسل مفعل' : 'البكسل غير مفعل'}</strong><p>{query.data?.enabled ? 'سيعمل على صفحات المتجر المنشورة فقط.' : 'فعّل الإعداد لتسجيل PageView و CompletePayment.'}</p></div><div className="aside-help"><CircleHelp size={18} /><strong>ما الذي يتم إرساله؟</strong><p>يتم تسجيل PageView عند فتح الصفحة وCompletePayment بعد تأكيد الطلب من الخادم، مع منع التكرار عند إعادة التحميل.</p></div></aside></section></QueryState></>;
 }
 
 function DomainsPage() {

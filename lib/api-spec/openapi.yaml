@@ -60,6 +60,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Merchant"
+  /me/access-status:
+    get:
+      operationId: getAccessStatus
+      tags: [account]
+      summary: Get the current merchant access entitlement
+      responses:
+        "200":
+          description: Current access entitlement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessStatus"
     patch:
       operationId: updateMe
       tags: [account]
@@ -742,7 +754,12 @@ paths:
     get:
       operationId: getPixel
       tags: [pixel]
-      summary: Get Meta Pixel settings
+      summary: Get TikTok Pixel settings
+      parameters:
+        - name: storeId
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1 }
       responses:
         "200":
           description: Pixel settings
@@ -753,7 +770,7 @@ paths:
     put:
       operationId: updatePixel
       tags: [pixel]
-      summary: Update Meta Pixel settings
+      summary: Update TikTok Pixel settings
       requestBody:
         required: true
         content:
@@ -2064,7 +2081,18 @@ components:
           type: array
           items: { $ref: "#/components/schemas/TemplateAsset" }
         theme: { $ref: "#/components/schemas/StoreTheme" }
-      required: [store, page, revision, manifest, assets, theme]
+        pixel:
+          anyOf:
+            - $ref: "#/components/schemas/PublicPixel"
+            - { type: "null" }
+      required: [store, page, revision, manifest, assets, theme, pixel]
+    PublicPixel:
+      type: object
+      properties:
+        platform: { type: string, enum: [tiktok] }
+        pixelId: { type: string, pattern: "^[0-9]{5,32}$" }
+        enabled: { type: boolean }
+      required: [platform, pixelId, enabled]
     Product:
       type: object
       properties:
@@ -2297,16 +2325,29 @@ components:
       type: object
       properties:
         id: { type: ["integer", "null"] }
+        storeId: { type: ["integer", "null"] }
         pixelId: { type: ["string", "null"] }
         enabled: { type: boolean }
         accessTokenConfigured: { type: boolean }
-      required: [id, pixelId, enabled, accessTokenConfigured]
+        platform: { type: string, enum: [tiktok] }
+      required: [id, storeId, pixelId, enabled, accessTokenConfigured, platform]
     PixelInput:
       type: object
       properties:
-        pixelId: { type: string }
+        storeId: { type: ["integer", "null"], minimum: 1 }
+        pixelId: { type: string, minLength: 5, maxLength: 32, pattern: "^[0-9]{5,32}$" }
         enabled: { type: boolean }
       required: [pixelId, enabled]
+    AccessStatus:
+      type: object
+      properties:
+        active: { type: boolean }
+        source: { type: string, enum: [admin, subscription, trial, none] }
+        startsAt: { type: ["string", "null"], format: date-time }
+        endsAt: { type: ["string", "null"], format: date-time }
+        isLifetime: { type: boolean }
+        status: { type: string }
+      required: [active, source, startsAt, endsAt, isLifetime, status]
     Domain:
       type: object
       properties:
