@@ -1,0 +1,661 @@
+PHASE 4 — AI LANDING PAGES, PRODUCTS, AND REAL ORDERS
+
+Implement Phase 4 only.
+
+IMPORTANT:
+- Do NOT rebuild the project.
+- Do NOT delete or reset existing data.
+- Do NOT modify or replace the completed Template System from Phase 1.
+- Do NOT modify the MobileParts template.
+- Do NOT redesign the Page Engine from Phase 3.
+- Build on top of the existing Phase 0 foundation, Phase 2 Store system, and Phase 3 Page Engine.
+- Preserve all existing working features and APIs unless a backward-compatible extension is required.
+- Do NOT automatically publish generated landing pages.
+- Generated pages must start as DRAFT.
+- Do not seed fake users, products, orders, testimonials, reviews, or sales data.
+- Work on this phase only, then stop and wait for approval.
+
+FIRST:
+Inspect the existing database schema, API contracts, Page Engine, landing-pages implementation, products implementation, App Storage implementation, entitlement/subscription foundation, and existing frontend flows.
+
+Before changing anything, identify the existing tables/routes/components that can be reused.
+Do not create duplicate incompatible models if the existing models can be extended safely.
+
+==================================================
+1. AI LANDING PAGE CREATION WIZARD
+==================================================
+
+Replace/extend the current simplistic landing-page creation flow.
+
+The current flow must NOT only ask for:
+- title
+- slug
+
+Instead provide a real AI product landing-page workflow.
+
+The user should be able to choose:
+
+A) Product URL
+B) Upload Product Images
+C) Manual Product Information
+
+The UI should clearly explain that AI will use the supplied product information/images to generate the landing page.
+
+Default language:
+- Arabic
+- RTL
+
+Allow generation settings such as:
+- language
+- tone
+- target audience
+- CTA style
+
+Keep the UI simple and professional.
+
+==================================================
+2. PRODUCT URL EXTRACTION
+==================================================
+
+Implement a secure server-side product URL extraction endpoint/service.
+
+Example:
+AliExpress product URL or another normal public ecommerce product URL.
+
+The server may perform normal HTTP fetching and parse publicly available information.
+
+Extract when available:
+- product name
+- description
+- price
+- currency
+- product images
+- product metadata
+- OG title
+- OG description
+- OG image
+- JSON-LD product data
+- useful public metadata
+
+IMPORTANT SECURITY REQUIREMENTS:
+
+Implement strong SSRF protection.
+
+Reject:
+- localhost
+- 127.0.0.0/8
+- ::1
+- private IPv4 ranges
+- private IPv6 ranges
+- link-local addresses
+- loopback
+- reserved/internal addresses
+- non-http/https protocols
+- URLs containing embedded credentials
+- internal network targets
+- unsafe redirects
+
+Protect against DNS rebinding.
+
+Use:
+- strict URL parsing
+- DNS/IP validation
+- redirect limits
+- request timeout
+- response size limit
+- content-type validation
+- safe HTTP methods only
+
+Do NOT bypass:
+- CAPTCHA
+- authentication
+- bot protection
+- anti-bot systems
+- paywalls
+- access controls
+
+If AliExpress or another site blocks extraction, return a clear extraction failure such as:
+EXTRACTION_UNAVAILABLE
+
+Do not make the entire landing-page generator fail.
+
+The user must be able to continue using:
+- uploaded images
+- manual product information
+
+==================================================
+3. PRODUCT IMAGE UPLOADS
+==================================================
+
+Allow users to upload product images.
+
+Use the existing App Storage infrastructure.
+
+Requirements:
+- authenticate the user
+- verify merchant ownership
+- validate file type using actual file content/magic bytes
+- support PNG/JPEG/WebP
+- reasonable per-file size limit
+- reasonable maximum number of images
+- reject executable/script files
+- prevent path traversal
+- do not expose private storage directly
+- use safe asset references
+
+Uploaded images must become usable by the generated landing page.
+
+Do not allow arbitrary HTML/JS/CSS uploads.
+
+==================================================
+4. MANUAL PRODUCT INPUT
+==================================================
+
+Provide manual fallback fields:
+
+- product name
+- description
+- price
+- currency
+- product images
+- optional SKU
+- optional category
+- optional benefits/features
+
+Do not force the user to provide information that can be extracted automatically.
+
+If price is unavailable, do NOT let AI invent a price.
+
+If important product information is missing, clearly indicate it.
+
+==================================================
+5. AI GENERATION
+==================================================
+
+Implement the AI generation service server-side.
+
+Use the existing OpenAI integration/dependencies if already present.
+Otherwise add the minimal required server-side dependency.
+
+IMPORTANT:
+OPENAI_API_KEY must remain server-side only.
+
+Never expose the OpenAI API key through:
+- VITE variables
+- React
+- browser code
+- client-side API calls
+
+AI should receive structured product information and, when supported, product images.
+
+Generate structured JSON only.
+
+DO NOT allow the AI to generate:
+- arbitrary HTML
+- arbitrary JavaScript
+- arbitrary CSS
+- executable code
+
+Validate the AI response with strict Zod schemas before storing anything.
+
+If the response is invalid:
+- reject it
+- optionally retry safely
+- return a clear error
+- never store invalid content
+
+==================================================
+6. GENERATED CONTENT
+==================================================
+
+Generate professional Arabic RTL ecommerce content.
+
+Possible content:
+
+- page title
+- headline
+- subtitle
+- product description
+- benefits
+- features
+- product highlights
+- FAQ
+- CTA text
+- product presentation
+- gallery content
+- order form configuration
+
+Use the existing safe Page Engine section types whenever possible:
+
+- navigation
+- hero
+- product
+- benefits
+- features
+- gallery
+- testimonials
+- faq
+- cta
+- order-form
+- footer
+
+IMPORTANT:
+Never fabricate factual testimonials, customer reviews, certifications, guarantees, awards, or statistics.
+
+If no real testimonials exist:
+- omit testimonials
+OR
+- use a non-deceptive section such as FAQ/benefits.
+
+AI must not invent factual product specifications that were not provided.
+
+Marketing copy may be persuasive, but must not falsely claim facts.
+
+==================================================
+7. CREATE REAL PAGE THROUGH PHASE 3 PAGE ENGINE
+==================================================
+
+After successful AI generation:
+
+Create/use the existing landing page record.
+
+Create a DRAFT page revision using the Phase 3 Page Engine.
+
+Do NOT create an incompatible second page system.
+
+The generated content must use the same safe structured section format already supported by the Page Engine.
+
+The page must be editable in:
+
+/dashboard/pages/:pageId/editor
+
+The user should be taken to the editor after generation.
+
+The user must be able to:
+- edit text
+- edit images
+- reorder sections
+- enable/disable sections
+- add/remove supported sections
+- edit theme
+- preview desktop
+- preview mobile
+- save draft
+- publish manually
+
+NEVER auto-publish.
+
+==================================================
+8. PRODUCT ASSOCIATION
+==================================================
+
+Associate the generated landing page with the actual product.
+
+Reuse the existing products schema where possible.
+
+A product should have a proper relationship to:
+- merchant/store
+- landing page where appropriate
+- price
+- currency
+- images
+- product information
+
+Merchant ownership must always be enforced server-side.
+
+Never trust merchantId from the frontend.
+
+Derive identity from the authenticated Clerk user.
+
+==================================================
+9. REAL PUBLIC ORDER FORM
+==================================================
+
+Implement the actual order form for generated product landing pages.
+
+The public customer should be able to submit an order with appropriate fields such as:
+
+- customer name
+- phone
+- wilaya
+- commune
+- address
+- notes
+- quantity
+- product
+- payment method
+
+Only show address/table/delivery fields appropriate to the store/order configuration.
+
+Server must calculate totals.
+
+NEVER trust:
+- frontend price
+- frontend total
+- frontend merchantId
+- frontend product ownership
+
+On order creation, the backend must:
+1. authenticate/validate the public page context
+2. identify the product
+3. read the current server-side price
+4. validate quantity
+5. calculate subtotal/total
+6. create the order
+7. create/update the customer
+8. save the order correctly
+
+The database must contain enough information to preserve the order even if the product price later changes.
+
+==================================================
+10. CUSTOMER CREATION / UPDATE
+==================================================
+
+When a valid public order is submitted:
+
+Create or update the customer belonging to the correct merchant/store.
+
+Use safe matching rules such as phone number within the merchant scope.
+
+Do not expose customer data across merchants.
+
+==================================================
+11. ORDER STATUS
+==================================================
+
+Ensure real orders support appropriate lifecycle fields such as:
+
+- pending
+- confirmed
+- processing
+- shipped
+- delivered
+- cancelled
+
+Do not break the existing orders API/UI.
+
+If existing status values already exist, preserve compatibility.
+
+==================================================
+12. ENTITLEMENTS / TRIAL
+==================================================
+
+Use the entitlement/subscription foundation created in Phase 0.
+
+AI generation must be protected server-side.
+
+Check that the current user has an active entitlement/trial before allowing generation.
+
+Do not rely on frontend checks.
+
+If trial/subscription is expired:
+- generation must be rejected
+- return a clear entitlement error
+
+Do not duplicate entitlement logic in multiple routes.
+
+Create/reuse one centralized entitlement service.
+
+==================================================
+13. AI USAGE LOGGING
+==================================================
+
+Use the existing ai_usage foundation.
+
+Record AI generation activity including, where available:
+
+- user
+- merchant
+- store
+- page
+- operation
+- model
+- success/failure
+- latency
+- token/usage information
+- error information
+- created_at
+
+Do not log:
+- API keys
+- secrets
+- unnecessary sensitive data
+
+==================================================
+14. RATE LIMITING / RELIABILITY
+==================================================
+
+Protect AI generation with reasonable server-side limits.
+
+Handle:
+- timeout
+- temporary AI errors
+- malformed AI output
+- extraction failures
+- storage failures
+- duplicate submissions
+
+Use safe retry behavior where appropriate.
+
+Avoid duplicate page/order creation when the same request is retried.
+
+==================================================
+15. API CONTRACTS
+==================================================
+
+Update the existing OpenAPI specification.
+
+Add proper contracts for the new functionality, for example:
+
+- product URL extraction
+- product image upload
+- AI landing-page generation
+- generation status/error responses
+- product association
+- public order creation
+
+Use the existing OpenAPI → generated React Query/Zod workflow.
+
+Do not manually create a second API-client architecture.
+
+Regenerate:
+- lib/api-client-react
+- lib/api-zod
+
+if required by the repository workflow.
+
+==================================================
+16. DATABASE
+==================================================
+
+Inspect the existing database first.
+
+Only add migrations where required.
+
+Potentially extend existing tables rather than creating duplicates.
+
+All migrations must:
+- be forward-safe
+- preserve existing data
+- have proper indexes/foreign keys
+- enforce ownership relationships where appropriate
+
+Do not reset the database.
+
+==================================================
+17. FRONTEND UX
+==================================================
+
+Update the Landing Pages area.
+
+The main creation CTA should make it obvious that users can create a landing page from:
+
+"Product URL"
+"Product Images"
+"Manual Product"
+
+Suggested flow:
+
+Step 1:
+Choose input method.
+
+Step 2:
+Enter/upload product information.
+
+Step 3:
+Choose AI generation preferences.
+
+Step 4:
+Generate.
+
+Step 5:
+Show generation progress.
+
+Step 6:
+Create draft.
+
+Step 7:
+Open editor.
+
+Step 8:
+User reviews and publishes manually.
+
+Errors should be understandable and preferably localized in Arabic.
+
+For URL extraction failure, clearly offer:
+"Upload product images"
+or
+"Enter product information manually"
+
+Do not make the user start over.
+
+==================================================
+18. SECURITY
+==================================================
+
+Verify all of the following:
+
+- Clerk authentication
+- merchant ownership
+- store ownership
+- page ownership
+- product ownership
+- server-side price calculation
+- server-side totals
+- SSRF protection
+- upload validation
+- Zod validation
+- no arbitrary HTML/JS/CSS
+- no OpenAI key exposure
+- no client-controlled merchantId
+- no client-controlled product price
+- no cross-merchant data access
+- safe public order endpoint
+- rate limiting
+- duplicate request protection where appropriate
+
+==================================================
+19. TESTS
+==================================================
+
+Add/extend automated tests for at least:
+
+1. unauthenticated AI generation → 401
+2. authenticated user without entitlement → rejected
+3. authenticated merchant can generate
+4. merchant cannot use another merchant's store
+5. merchant cannot use another merchant's product
+6. valid product URL extraction
+7. localhost URL rejected
+8. private IP URL rejected
+9. unsafe protocol rejected
+10. redirect SSRF protection
+11. oversized response rejected
+12. invalid image rejected
+13. valid image stored correctly
+14. malformed AI JSON rejected
+15. valid AI JSON accepted
+16. AI output contains no arbitrary executable content
+17. generated page is DRAFT
+18. generated page is NOT automatically published
+19. generated page opens in Phase 3 editor
+20. public unpublished page is not accessible
+21. published page is accessible
+22. public order validates quantity
+23. server calculates total
+24. client cannot override product price
+25. valid order is stored
+26. customer is created/updated
+27. cross-merchant order access is blocked
+28. AI usage is logged
+29. existing Phase 1/2/3 functionality still passes regression tests
+
+==================================================
+20. BUILD / VERIFICATION
+==================================================
+
+Run:
+
+- database migration checks
+- typecheck
+- API tests
+- frontend tests if available
+- production API build
+- production frontend build
+- runtime health check
+- API authentication checks
+- public page checks
+- order creation test
+- AI generation test using a safe mocked/testable integration where appropriate
+
+If browser verification requires Clerk authentication and a real session is unavailable, clearly report that limitation instead of pretending it was tested.
+
+==================================================
+21. IMPORTANT BACKWARD COMPATIBILITY
+==================================================
+
+Existing stores must continue working.
+
+Existing templates must continue working.
+
+Existing template rendering must continue working.
+
+Existing page editor must continue working.
+
+Existing page revisions must continue working.
+
+Existing public published pages must continue working.
+
+Existing products/orders/customers must not be deleted or reset.
+
+Do not modify the MobileParts template.
+
+Do not start another template redesign.
+
+==================================================
+22. FINAL REPORT
+==================================================
+
+When finished, respond with exactly this structure:
+
+PHASE 4 COMPLETED
+or
+PHASE 4 INCOMPLETE
+
+Then report:
+
+1. What was implemented
+2. Database migrations
+3. New/changed API endpoints
+4. Frontend changes
+5. Security protections
+6. AI integration
+7. Order flow
+8. Tests performed and results
+9. Build/typecheck results
+10. Any known limitations
+
+IMPORTANT:
+Do not continue to Phase 5.
+Do not start unrelated improvements.
+Stop after Phase 4 and wait for my approval.
