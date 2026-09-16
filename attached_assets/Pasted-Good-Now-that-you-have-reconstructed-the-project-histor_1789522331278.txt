@@ -1,0 +1,221 @@
+Good. Now that you have reconstructed the project history, we will continue from the CURRENT STATE only.
+
+Do NOT make any changes yet.
+
+Your previous response contains hypotheses, but I do not want hypotheses. I want you to VERIFY the actual production failure.
+
+The production architecture is:
+
+Frontend:
+Cloudflare Pages
+Project: landing-iq-ai-saas
+
+Backend:
+Render
+https://landing-iq-ai-saas.onrender.com
+
+Database:
+Neon PostgreSQL
+The production backend should use the Neon DATABASE_URL.
+
+Latest Cloudflare deployment:
+commit 2057329
+https://25f9d791.landing-iq-ai-saas.pages.dev
+
+CURRENT ERROR:
+When opening the deployed site, it shows:
+
+"تعذر تحميل بيانات المتجر
+تحقق من الاتصال ثم حاول مرة أخرى."
+
+IMPORTANT:
+Do NOT assume the problem is users.status.
+Do NOT assume migrations are the problem.
+Do NOT assume VITE_API_BASE_URL is the problem.
+VERIFY each possibility.
+
+I want a READ-ONLY PRODUCTION DIAGNOSTIC.
+
+==================================================
+1. FRONTEND
+==================================================
+
+Inspect the actual production frontend configuration/build.
+
+Determine:
+
+- What API base URL is actually embedded in the production frontend bundle for commit 2057329.
+- Whether VITE_API_BASE_URL was available during the Cloudflare production build.
+- What value it resolves to.
+- Which API endpoint the page calls immediately when it loads.
+- Whether that endpoint is relative (/api/...) or points to Render.
+
+Do not just inspect source code. If possible, inspect the built production output as well.
+
+==================================================
+2. CLOUDFLARE
+==================================================
+
+Verify:
+
+- Is commit 2057329 actually a Production deployment?
+- What branch/environment produced it?
+- Is VITE_API_BASE_URL configured for Production?
+- Is it configured for Preview?
+- Is the value different between environments?
+- Is there any Cloudflare Pages Functions / Worker / routing configuration that proxies /api requests?
+- If there is no proxy, confirm that the frontend must communicate directly with Render.
+
+Do NOT modify Cloudflare settings.
+
+==================================================
+3. RENDER BACKEND
+==================================================
+
+Verify the production backend at:
+
+https://landing-iq-ai-saas.onrender.com
+
+Check whether it is currently running the code corresponding to commit 2057329 or another commit.
+
+Determine:
+
+- Current deployed commit/version if available.
+- Whether the backend starts successfully.
+- Whether its health endpoint returns 200.
+- Whether API requests are reaching the backend.
+- Check the Render logs around the time of the failed frontend request if available.
+
+Do NOT deploy anything.
+
+==================================================
+4. EXACT FAILED REQUEST
+==================================================
+
+This is the most important part.
+
+Determine the exact HTTP request responsible for:
+
+"تعذر تحميل بيانات المتجر"
+
+Report:
+
+- HTTP method
+- Full URL
+- HTTP status code
+- Response body/error
+- Backend error if present
+
+If you cannot obtain the browser request directly, inspect the frontend code and identify the exact first API request used by the public store page, then test that production endpoint READ-ONLY.
+
+==================================================
+5. DATABASE / NEON
+==================================================
+
+Only after identifying which backend endpoint is failing, inspect the corresponding backend code and database query.
+
+Then verify whether the production Neon database has the required:
+
+- tables
+- columns
+- indexes
+- enums
+
+Do NOT assume users.status is involved.
+
+Specifically compare the database requirements of the failing endpoint against the actual production database schema.
+
+If the endpoint does NOT use users.status, explicitly say that users.status is unrelated to the current error.
+
+==================================================
+6. AUTH / CLERK
+==================================================
+
+Determine whether the failing request requires authentication.
+
+If authentication is involved, verify whether the production frontend and backend are configured consistently for:
+
+- Clerk production instance
+- publishable key
+- secret key
+- allowed origins / CORS
+- Bearer token / AuthTokenBridge
+
+Do not expose secret values. Only report whether they exist/configuration status.
+
+==================================================
+7. ROOT CAUSE
+==================================================
+
+After the above verification, give exactly one of these statuses:
+
+ROOT CAUSE CONFIRMED
+
+or
+
+ROOT CAUSE NOT YET CONFIRMED
+
+If confirmed, explain the concrete chain:
+
+Frontend
+→ exact request
+→ backend
+→ exact failure
+→ database/configuration/etc.
+
+Do not call something the root cause just because it is a plausible hypothesis.
+
+==================================================
+8. FIX
+==================================================
+
+ONLY after the diagnosis, tell me what exact change would be required.
+
+But DO NOT IMPLEMENT IT.
+
+Tell me:
+
+- which system needs changing (Cloudflare / Render / Neon / code)
+- which file or setting
+- what needs to change
+- whether a migration is required
+- whether existing production data will be preserved
+
+==================================================
+STRICT RULES
+==================================================
+
+READ-ONLY ONLY.
+
+Do NOT:
+- modify files
+- edit code
+- run migrations
+- alter Neon
+- alter Cloudflare
+- alter Render
+- deploy
+- reset the database
+- delete anything
+- change environment variables
+- rebuild/rewrite the application
+
+Do not guess.
+
+If something cannot be directly verified, write:
+
+NOT VERIFIED
+
+At the end give me a short table:
+
+| Area | Status | Evidence |
+| Frontend API URL | | |
+| Cloudflare Production | | |
+| Render Backend | | |
+| Exact Failed Request | | |
+| Neon Schema | | |
+| Clerk/Auth | | |
+| ROOT CAUSE | | |
+| Required Fix | | |
+
+Stop after this diagnostic report. Do not implement anything.
