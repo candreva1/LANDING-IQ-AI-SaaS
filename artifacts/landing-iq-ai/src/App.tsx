@@ -33,6 +33,7 @@ import {
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { ClerkProvider, SignIn, SignUp, useAuth } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
+import { setAuthTokenGetter } from '@workspace/api-client-react';
 import { DashboardApp } from '@/dashboard';
 import { AdminApp } from '@/admin';
 import { StoreBuilderApp, StorePreviewPage } from '@/store-builder';
@@ -289,6 +290,14 @@ function SignInRedirect({ setLocation }: { setLocation: (to: string) => void }) 
   return <div className="auth-loading"><div className="auth-loading-mark">ϟ</div><span>يتم تحويلك إلى تسجيل الدخول...</span></div>;
 }
 
+function AuthTokenBridge() {
+  const { getToken } = useAuth();
+  useEffect(() => {
+    setAuthTokenGetter(() => getToken());
+  }, [getToken]);
+  return null;
+}
+
 function App() {
   const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
   const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
@@ -296,7 +305,7 @@ function App() {
   return <ClerkProvider publishableKey={clerkPubKey} proxyUrl={clerkProxyUrl} signInUrl={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} appearance={{
     variables: { colorPrimary: '#7659dc', colorBackground: '#111d36', colorForeground: '#eef1ff', colorMutedForeground: '#9da9c2', colorInput: '#0b162c', colorInputForeground: '#eef1ff', colorNeutral: '#35466a', fontFamily: 'Tajawal, sans-serif', borderRadius: '0.7rem' },
     elements: { cardBox: 'bg-[#111d36] rounded-2xl w-[440px] max-w-full overflow-hidden', card: '!shadow-none !border-0 !bg-transparent', footer: '!shadow-none !border-0 !bg-transparent', headerTitle: 'text-white', headerSubtitle: 'text-[#a7b3c9]', formFieldLabel: 'text-[#cbd3e4]', footerActionLink: 'text-[#a984ff]', footerActionText: 'text-[#9da9c2]', dividerText: 'text-[#9da9c2]', formButtonPrimary: 'bg-[#7659dc] hover:bg-[#876be8]', formFieldInput: 'bg-[#0b162c] text-white border-[#35466a]', socialButtonsBlockButton: 'bg-[#182644] border-[#35466a] text-white' },
-  }}><QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={basePath}><Router /></WouterRouter><Toaster /></TooltipProvider></QueryClientProvider></ClerkProvider>;
+  }}><QueryClientProvider client={queryClient}><TooltipProvider><AuthTokenBridge /><WouterRouter base={basePath}><Router /></WouterRouter><Toaster /></TooltipProvider></QueryClientProvider></ClerkProvider>;
 }
 
 export default App;
